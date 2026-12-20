@@ -68,6 +68,10 @@ func DeckWords(w http.ResponseWriter, r *http.Request) {
 }
 
 func SaveFlashcardProgress(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
 	var body struct {
 		DeckID  int `json:"deck_id"`
 		Known   int `json:"known"`
@@ -80,7 +84,7 @@ func SaveFlashcardProgress(w http.ResponseWriter, r *http.Request) {
 	if _, err := DB.Exec(`
 		INSERT INTO flashcard_progress (user_id, deck_id, known, unknown)
 		VALUES (?, ?, ?, ?)
-	`, DefaultUserID, body.DeckID, body.Known, body.Unknown); err != nil {
+	`, uid, body.DeckID, body.Known, body.Unknown); err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}
