@@ -57,12 +57,12 @@ func DeckWords(w http.ResponseWriter, r *http.Request) {
 	}
 	var words []word
 	for rows.Next() {
-		var w word
-		if err := rows.Scan(&w.Word, &w.Translation, &w.Transcription, &w.Example, &w.AudioSrc); err != nil {
+		var item word
+		if err := rows.Scan(&item.Word, &item.Translation, &item.Transcription, &item.Example, &item.AudioSrc); err != nil {
 			writeError(w, 500, err.Error())
 			return
 		}
-		words = append(words, w)
+		words = append(words, item)
 	}
 	writeJSON(w, 200, map[string]interface{}{"words": words})
 }
