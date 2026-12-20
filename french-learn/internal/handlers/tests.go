@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -106,11 +107,24 @@ func SubmitTest(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "bad json")
 		return
 	}
+
+	// 1. Запись в test_attempts (для таблицы "Пройденные тесты")
 	if _, err := DB.Exec(`
 		INSERT INTO test_attempts (user_id, test_id, score, total) VALUES (?, ?, ?, ?)
 	`, uid, id, body.Score, body.Total); err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}
+
+	// 2. Получаем название теста для лога активности
+	var title string
+	_ = DB.QueryRow("SELECT title FROM tests WHERE id = ?", id).Scan(&title)
+	if title == "" {
+		title = "Тест"
+	}
+
+	// 3. Пишем в activity_log
+	logActivity(uid, "test", title, fmt.Sprintf("%d / %d", body.Score, body.Total), body.Score)
+
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }

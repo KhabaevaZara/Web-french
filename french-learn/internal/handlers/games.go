@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
 )
 
@@ -86,4 +87,44 @@ func CrosswordPuzzle(w http.ResponseWriter, r *http.Request) {
 		"cols":    cols,
 		"entries": entries,
 	})
+}
+
+func LogGameFinish(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
+	game := r.PathValue("game")
+	var body struct {
+		Title       string `json:"title"`
+		Detail      string `json:"detail"`
+		Score       int    `json:"score"`
+		Word        string `json:"word"`
+		Translation string `json:"translation"`
+		Correct     bool   `json:"correct"`
+		Words       []struct {
+			Word        string `json:"word"`
+			Translation string `json:"translation"`
+			Known       bool   `json:"known"`
+		} `json:"words"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		writeError(w, 400, "bad json")
+		return
+	}
+	if body.Title == "" {
+		body.Title = game
+	}
+	logActivity(uid, game, body.Title, body.Detail, body.Score)
+
+	if body.Word != "" {
+		upsertVocab(uid, body.Word, body.Translation, body.Correct)
+	}
+	for _, wd := range body.Words {
+		if wd.Word != "" {
+			upsertVocab(uid, wd.Word, wd.Translation, wd.Known)
+		}
+	}
+
+	writeJSON(w, 200, map[string]bool{"ok": true})
 }

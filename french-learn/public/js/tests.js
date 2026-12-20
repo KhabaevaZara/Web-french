@@ -122,6 +122,11 @@
 
     try {
       await API.post(`/api/tests/${state.current.id}/submit`, { score, total });
+      await API.post('/api/games/test/finish', {
+        title: state.current.title,
+        detail: `${score} / ${total}`,
+        score: score,
+      });
     } catch (e) {
       console.error(e);
     }

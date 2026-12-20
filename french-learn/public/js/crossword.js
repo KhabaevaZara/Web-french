@@ -20,7 +20,6 @@
 
   function buildAndRender() {
     const { rows, cols, entries } = state.puzzle;
-    // Построим карту клеток
     const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
     entries.forEach((entry) => {
       const dr = entry.direction === 'down' ? 1 : 0;
@@ -34,7 +33,6 @@
       });
     });
 
-    // Рендер сетки
     const gridEl = document.getElementById('crossword-grid');
     gridEl.innerHTML = '';
     gridEl.style.gridTemplateColumns = `repeat(${cols}, 36px)`;
@@ -70,7 +68,6 @@
       }
     }
 
-    // Ключи
     const across = document.getElementById('crossword-across');
     const down = document.getElementById('crossword-down');
     across.innerHTML = '';
@@ -90,27 +87,60 @@
   }
 
   function checkAnswers() {
-    let correct = 0;
-    let total = 0;
-    for (const [, { cellData, input, cellEl }] of Object.entries(state.cells)) {
-      total++;
-      const val = (input.value || '').toUpperCase();
-      const expected = cellData.letter.toUpperCase();
-      cellEl.classList.remove('is-correct', 'is-wrong');
-      if (val === expected) {
-        cellEl.classList.add('is-correct');
-        correct++;
-      } else if (val) {
-        cellEl.classList.add('is-wrong');
+  let correct = 0;
+  let total = 0;
+  const words = [];
+
+  for (const [, { cellData, input, cellEl }] of Object.entries(state.cells)) {
+    total++;
+    const val = (input.value || '').toUpperCase();
+    const expected = cellData.letter.toUpperCase();
+    cellEl.classList.remove('is-correct', 'is-wrong');
+    if (val === expected) {
+      cellEl.classList.add('is-correct');
+      correct++;
+    } else if (val) {
+      cellEl.classList.add('is-wrong');
+    }
+  }
+
+  // Собираем слова из entries
+  (state.puzzle.entries || []).forEach((entry) => {
+    const dr = entry.direction === 'down' ? 1 : 0;
+    const dc = entry.direction === 'across' ? 1 : 0;
+    let allCorrect = true;
+    for (let i = 0; i < entry.word.length; i++) {
+      const r = entry.row + dr * i;
+      const c = entry.col + dc * i;
+      const cell = state.cells[`${r},${c}`];
+      if (!cell) { allCorrect = false; break; }
+      if ((cell.input.value || '').toUpperCase() !== entry.word[i].toUpperCase()) {
+        allCorrect = false;
+        break;
       }
     }
-    const result = document.getElementById('crossword-result');
-    result.hidden = false;
-    result.textContent =
-      correct === total
-        ? `🎉 Отлично! Все ${total} букв верны!`
-        : `Верно ${correct} из ${total} букв. Попробуйте ещё.`;
-  }
+    words.push({
+      word: entry.word,
+      translation: entry.clue || '',
+      known: allCorrect,
+    });
+  });
+
+  const result = document.getElementById('crossword-result');
+  result.hidden = false;
+  result.textContent =
+    correct === total
+      ? `🎉 Отлично! Все ${total} букв верны!`
+      : `Верно ${correct} из ${total} букв. Попробуйте ещё.`;
+
+  API.post('/api/games/crossword/finish', {
+    title: 'Кроссворд',
+    detail: `Верно ${correct} из ${total}`,
+    score: correct,
+    correct: correct === total,
+    words,
+  }).catch(() => {});
+}
 
   function giveHint() {
     const empty = Object.entries(state.cells).filter(([, { input }]) => !input.value);

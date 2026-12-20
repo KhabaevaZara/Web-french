@@ -1,11 +1,10 @@
 (function () {
   'use strict';
-  const { $, el } = window.util;
+  const { el } = window.util;
 
   const WORD_LEN = 5;
   const MAX_TRIES = 6;
 
-  // AZERTY-раскладка
   const KEY_ROWS = [
     ['A', 'Z', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
     ['Q', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'M'],
@@ -17,8 +16,8 @@
     hint: '',
     currentRow: 0,
     currentCol: 0,
-    grid: [], // массив строк — каждая строка это массив букв
-    keyState: {}, // { A: 'correct'|'present'|'absent' }
+    grid: [],
+    keyState: {},
     gameOver: false,
   };
 
@@ -67,7 +66,6 @@
     KEY_ROWS.forEach((row) => {
       const rowEl = el('div', { class: 'kb-row' });
       row.forEach((key) => {
-        const cls = ['wordle__key'];
         const label = key === 'ENTER' ? 'ВВОД' : key === 'BACK' ? '⌫' : key;
         const btn = el('button', {
           class:
@@ -119,14 +117,12 @@
     const feedback = Array(WORD_LEN).fill('absent');
     const targetChars = target.split('');
 
-    // Сначала — точные попадания
     for (let i = 0; i < WORD_LEN; i++) {
       if (guess[i] === target[i]) {
         feedback[i] = 'correct';
         targetChars[i] = null;
       }
     }
-    // Потом — present
     for (let i = 0; i < WORD_LEN; i++) {
       if (feedback[i] === 'correct') continue;
       const idx = targetChars.indexOf(guess[i]);
@@ -136,7 +132,6 @@
       }
     }
 
-    // Применяем цвета к клеткам и клавиатуре
     for (let i = 0; i < WORD_LEN; i++) {
       const cell = document.querySelector(`.wordle-cell[data-r="${state.currentRow}"][data-c="${i}"]`);
       if (cell) cell.classList.add(`is-${feedback[i]}`);
@@ -153,6 +148,14 @@
     if (guess === target) {
       state.gameOver = true;
       setMessage(`🎉 Победа! Слово: ${target}`);
+      API.post('/api/games/wordle/finish', {
+        title: 'Wordle',
+        detail: `Слово: ${state.target}`,
+        score: 10,
+        word: state.target,
+        translation: '',
+        correct: true,
+      }).catch(() => {});
       return;
     }
 
@@ -162,11 +165,18 @@
     if (state.currentRow >= MAX_TRIES) {
       state.gameOver = true;
       setMessage(`😢 Попытки кончились. Было слово: ${target}`);
+      API.post('/api/games/wordle/finish', {
+        title: 'Wordle',
+        detail: `Не угадано: ${state.target}`,
+        score: 0,
+        word: state.target,
+        translation: '',
+        correct: false,
+      }).catch(() => {});
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    // Поддержка физической клавиатуры
     document.addEventListener('keydown', (e) => {
       if (state.gameOver) return;
       if (e.key === 'Enter') handleKey('ENTER');

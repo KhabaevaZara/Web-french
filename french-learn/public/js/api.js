@@ -3,10 +3,11 @@
   'use strict';
 
  async function request(url, options = {}) {
-  const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options,
-  });
+const res = await fetch(url, {
+  headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+  credentials: 'same-origin',   // ← обязательно!
+  ...options,
+});
   if (res.status === 401) {
     const err = new Error('Unauthorized');
     err.status = 401;

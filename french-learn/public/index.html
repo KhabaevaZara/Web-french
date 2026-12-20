@@ -48,7 +48,7 @@
 
     a { text-decoration: none; color: inherit; }
     ul { list-style: none; }
-    button { cursor: pointer; font-family: inherit; border: none; }
+    button { cursor: pointer; font-family: inherit; border: none; background: none; }
 
     .container {
       max-width: 1320px;
@@ -214,19 +214,6 @@
       background-color: var(--color-cream);
     }
 
-    .hero::before {
-      content: '';
-      position: absolute;
-      right: -80px;
-      top: -60px;
-      width: 520px;
-      height: 520px;
-      background: radial-gradient(circle, rgba(184, 207, 179, 0.38) 0%, rgba(246, 226, 233, 0.25) 45%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
     .hero-content {
       position: relative;
       z-index: 2;
@@ -290,25 +277,16 @@
       margin-left: 6px;
     }
 
-    /* Правая колонка с башней */
+    /* Правая колонка с башней (без зелёного фона) */
     .hero-visual {
       position: relative;
       z-index: 2;
-      width: 360px;
-      height: 440px;
+      width: 320px;
+      height: 400px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .tower-glow {
-      position: absolute;
-      inset: 30px;
-      background: radial-gradient(circle at 50% 55%, rgba(246, 226, 233, 0.9) 0%, rgba(184, 207, 179, 0.35) 50%, transparent 72%);
-      border-radius: 50%;
-      filter: blur(10px);
-      z-index: 0;
     }
 
     #towerCanvas {
@@ -321,10 +299,10 @@
 
     .tower-caption {
       position: absolute;
-      bottom: 8px;
-      right: 12px;
+      bottom: 2px;
+      right: 4px;
       font-family: var(--font-cursive);
-      font-size: 22px;
+      font-size: 20px;
       color: var(--color-green-accent);
       opacity: 0.85;
       transform: rotate(-5deg);
@@ -822,7 +800,7 @@
       .hero-desc { margin-inline: auto; }
       .hero-cta { justify-content: center; }
       .hero-title .cursive { left: 50%; transform: translateX(-50%) rotate(-5deg); }
-      .hero-visual { width: 300px; height: 360px; }
+      .hero-visual { width: 270px; height: 340px; }
     }
 
     @media (max-width: 920px) {
@@ -849,14 +827,14 @@
       .container, .header-inner { padding-inline: 18px; }
       .flashcards-area { width: 100%; transform: scale(0.88); }
       .quote-card { width: 100%; }
-      .hero-visual { width: 240px; height: 300px; }
+      .hero-visual { width: 220px; height: 280px; }
       .cursive-note { display: none; }
     }
   </style>
 </head>
 <body data-page="home">
 
-  <!-- ШАПКА САЙТА С ЛОГОТИПОМ ЭЙФЕЛЕВОЙ БАШНИ И ВСЕМИ РАЗДЕЛАМИ -->
+  <!-- ШАПКА САЙТА -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="/index.html" class="logo">
@@ -899,7 +877,7 @@
           <div class="hero-subtitle">Французский ближе, чем кажется</div>
           <h1 class="hero-title">
             Открывай Францию<br>в себе
-            <span class="cursive">Liberté</span>
+            
           </h1>
           <p class="hero-desc">
             Интерактивные тесты, викторины, игры, флеш-карточки, аудиокурсы, запись голоса и видеоуроки — всё для изучения языка в одном месте.
@@ -914,9 +892,8 @@
           </div>
         </div>
 
-        <!-- ПРАВАЯ КОЛОНКА: 3D-БАШНЯ -->
+        <!-- Правая колонка: 3D Эйфелева башня -->
         <div class="hero-visual" aria-hidden="true">
-          <div class="tower-glow"></div>
           <canvas id="towerCanvas"></canvas>
           <span class="tower-caption">Paris t'attend</span>
         </div>
@@ -1032,7 +1009,7 @@
         </div>
       </section>
 
-      <!-- СРЕДНЯЯ СЕКЦИЯ: ИНТЕРАКТИВНАЯ КАРТОЧКА СЛОВ + ОПИСАНИЕ + ЦИТАТА -->
+      <!-- СРЕДНЯЯ СЕКЦИЯ: КАРТОЧКА + ОПИСАНИЕ + ЦИТАТА -->
       <section class="info-section">
         <div class="flashcards-area">
           <span class="cursive-bg-text text-top">Apprendre</span>
@@ -1159,7 +1136,7 @@
     </div>
   </footer>
 
-  <!-- Порядок важен: сначала api.js, потом main.js -->
+  <!-- Сначала api.js, потом main.js -->
   <script src="/js/api.js"></script>
   <script src="/js/main.js"></script>
 
@@ -1174,16 +1151,21 @@
     }
 
     // ======================================================
-    // 3D Эйфелева башня в правой колонке
+    // 3D Эйфелева башня (справа, без фона, без дуг, 360°)
     // ======================================================
     const canvas = document.getElementById('towerCanvas');
     const ctx = canvas.getContext('2d');
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const parent = canvas.parentElement;
+      const rect = parent.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      const w = Math.max(rect.width, 220);
+      const h = Math.max(rect.height, 280);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resizeCanvas);
@@ -1191,16 +1173,16 @@
     // Профиль башни: [y, halfWidth]
     const profile = [
       { y: -195, w: 0.5 },   // шпиль
-      { y: -168, w: 3 },     // верхушка
-      { y: -150, w: 6 },
-      { y: -90,  w: 12 },
-      { y: -50,  w: 20 },    // 2-й этаж
-      { y: -42,  w: 22 },
-      { y: 0,    w: 31 },
-      { y: 52,   w: 48 },    // 1-й этаж
-      { y: 62,   w: 51 },
-      { y: 120,  w: 68 },
-      { y: 180,  w: 86 }     // основание
+      { y: -168, w: 2.5 },
+      { y: -150, w: 5.5 },
+      { y: -90,  w: 11 },
+      { y: -50,  w: 18 },    // 2-й этаж
+      { y: -42,  w: 20 },
+      { y: 0,    w: 28 },
+      { y: 52,   w: 42 },    // 1-й этаж
+      { y: 62,   w: 45 },
+      { y: 120,  w: 60 },
+      { y: 175,  w: 74 }     // основание
     ];
 
     function project(x, y, z, rotY, cx, cy, scale) {
@@ -1208,7 +1190,7 @@
       const sin = Math.sin(rotY);
       const rx = x * cos - z * sin;
       const rz = x * sin + z * cos;
-      const fov = 560;
+      const fov = 900;
       const factor = fov / (fov + rz * scale);
       return {
         x: cx + rx * scale * factor,
@@ -1226,25 +1208,32 @@
       ];
     }
 
-    let startTime = performance.now();
-
     function drawEiffel() {
-      const wCss = canvas.width / (window.devicePixelRatio || 1);
-      const hCss = canvas.height / (window.devicePixelRatio || 1);
+      const dpr = window.devicePixelRatio || 1;
+      const wCss = canvas.width / dpr;
+      const hCss = canvas.height / dpr;
 
       ctx.clearRect(0, 0, wCss, hCss);
 
-      // Лёгкое плавное покачивание, чтобы башня всегда оставалась узнаваемой спереди
-      const t = (performance.now() - startTime) / 1000;
-      const rotY = Math.sin(t * 0.7) * 0.22 - 0.15;
+      // Плавное непрерывное вращение на 360°
+      const t = performance.now() / 1000;
+      const rotY = t * 0.55; // полный оборот ~11.4 сек
+
+      // Масштаб: башня целиком помещается с запасом
+      // Высота профиля: 175 - (-195) = 370
+      // Ширина профиля в проекции: ~2 * 74 * sqrt(2) ≈ 209
+      const scale = Math.min(
+        (wCss - 32) / 230,
+        (hCss - 32) / 380
+      );
 
       const cx = wCss * 0.5;
-      const cy = hCss * 0.49;
-      const scale = (hCss - 28) / 400;
+      // Центрируем вертикально: середина диапазона y = (-195 + 175)/2 = -10
+      const cy = hCss * 0.5 + 10 * scale;
 
       const rings = profile.map(p => getRing(p.y, p.w, rotY, cx, cy, scale));
 
-      // 1. Рёбра и фермы
+      // 1. Рёбра и диагональные фермы
       for (let i = 0; i < rings.length - 1; i++) {
         const cur = rings[i];
         const nxt = rings[i + 1];
@@ -1252,32 +1241,33 @@
         for (let j = 0; j < 4; j++) {
           const jn = (j + 1) % 4;
 
-          // Вертикальные/наклонные опоры
+          const avgZ = (cur[j].z + nxt[j].z) / 2;
           ctx.beginPath();
           ctx.moveTo(cur[j].x, cur[j].y);
           ctx.lineTo(nxt[j].x, nxt[j].y);
-          const avgZ = (cur[j].z + nxt[j].z) / 2;
           ctx.strokeStyle = avgZ > 0
-            ? 'rgba(90, 128, 83, 0.35)'
-            : 'rgba(90, 128, 83, 0.8)';
-          ctx.lineWidth = avgZ > 0 ? 1.2 : 2;
+            ? 'rgba(90, 128, 83, 0.28)'
+            : 'rgba(90, 128, 83, 0.85)';
+          ctx.lineWidth = avgZ > 0 ? 1.1 : 2;
           ctx.stroke();
 
-          // Диагональные распорки между соседними гранями
           ctx.beginPath();
           ctx.moveTo(cur[j].x, cur[j].y);
           ctx.lineTo(nxt[jn].x, nxt[jn].y);
           ctx.moveTo(cur[jn].x, cur[jn].y);
           ctx.lineTo(nxt[j].x, nxt[j].y);
-          ctx.strokeStyle = 'rgba(132, 162, 130, 0.32)';
+          ctx.strokeStyle = 'rgba(132, 162, 130, 0.25)';
           ctx.lineWidth = 1;
           ctx.stroke();
         }
       }
 
-      // 2. Кольца ярусов
+      // 2. Горизонтальные ярусы (без дуг)
       for (let i = 0; i < rings.length; i++) {
         const r = rings[i];
+        const yVal = profile[i].y;
+        const isPlatform = Math.abs(yVal + 50) < 4 || Math.abs(yVal - 52) < 4;
+
         ctx.beginPath();
         for (let j = 0; j < 4; j++) {
           const p1 = r[j];
@@ -1285,71 +1275,37 @@
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
         }
-        const yVal = profile[i].y;
-        const isPlatform = Math.abs(yVal + 50) < 4 || Math.abs(yVal - 52) < 4;
-        ctx.strokeStyle = isPlatform ? '#5A8053' : 'rgba(132, 162, 130, 0.75)';
-        ctx.lineWidth = isPlatform ? 2.6 : 1.3;
+        ctx.strokeStyle = isPlatform ? '#5A8053' : 'rgba(132, 162, 130, 0.7)';
+        ctx.lineWidth = isPlatform ? 2.4 : 1.2;
         ctx.stroke();
 
-        // Двойная линия платформ
         if (isPlatform) {
           ctx.beginPath();
           for (let j = 0; j < 4; j++) {
             const p1 = r[j];
             const p2 = r[(j + 1) % 4];
-            ctx.moveTo(p1.x, p1.y + 6);
-            ctx.lineTo(p2.x, p2.y + 6);
+            ctx.moveTo(p1.x, p1.y + 5);
+            ctx.lineTo(p2.x, p2.y + 5);
           }
-          ctx.strokeStyle = 'rgba(90, 128, 83, 0.55)';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(90, 128, 83, 0.5)';
+          ctx.lineWidth = 1.4;
           ctx.stroke();
         }
       }
 
-      // 3. Арки у основания между опорами
-      const baseRing = rings[rings.length - 1];
-      const topArchRing = rings[rings.length - 3]; // на уровне ~120
-      const archY = baseRing[0].y - 44 * scale;
-
-      for (let j = 0; j < 4; j++) {
-        const jn = (j + 1) % 4;
-        const a = baseRing[j];
-        const b = baseRing[jn];
-        const ctrlX = (a.x + b.x) / 2;
-        const ctrlY = Math.min(a.y, b.y) - 68 * scale;
-
-        const avgZ = (a.z + b.z) / 2;
-        if (avgZ <= 8) {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.quadraticCurveTo(ctrlX, ctrlY, b.x, b.y);
-          ctx.strokeStyle = 'rgba(90, 128, 83, 0.75)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          // Вторая дуга чуть выше
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y - 8 * scale);
-          ctx.quadraticCurveTo(ctrlX, ctrlY - 12 * scale, b.x, b.y - 8 * scale);
-          ctx.strokeStyle = 'rgba(132, 162, 130, 0.45)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
-      }
-
-      // 4. Шпиль
+      // 3. Шпиль
       const tip = project(0, -195, 0, rotY, cx, cy, scale);
       const topBase = project(0, -168, 0, rotY, cx, cy, scale);
+
       ctx.beginPath();
       ctx.moveTo(topBase.x, topBase.y);
       ctx.lineTo(tip.x, tip.y);
       ctx.strokeStyle = '#5A8053';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // Маленькая точка-фонарик на шпиле
       ctx.beginPath();
-      ctx.arc(tip.x, tip.y, 2.5, 0, Math.PI * 2);
+      ctx.arc(tip.x, tip.y, 2.2, 0, Math.PI * 2);
       ctx.fillStyle = '#EAC2CF';
       ctx.fill();
 
@@ -1360,7 +1316,7 @@
     drawEiffel();
 
     // ======================================================
-    // Демо-карточка слов на главной
+    // Демо-карточка слов
     // ======================================================
     const demoWords = [
       { fr: 'la liberté', trans: '[la libɛʁte]', ru: 'свобода', icon: '&#128508;' },

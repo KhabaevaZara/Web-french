@@ -12,6 +12,7 @@
     unknown: 0,
     flipped: false,
     autoplay: false,
+    results: [],
   };
 
   async function loadDecks() {
@@ -54,6 +55,7 @@
     state.known = 0;
     state.unknown = 0;
     state.flipped = false;
+    state.results = [];
     document.getElementById('flashcards-result').hidden = true;
     document.getElementById('flashcard-stage').hidden = false;
     renderCard();
@@ -74,7 +76,6 @@
     card.querySelector('.flashcard__front').hidden = false;
 
     if (state.mode === 'reverse') {
-      // RU -> FR
       document.getElementById('flashcard-word').textContent = w.translation;
       document.getElementById('flashcard-transcription').textContent = '';
       document.getElementById('flashcard-translation').textContent = w.word;
@@ -109,6 +110,14 @@
 
   function mark(known) {
     if (!state.flipped) flipCard();
+    const w = currentCard();
+    if (w) {
+      state.results.push({
+        word: w.word,
+        translation: w.translation,
+        known: !!known,
+      });
+    }
     if (known) state.known++;
     else state.unknown++;
     state.index++;
@@ -126,13 +135,15 @@
       `Знаю: ${correct} / ${total} (${pct}%). Не знаю: ${state.unknown}.`;
 
     try {
+      // Сохраняем прогресс + слова в словарь
       await API.post('/api/flashcards/progress', {
         deck_id: state.deckId,
         known: state.known,
         unknown: state.unknown,
+        words: state.results,
       });
     } catch (e) {
-      console.error(e);
+      console.error('flashcard progress save:', e);
     }
   }
 

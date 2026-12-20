@@ -1,54 +1,43 @@
 (function () {
   'use strict';
 
-  // --- Подсветка активного пункта меню ---
-  // Работает и для .nav__list (наши страницы), и для .main-nav ul (index.html)
+  const MAP = {
+    tests: '/tests.html',
+    quizzes: '/quizzes.html',
+    games: '/games.html',
+    hangman: '/games.html',
+    wordle: '/games.html',
+    crossword: '/games.html',
+    flashcards: '/flashcards.html',
+    'phrase-games': '/phrase-games.html',
+    'phrase-matching': '/phrase-games.html',
+    'phrase-puzzle': '/phrase-games.html',
+    'phrase-dragdrop': '/phrase-games.html',
+    audio: '/audio.html',
+    voice: '/voice-recording.html',
+    speakers: '/native-speakers.html',
+    videos: '/video-lessons.html',
+    profile: '/profile.html',
+  };
+
   function highlightActive() {
-    const path = location.pathname;
-    const links = document.querySelectorAll('.nav__list a, .main-nav a');
-
-    links.forEach((a) => {
-      const href = a.getAttribute('href');
-      if (!href) return;
-      a.classList.remove('active', 'is-active');
-
-      // Точное совпадение или (для index.html) — корень
-      const isHome =
-        (path === '/' || path === '/index.html') &&
-        (href === '/index.html' || href === '/');
-      const isExact = path === href;
-
-      if (isHome || isExact) {
+    const page = document.body.dataset.page;
+    const target = MAP[page];
+    if (!target) return;
+    document.querySelectorAll('.nav__list a, .main-nav a').forEach((a) => {
+      if (a.getAttribute('href') === target) {
         a.classList.add('is-active');
         a.classList.add('active');
       }
     });
   }
 
-  // --- Блок авторизации ---
-  // На всех страницах, кроме index.html, есть .nav — main.js вставляет .auth-block в конец .nav.
-  // На index.html есть #headerButtons — main.js перерисовывает его содержимое.
-  async function renderAuth() {
-    let me = { authenticated: false };
+  async function fetchMe() {
     try {
-      me = await API.get('/api/auth/me');
+      return await API.get('/api/auth/me');
     } catch (e) {
       console.error('auth check:', e);
-    }
-
-    // Вариант 1: страницы с .nav (наши 15 HTML)
-    const nav = document.querySelector('.nav');
-    if (nav && !nav.querySelector('.auth-block')) {
-      const block = document.createElement('div');
-      block.className = 'auth-block';
-      nav.appendChild(block);
-      fillAuthBlock(block, me);
-    }
-
-    // Вариант 2: index.html с .header-buttons
-    const headerButtons = document.querySelector('[data-auth]');
-    if (headerButtons) {
-      fillHeaderButtons(headerButtons, me);
+      return { authenticated: false };
     }
   }
 
@@ -123,8 +112,60 @@
     location.href = '/';
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  // Заглушки для гостя на главной
+  function applyGuestStubs() {
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      if (
+        href === '/login.html' ||
+        href === '/register.html' ||
+        href === '/' ||
+        href === '/index.html' ||
+        href.startsWith('#') ||
+        href.startsWith('http')
+      ) {
+        return;
+      }
+      if (
+        href.startsWith('/tests') ||
+        href.startsWith('/quizzes') ||
+        href.startsWith('/games') ||
+        href.startsWith('/flashcards') ||
+        href.startsWith('/phrase-games') ||
+        href.startsWith('/audio') ||
+        href.startsWith('/voice') ||
+        href.startsWith('/native') ||
+        href.startsWith('/video') ||
+        href.startsWith('/profile')
+      ) {
+        a.setAttribute('href', '/login.html?next=' + encodeURIComponent(href));
+        a.classList.add('is-locked');
+        a.setAttribute('title', 'Войдите, чтобы открыть раздел');
+      }
+    });
+  }
+
+  async function init() {
     highlightActive();
-    renderAuth();
-  });
+
+    const me = await fetchMe();
+
+    const nav = document.querySelector('.nav');
+    if (nav && !nav.querySelector('.auth-block')) {
+      const block = document.createElement('div');
+      block.className = 'auth-block';
+      nav.appendChild(block);
+      fillAuthBlock(block, me);
+    }
+
+    const headerButtons = document.querySelector('[data-auth]');
+    if (headerButtons) fillHeaderButtons(headerButtons, me);
+
+    // Заглушки на главной для гостя
+    if (!me.authenticated && (document.body.dataset.page === 'home' || location.pathname === '/' || location.pathname === '/index.html')) {
+      applyGuestStubs();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
 })();

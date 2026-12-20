@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { $, el, shuffle } = window.util;
+  const { $, el } = window.util;
 
   const state = {
     quizzes: [],
@@ -84,7 +84,6 @@
       opts.appendChild(btn);
     });
 
-    // Таймер
     state.timeLeft = state.current.time_per_question || 30;
     updateTimer();
     state.timer = setInterval(() => {
@@ -118,7 +117,7 @@
     });
 
     if (index === q.correct_index) {
-      const bonus = Math.max(0, state.timeLeft); // больше времени = больше очков
+      const bonus = Math.max(0, state.timeLeft);
       state.points += 10 + Math.floor(bonus / 3);
       $('#quiz-points').textContent = `Баллы: ${state.points}`;
     }
@@ -158,6 +157,11 @@
 
     try {
       await API.post(`/api/quizzes/${state.current.id}/submit`, { points: state.points });
+      await API.post('/api/games/quiz/finish', {
+        title: state.current.title,
+        detail: `Очки: ${state.points}`,
+        score: state.points,
+      });
     } catch (e) {
       console.error(e);
     }

@@ -219,3 +219,8 @@ func EnsureSeedPassword() {
 	}
 	log.Println("→ seed user: ivan@example.com / password")
 }
+
+// IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
+func IsAuthenticated(r *http.Request) bool {
+	return getCurrentUserID(r) > 0
+}

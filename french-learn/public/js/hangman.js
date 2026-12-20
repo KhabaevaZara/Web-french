@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const { $, el } = window.util;
+  const { el } = window.util;
 
   const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÊÀÇÎÔÙÛ'.split('');
   const MAX_WRONG = 6;
@@ -29,6 +29,8 @@
       document.getElementById('hangman-modal').hidden = true;
       document.getElementById('hangman-translation').hidden = true;
       document.querySelector('#hangman-hint span').textContent = state.hint || '—';
+      document.querySelector('#hangman-translation span').textContent = state.translation || '';
+
       renderAlphabet();
       renderWord();
       renderParts();
@@ -43,6 +45,7 @@
     box.innerHTML = '';
     ALPHABET.forEach((letter) => {
       const btn = el('button', {
+        type: 'button',
         text: letter,
         onclick: () => guess(letter, btn),
       });
@@ -51,14 +54,22 @@
   }
 
   function renderWord() {
-    const display = state.word
-      .split('')
-      .map((ch, i) => {
-        if (ch === ' ' || ch === "'" || ch === '-') return ch;
-        return state.revealed[i] ? ch : '＿';
-      })
-      .join(' ');
-    document.getElementById('hangman-word').textContent = display;
+    const box = document.getElementById('hangman-word');
+    box.innerHTML = '';
+    state.word.split('').forEach((ch, i) => {
+      const span = document.createElement('span');
+      if (ch === ' ' || ch === "'" || ch === '-') {
+        span.className = 'hangman-letter is-sep';
+        span.textContent = ch;
+      } else if (state.revealed[i]) {
+        span.className = 'hangman-letter is-open';
+        span.textContent = ch;
+      } else {
+        span.className = 'hangman-letter';
+        span.textContent = '';
+      }
+      box.appendChild(span);
+    });
   }
 
   function renderParts() {
@@ -95,18 +106,34 @@
     renderParts();
     updateStats();
 
-    if (state.revealed.every((r, i) => r || /[ '\-]/.test(state.word[i]))) {
+    const allOpen = state.revealed.every((r, i) => r || /[ '\-]/.test(state.word[i]));
+    if (allOpen) {
       state.score++;
       updateStats();
       showModal('🎉 Победа!', `Слово: ${state.word} — ${state.translation}`);
       state.gameOver = true;
+      API.post('/api/games/hangman/finish', {
+        title: 'Виселица',
+        detail: `Слово: ${state.word}`,
+        score: state.score,
+        word: state.word,
+        translation: state.translation,
+        correct: true,
+      }).catch(() => {});
     } else if (state.wrong >= MAX_WRONG) {
       state.revealed = Array(state.word.length).fill(true);
       renderWord();
       showModal('😢 Проигрыш', `Было слово: ${state.word} — ${state.translation}`);
       document.getElementById('hangman-translation').hidden = false;
-      document.querySelector('#hangman-translation span').textContent = state.translation;
       state.gameOver = true;
+      API.post('/api/games/hangman/finish', {
+        title: 'Виселица',
+        detail: `Не угадано: ${state.word}`,
+        score: 0,
+        word: state.word,
+        translation: state.translation,
+        correct: false,
+      }).catch(() => {});
     }
   }
 

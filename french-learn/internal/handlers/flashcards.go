@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -72,21 +74,44 @@ func SaveFlashcardProgress(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	log.Printf("[SaveFlashcardProgress] uid=%d", uid)
+
 	var body struct {
 		DeckID  int `json:"deck_id"`
 		Known   int `json:"known"`
 		Unknown int `json:"unknown"`
+		Words   []struct {
+			Word        string `json:"word"`
+			Translation string `json:"translation"`
+			Known       bool   `json:"known"`
+		} `json:"words"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		log.Printf("[SaveFlashcardProgress] decode error: %v", err)
 		writeError(w, 400, "bad json")
 		return
 	}
+	log.Printf("[SaveFlashcardProgress] deck=%d known=%d unknown=%d words=%d",
+		body.DeckID, body.Known, body.Unknown, len(body.Words))
+
 	if _, err := DB.Exec(`
 		INSERT INTO flashcard_progress (user_id, deck_id, known, unknown)
 		VALUES (?, ?, ?, ?)
 	`, uid, body.DeckID, body.Known, body.Unknown); err != nil {
+		log.Printf("[SaveFlashcardProgress] progress insert error: %v", err)
 		writeError(w, 500, err.Error())
 		return
 	}
+
+	for _, wd := range body.Words {
+		log.Printf("[SaveFlashcardProgress] word=%q trans=%q known=%v", wd.Word, wd.Translation, wd.Known)
+		if wd.Word != "" {
+			upsertVocab(uid, wd.Word, wd.Translation, wd.Known)
+		}
+	}
+
+	logActivity(uid, "flashcards", "Карточки",
+		fmt.Sprintf("Знаю: %d, Не знаю: %d", body.Known, body.Unknown), body.Known)
+
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }

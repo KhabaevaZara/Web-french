@@ -2,30 +2,35 @@
   'use strict';
 
   async function checkAuth() {
-  try {
-    const me = await API.get('/api/auth/me');
-    if (!me.authenticated) {
-      const next = encodeURIComponent('/profile.html');
-      window.location.href = `/login.html?next=${next}`;
+    try {
+      const me = await API.get('/api/auth/me');
+      if (!me.authenticated) {
+        const next = encodeURIComponent('/profile.html');
+        window.location.href = `/login.html?next=${next}`;
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.error(e);
       return false;
     }
-    return true;
-  } catch (e) {
-    console.error(e);
-    return false;
   }
-}
 
-document.addEventListener('DOMContentLoaded', async () => {
-  if (!(await checkAuth())) return;
+  const KIND_LABEL = {
+    test: '📝 Тест',
+    quiz: '🧠 Викторина',
+    hangman: '🪢 Виселица',
+    wordle: '🟩 Wordle',
+    crossword: '🧩 Кроссворд',
+    flashcards: '🃏 Карточки',
+    'phrase-game': '🔗 Фразы',
+  };
 
-  document.getElementById('btn-profile-edit')?.addEventListener('click', () => {
-    alert('Форма редактирования профиля — в разработке');
-  });
-
-  await loadProfile();
-  await loadTests();
-});
+  const CATEGORY_LABEL = {
+    grammar: 'Грамматика',
+    vocabulary: 'Лексика',
+    listening: 'Аудирование',
+  };
 
   async function loadProfile() {
     try {
@@ -54,32 +59,136 @@ document.addEventListener('DOMContentLoaded', async () => {
         `;
         ach.appendChild(li);
       });
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
   }
 
   async function loadTests() {
+    const tbody = document.querySelector('#profile-tests-table tbody');
+    if (!tbody) return;
     try {
       const data = await API.get('/api/profile/tests');
-      const tbody = document.querySelector('#profile-tests-table tbody');
       tbody.innerHTML = '';
-      (data.tests || []).forEach((t) => {
+      const tests = data.tests || [];
+      if (!tests.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Пройденных тестов пока нет.</td></tr>';
+        return;
+      }
+      tests.forEach((t) => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${t.title}</td>
-          <td>${t.category}</td>
+          <td>${CATEGORY_LABEL[t.category] || t.category}</td>
           <td>${t.result}</td>
           <td>${t.date}</td>
         `;
         tbody.appendChild(tr);
       });
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function loadDashboard() {
+    const box = document.getElementById('activity-list');
+    if (!box) return;
+    try {
+      const data = await API.get('/api/profile/dashboard');
+      box.innerHTML = '';
+      const activities = data.activities || [];
+      if (!activities.length) {
+        box.innerHTML = '<p class="empty">Пока нет активности. Начните с теста или игры!</p>';
+        return;
+      }
+      activities.forEach((a) => {
+        const item = document.createElement('div');
+        item.className = 'activity-item';
+        item.innerHTML = `
+          <span class="activity-kind">${KIND_LABEL[a.kind] || a.kind}</span>
+          <span class="activity-title">${a.title}</span>
+          <span class="activity-detail">${a.detail || ''}</span>
+          <span class="activity-score">${a.score ? '+' + a.score : ''}</span>
+          <span class="activity-date">${a.date}</span>
+        `;
+        box.appendChild(item);
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function loadVocabulary() {
+    const box = document.getElementById('vocab-tabs');
+    if (!box) return;
+    try {
+      const data = await API.get('/api/profile/vocabulary');
+      const known = data.known || [];
+      const learning = data.learning || [];
+      const errors = data.errors || [];
+
+      const counts = {
+        known: known.length,
+        learning: learning.length,
+        errors: errors.length,
+      };
+
+      const tabBtns = document.querySelectorAll('.vocab-tab');
+      tabBtns.forEach((btn) => {
+        const key = btn.dataset.tab;
+        btn.textContent = `${btn.dataset.label} (${counts[key] || 0})`;
+      });
+
+      renderVocabList(known, 'known');
+      renderVocabList(errors, 'errors');
+      renderVocabList(learning, 'learning');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          document.querySelectorAll('.vocab-list').forEach((list) => {
+            list.hidden = list.dataset.tab !== btn.dataset.tab;
+          });
+        });
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderVocabList(items, key) {
+    const list = document.querySelector(`.vocab-list[data-tab="${key}"]`);
+    if (!list) return;
+    list.innerHTML = '';
+    if (!items.length) {
+      list.innerHTML = '<p class="empty">Слов пока нет.</p>';
+      return;
+    }
+    items.forEach((v) => {
+      const row = document.createElement('div');
+      row.className = 'vocab-item';
+      row.innerHTML = `
+        <span class="vocab-word">${v.word}</span>
+        <span class="vocab-trans">${v.translation || '—'}</span>
+        <span class="vocab-stat">✓ ${v.correct_count} · ✗ ${v.wrong_count}</span>
+      `;
+      list.appendChild(row);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    if (!(await checkAuth())) return;
+
     document.getElementById('btn-profile-edit')?.addEventListener('click', () => {
       alert('Форма редактирования профиля — в разработке');
     });
-    await loadProfile();
-    await loadTests();
+
+    await Promise.all([
+      loadProfile(),
+      loadTests(),
+      loadDashboard(),
+      loadVocabulary(),
+    ]);
   });
 })();
