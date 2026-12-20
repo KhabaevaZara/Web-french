@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="profile">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Личный кабинет</h1>
+
+    <!-- Профиль -->
+    <section class="profile-hero" id="profile-hero" data-endpoint="/api/profile">
+      <div class="profile-hero__avatar">
+        <img src="/media/avatar-default.png" alt="Avatar" id="profile-avatar">
+        <button class="btn btn--small btn--ghost" id="btn-profile-edit">Изменить</button>
+      </div>
+      <div class="profile-hero__info">
+        <h2 id="profile-name">Иван Иванов</h2>
+        <p class="profile-hero__email" id="profile-email">ivan@example.com</p>
+        <p class="profile-hero__joined">С нами с: <span id="profile-joined">2024-01-15</span></p>
+      </div>
+      <div class="profile-hero__level">
+        <p class="level-label">Текущий уровень</p>
+        <p class="level-value" id="profile-level">A2</p>
+        <p class="level-progress-text"><span id="profile-level-progress">45</span>% до B1</p>
+        <div class="progress-bar">
+          <div class="progress-bar__fill" id="profile-level-fill" style="width:45%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Статистика -->
+    <section class="profile-stats">
+      <div class="stat-card">
+        <span class="stat-card__icon">📝</span>
+        <span class="stat-card__value" id="stat-tests">0</span>
+        <span class="stat-card__label">Пройдено тестов</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__icon">🧠</span>
+        <span class="stat-card__value" id="stat-words">0</span>
+        <span class="stat-card__label">Изучено слов</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__icon">🔥</span>
+        <span class="stat-card__value" id="stat-streak">0</span>
+        <span class="stat-card__label">Дней подряд</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-card__icon">⭐</span>
+        <span class="stat-card__value" id="stat-points">0</span>
+        <span class="stat-card__label">Баллов</span>
+      </div>
+    </section>
+
+    <!-- Пройденные тесты -->
+    <section class="profile-tests">
+      <h2>Пройденные тесты</h2>
+      <table class="profile-table" id="profile-tests-table">
+        <thead>
+          <tr>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Результат</th>
+            <th>Дата</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- JS: заполняется из /api/profile/tests -->
+          <tr>
+            <td>Présent de l'indicatif</td>
+            <td>Грамматика</td>
+            <td>8 / 10</td>
+            <td>2024-02-01</td>
+          </tr>
+          <tr>
+            <td>Базовые слова</td>
+            <td>Лексика</td>
+            <td>18 / 20</td>
+            <td>2024-01-28</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Достижения -->
+    <section class="profile-achievements">
+      <h2>Достижения</h2>
+      <ul class="achievements-list" id="profile-achievements-list">
+        <li class="achievement">
+          <span class="achievement__icon">🏅</span>
+          <span class="achievement__title">Первый тест</span>
+        </li>
+        <li class="achievement">
+          <span class="achievement__icon">🎯</span>
+          <span class="achievement__title">100 слов</span>
+        </li>
+        <li class="achievement">
+          <span class="achievement__icon">🔥</span>
+          <span class="achievement__title">7 дней подряд</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>
