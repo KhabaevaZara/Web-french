@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Видеоуроки — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="videos">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Видеоуроки</h1>
+    <p class="page-subtitle">Короткие уроки французского — выберите тему</p>
+
+    <!-- Шаг 1: выбор темы -->
+    <section class="video-topics" id="video-topics" data-endpoint="/api/videos/topics">
+      <h2>Выберите тему</h2>
+      <div class="video-topics__grid">
+        <button class="topic-card" data-topic="society">
+          <span class="topic-card__icon">🏙️</span>
+          <span class="topic-card__title">Общество</span>
+        </button>
+        <button class="topic-card" data-topic="people">
+          <span class="topic-card__icon">👥</span>
+          <span class="topic-card__title">Люди</span>
+        </button>
+        <button class="topic-card" data-topic="animals">
+          <span class="topic-card__icon">🐾</span>
+          <span class="topic-card__title">Животные</span>
+        </button>
+        <button class="topic-card" data-topic="food">
+          <span class="topic-card__icon">🍽️</span>
+          <span class="topic-card__title">Еда</span>
+        </button>
+        <button class="topic-card" data-topic="travel">
+          <span class="topic-card__icon">✈️</span>
+          <span class="topic-card__title">Путешествия</span>
+        </button>
+        <button class="topic-card" data-topic="culture">
+          <span class="topic-card__icon">🎭</span>
+          <span class="topic-card__title">Культура</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Шаг 2: список видео по теме -->
+    <section class="video-list" id="video-list" hidden>
+      <div class="video-list__header">
+        <h2 id="video-list-title">Видео по теме</h2>
+        <button class="btn btn--ghost" id="btn-video-back">← К темам</button>
+      </div>
+      <div class="video-list__grid" id="video-list-grid">
+        <!-- JS рендерит карточки видео -->
+      </div>
+    </section>
+
+    <!-- Шаг 3: просмотр видео -->
+    <section class="video-player" id="video-player" hidden>
+      <div class="video-player__header">
+        <h2 id="video-player-title"></h2>
+        <button class="btn btn--ghost" id="btn-video-player-back">← К списку</button>
+      </div>
+
+      <video id="video-element" controls preload="metadata" width="100%">
+        <!-- JS: source -->
+      </video>
+
+      <div class="video-player__meta">
+        <p id="video-player-level"></p>
+        <p id="video-player-description"></p>
+      </div>
+
+      <div class="video-player__transcript">
+        <button class="btn btn--ghost" id="btn-video-transcript">Показать транскрипцию</button>
+        <div id="video-transcript" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/videos.js"></script>
+</body>
+</html>
