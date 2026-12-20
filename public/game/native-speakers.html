@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Носители языка — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="speakers">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Записи носителей языка</h1>
+    <p class="page-subtitle">Слушайте образцовое произношение и повторяйте за носителями</p>
+
+    <!-- Фильтр по регионам -->
+    <section class="speakers-filter" id="speakers-filter" data-endpoint="/api/speakers/regions">
+      <button class="tab-btn is-active" data-region="all">Все</button>
+      <button class="tab-btn" data-region="paris">Париж</button>
+      <button class="tab-btn" data-region="quebec">Квебек</button>
+      <button class="tab-btn" data-region="marseille">Марсель</button>
+    </section>
+
+    <!-- Список -->
+    <section class="speakers-list" id="speakers-list" data-endpoint="/api/speakers">
+      <article class="speaker-card" data-speaker-id="1">
+        <div class="speaker-card__photo">
+          <img src="/media/speakers/1.jpg" alt="Marie">
+        </div>
+        <div class="speaker-card__info">
+          <h3>Marie</h3>
+          <p>Париж, Франция · 34 года</p>
+          <p class="speaker-card__samples">Фразы: 15</p>
+          <audio controls preload="none" data-src="/media/speakers/marie-bonjour.mp3"></audio>
+          <button class="btn btn--ghost" data-show-transcript="1">Транскрипция</button>
+          <p class="speaker-card__transcript" id="speaker-transcript-1" hidden>
+            « Bonjour, je m'appelle Marie. J'habite à Paris depuis toujours. »
+          </p>
+        </div>
+      </article>
+
+      <article class="speaker-card" data-speaker-id="2">
+        <div class="speaker-card__photo">
+          <img src="/media/speakers/2.jpg" alt="Jean">
+        </div>
+        <div class="speaker-card__info">
+          <h3>Jean</h3>
+          <p>Квебек, Канада · 41 год</p>
+          <p class="speaker-card__samples">Фразы: 12</p>
+          <audio controls preload="none" data-src="/media/speakers/jean-bonjour.mp3"></audio>
+          <button class="btn btn--ghost" data-show-transcript="2">Транскрипция</button>
+          <p class="speaker-card__transcript" id="speaker-transcript-2" hidden>
+            « Salut, moi c'est Jean. Je viens du Québec. »
+          </p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/speakers.js"></script>
+</body>
+</html>
