@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аудио — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="audio">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Аудиодорожки</h1>
+    <p class="page-subtitle">Тренируйте восприятие французской речи на слух</p>
+
+    <section class="audio-list" id="audio-list" data-endpoint="/api/audio/tracks">
+      <!-- JS: список дорожек -->
+      <article class="audio-item" data-audio-id="1">
+        <div class="audio-item__head">
+          <h3 class="audio-item__title">Диалог в кафе</h3>
+          <p class="audio-item__meta">Уровень A1 · 1:45</p>
+        </div>
+        <audio controls preload="none" data-src="/media/audio/cafe.mp3"></audio>
+        <button class="btn btn--ghost" data-toggle-transcript="1">Показать транскрипцию</button>
+        <div class="audio-item__transcript" id="transcript-1" hidden>
+          <p>— Bonjour, je voudrais un café, s'il vous plaît.</p>
+          <p>— Très bien, monsieur. Avec du sucre ?</p>
+          <p>— Non merci, sans sucre.</p>
+        </div>
+      </article>
+
+      <article class="audio-item" data-audio-id="2">
+        <div class="audio-item__head">
+          <h3 class="audio-item__title">В аэропорту</h3>
+          <p class="audio-item__meta">Уровень A2 · 2:30</p>
+        </div>
+        <audio controls preload="none" data-src="/media/audio/aeroport.mp3"></audio>
+        <button class="btn btn--ghost" data-toggle-transcript="2">Показать транскрипцию</button>
+        <div class="audio-item__transcript" id="transcript-2" hidden>
+          <p>— Bonjour, où est la porte d'embarquement 12 ?</p>
+          <p>— Elle est à droite, après le contrôle de sécurité.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/audio.js"></script>
+</body>
+</html>
