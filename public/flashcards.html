@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карточки — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="flashcards">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Заучивание слов</h1>
+    <p class="page-subtitle">Тренажёр с карточками и режимами повторения</p>
+
+    <!-- Панель управления -->
+    <section class="flashcards-panel">
+      <div class="flashcards-panel__decks" id="flashcard-decks" data-endpoint="/api/flashcards/decks">
+        <button class="deck-btn is-active" data-deck-id="1">Базовые слова</button>
+        <button class="deck-btn" data-deck-id="2">Еда и напитки</button>
+        <button class="deck-btn" data-deck-id="3">Путешествия</button>
+        <button class="deck-btn" data-deck-id="4">Глаголы</button>
+      </div>
+
+      <div class="flashcards-panel__modes">
+        <label>Режим:
+          <select id="flashcard-mode">
+            <option value="normal">Обычный</option>
+            <option value="reverse">Обратный (RU → FR)</option>
+            <option value="spaced">Интервальное повторение</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="flashcard-autoplay"> Автопроизношение
+        </label>
+      </div>
+    </section>
+
+    <!-- Прогресс -->
+    <section class="flashcards-progress">
+      <div class="progress-bar">
+        <div class="progress-bar__fill" id="flashcard-progress-fill" style="width:0%"></div>
+      </div>
+      <p class="progress-text" id="flashcard-progress-text">Карточка 1 / 20</p>
+      <p class="progress-stats">
+        <span id="flashcard-known">Знаю: 0</span> ·
+        <span id="flashcard-unknown">Не знаю: 0</span>
+      </p>
+    </section>
+
+    <!-- Карточка -->
+    <section class="flashcard-stage" id="flashcard-stage" data-endpoint="/api/flashcards/words">
+      <div class="flashcard" id="flashcard">
+        <div class="flashcard__front">
+          <p class="flashcard__word" id="flashcard-word">bonjour</p>
+          <p class="flashcard__transcription" id="flashcard-transcription">[bɔ̃.ʒuʁ]</p>
+          <button class="btn btn--small" id="btn-flashcard-audio">🔊</button>
+        </div>
+        <div class="flashcard__back" hidden>
+          <p class="flashcard__translation" id="flashcard-translation">привет</p>
+          <p class="flashcard__example" id="flashcard-example"></p>
+        </div>
+      </div>
+
+      <div class="flashcard-controls">
+        <button class="btn btn--danger" id="btn-flashcard-unknown">Не знаю</button>
+        <button class="btn btn--primary" id="btn-flashcard-flip">Показать ответ</button>
+        <button class="btn btn--success" id="btn-flashcard-known">Знаю</button>
+      </div>
+    </section>
+
+    <!-- Итог -->
+    <section class="flashcards-result" id="flashcards-result" hidden>
+      <h2>Колода пройдена!</h2>
+      <p id="flashcards-result-text"></p>
+      <button class="btn btn--primary" id="btn-flashcard-restart">Повторить</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/flashcards.js"></script>
+</body>
+</html>
