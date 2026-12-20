@@ -2,17 +2,22 @@
 (function () {
   'use strict';
 
-  async function request(url, options = {}) {
-    const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-      ...options,
-    });
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      throw new Error(`API ${res.status}: ${text || res.statusText}`);
-    }
-    return res.json();
+ async function request(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options,
+  });
+  if (res.status === 401) {
+    const err = new Error('Unauthorized');
+    err.status = 401;
+    throw err;
   }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`API ${res.status}: ${text || res.statusText}`);
+  }
+  return res.json();
+}
 
   window.API = {
     get: (url) => request(url),
