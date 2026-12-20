@@ -1,6 +1,32 @@
 (function () {
   'use strict';
 
+  async function checkAuth() {
+  try {
+    const me = await API.get('/api/auth/me');
+    if (!me.authenticated) {
+      const next = encodeURIComponent('/profile.html');
+      window.location.href = `/login.html?next=${next}`;
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error(e);
+    return false;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!(await checkAuth())) return;
+
+  document.getElementById('btn-profile-edit')?.addEventListener('click', () => {
+    alert('Форма редактирования профиля — в разработке');
+  });
+
+  await loadProfile();
+  await loadTests();
+});
+
   async function loadProfile() {
     try {
       const p = await API.get('/api/profile');
