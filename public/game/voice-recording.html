@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мой голос — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="voice">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Запись голоса</h1>
+    <p class="page-subtitle">Запишите своё произношение и сравните с эталоном</p>
+
+    <section class="voice" id="voice" data-endpoint="/api/voice/phrase">
+      <!-- Эталонная фраза -->
+      <div class="voice__reference">
+        <h3>Эталонная фраза</h3>
+        <p class="voice__phrase" id="voice-phrase">Bonjour, comment allez-vous ?</p>
+        <p class="voice__translation" id="voice-translation">Здравствуйте, как у вас дела?</p>
+        <button class="btn btn--small" id="btn-voice-reference-play">▶ Прослушать эталон</button>
+      </div>
+
+      <!-- Запись -->
+      <div class="voice__recorder">
+        <h3>Ваша запись</h3>
+        <div class="voice__controls">
+          <button class="btn btn--record" id="btn-voice-record">🎤 Записать</button>
+          <button class="btn btn--ghost" id="btn-voice-stop" disabled>⏹ Остановить</button>
+          <button class="btn btn--primary" id="btn-voice-submit" disabled>Проверить</button>
+        </div>
+        <p class="voice__timer" id="voice-timer">00:00</p>
+        <audio id="voice-playback" controls hidden></audio>
+      </div>
+
+      <!-- Обратная связь -->
+      <div class="voice__feedback" id="voice-feedback" hidden>
+        <h3>Результат сравнения</h3>
+        <div class="voice__score">
+          <span class="voice__score-value" id="voice-score-value">0%</span>
+          <span class="voice__score-label">сходство с эталоном</span>
+        </div>
+        <ul class="voice__breakdown" id="voice-breakdown">
+          <!-- JS: пословный разбор -->
+        </ul>
+        <p class="voice__advice" id="voice-advice"></p>
+      </div>
+
+      <!-- Выбор другой фразы -->
+      <div class="voice__picker">
+        <button class="btn btn--ghost" id="btn-voice-new-phrase">Другая фраза</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/voice.js"></script>
+</body>
+</html>
