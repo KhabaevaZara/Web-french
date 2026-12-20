@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Виселица — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="hangman">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Виселица (Hangman)</h1>
+    <p class="page-subtitle">Угадайте французское слово по буквам</p>
+
+    <nav class="games-tabs">
+      <a href="/games/hangman.html" class="tab-btn is-active">Виселица</a>
+      <a href="/games/wordle.html" class="tab-btn">Wordle</a>
+      <a href="/games/crossword.html" class="tab-btn">Кроссворд</a>
+    </nav>
+
+    <section class="hangman" id="hangman" data-endpoint="/api/games/hangman/word">
+      <div class="hangman__layout">
+        <!-- Рисунок -->
+        <div class="hangman__draw" id="hangman-draw">
+          <div class="gallows"></div>
+          <div class="hangman-part" data-part="head"></div>
+          <div class="hangman-part" data-part="body"></div>
+          <div class="hangman-part" data-part="arm-left"></div>
+          <div class="hangman-part" data-part="arm-right"></div>
+          <div class="hangman-part" data-part="leg-left"></div>
+          <div class="hangman-part" data-part="leg-right"></div>
+        </div>
+
+        <!-- Слово -->
+        <div class="hangman__word">
+          <div class="word-display" id="hangman-word" data-hint="">
+            <!-- JS: _ _ _ _ _ -->
+          </div>
+          <p class="word-hint" id="hangman-hint">Подсказка: <span></span></p>
+          <p class="word-translation" id="hangman-translation" hidden>Перевод: <span></span></p>
+        </div>
+      </div>
+
+      <div class="hangman__stats">
+        <span id="hangman-lives">Осталось попыток: 6</span>
+        <span id="hangman-score">Счёт: 0</span>
+      </div>
+
+      <div class="alphabet" id="hangman-alphabet">
+        <!-- JS рендерит кнопки A..Z + É È Ê À Ç -->
+      </div>
+
+      <div class="hangman__actions">
+        <button class="btn btn--primary" id="btn-hangman-new">Новое слово</button>
+        <button class="btn btn--ghost" id="btn-hangman-hint">Подсказка</button>
+      </div>
+
+      <!-- Модалка выигрыш/проигрыш -->
+      <div class="modal" id="hangman-modal" hidden>
+        <div class="modal__content">
+          <h2 id="hangman-modal-title"></h2>
+          <p id="hangman-modal-text"></p>
+          <button class="btn btn--primary" id="btn-hangman-continue">Продолжить</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/hangman.js"></script>
+</body>
+</html>
