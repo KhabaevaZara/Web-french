@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drag & Drop — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="phrase-dragdrop">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Drag & Drop</h1>
+    <p class="page-subtitle">Перетащите слова в пропуски, чтобы получилась фраза</p>
+
+    <section class="dragdrop" id="dragdrop" data-endpoint="/api/phrase-games/dragdrop">
+      <p class="dragdrop__translation">Перевод: <span id="dragdrop-translation">—</span></p>
+
+      <div class="dragdrop__sentence" id="dragdrop-sentence">
+        <!-- JS: слова + пропуски -->
+      </div>
+
+      <div class="dragdrop__bank" id="dragdrop-bank">
+        <!-- JS: банк слов (draggable) -->
+      </div>
+
+      <div class="dragdrop__actions">
+        <button class="btn btn--primary" id="btn-dragdrop-check">Проверить</button>
+        <button class="btn btn--ghost" id="btn-dragdrop-reset">Сбросить</button>
+        <button class="btn btn--ghost" id="btn-dragdrop-new">Новая фраза</button>
+      </div>
+
+      <div class="dragdrop__message" id="dragdrop-message"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/phrase-games.js"></script>
+</body>
+</html>
