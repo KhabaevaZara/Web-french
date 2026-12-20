@@ -107,3 +107,9 @@ func ProfileTests(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]interface{}{"tests": tests})
 }
+func shortDate(s string) string {
+	if len(s) > 10 {
+		return s[:10]
+	}
+	return s
+}
