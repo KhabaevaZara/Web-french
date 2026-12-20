@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Викторины — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="quizzes">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Викторины</h1>
+    <p class="page-subtitle">Игровые формы проверки знаний с подсчётом баллов</p>
+
+    <section class="quiz-hub">
+      <div class="quiz-list" id="quiz-list" data-endpoint="/api/quizzes">
+        <article class="quiz-card" data-quiz-id="1">
+          <div class="quiz-card__icon">🏛️</div>
+          <h3 class="quiz-card__title">Культура Франции</h3>
+          <p class="quiz-card__meta">15 вопросов · 3 попытки</p>
+          <p class="quiz-card__best">Лучший результат: —</p>
+          <button class="btn btn--primary" data-start-quiz="1">Играть</button>
+        </article>
+
+        <article class="quiz-card" data-quiz-id="2">
+          <div class="quiz-card__icon">🍽️</div>
+          <h3 class="quiz-card__title">Французская кухня</h3>
+          <p class="quiz-card__meta">12 вопросов · 3 попытки</p>
+          <p class="quiz-card__best">Лучший результат: —</p>
+          <button class="btn btn--primary" data-start-quiz="2">Играть</button>
+        </article>
+
+        <article class="quiz-card" data-quiz-id="3">
+          <div class="quiz-card__icon">🗼</div>
+          <h3 class="quiz-card__title">Париж и его районы</h3>
+          <p class="quiz-card__meta">10 вопросов · 3 попытки</p>
+          <p class="quiz-card__best">Лучший результат: —</p>
+          <button class="btn btn--primary" data-start-quiz="3">Играть</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Активная викторина -->
+    <section class="quiz-runner" id="quiz-runner" hidden>
+      <div class="quiz-runner__top">
+        <div class="quiz-timer" id="quiz-timer">⏱ 00:30</div>
+        <div class="quiz-points" id="quiz-points">Баллы: 0</div>
+        <div class="quiz-progress" id="quiz-progress">Вопрос 1 / 10</div>
+      </div>
+
+      <div class="quiz-question" id="quiz-question">
+        <p class="quiz-question__text" data-quiz-question-text></p>
+        <div class="quiz-options" data-quiz-options></div>
+      </div>
+
+      <div class="quiz-runner__footer">
+        <button class="btn btn--ghost" id="btn-quiz-exit">Выйти</button>
+      </div>
+    </section>
+
+    <!-- Итог -->
+    <section class="quiz-result" id="quiz-result" hidden>
+      <h2>Викторина завершена!</h2>
+      <p class="quiz-result__score" id="quiz-result-score">0 баллов</p>
+      <p class="quiz-result__rank" id="quiz-result-rank"></p>
+      <button class="btn btn--primary" id="btn-quiz-retry">Ещё раз</button>
+      <a class="btn btn--ghost" href="/quizzes.html">К списку викторин</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/quizzes.js"></script>
+</body>
+</html>
