@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="register">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Регистрация</h1>
+    <p class="page-subtitle">Создайте аккаунт, чтобы отслеживать прогресс</p>
+
+    <form class="auth-form" id="register-form" novalidate>
+      <label>
+        Имя
+        <input type="text" name="name" autocomplete="name" required placeholder="Ваше имя">
+      </label>
+      <label>
+        Email
+        <input type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+      </label>
+      <label>
+        Пароль (минимум 6 символов)
+        <input type="password" name="password" autocomplete="new-password" required minlength="6" placeholder="••••••">
+      </label>
+      <p class="auth-error" id="register-error" hidden></p>
+      <button class="btn btn--primary" type="submit">Создать аккаунт</button>
+      <p class="auth-alt">Уже есть аккаунт? <a href="/login.html">Войти</a></p>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
