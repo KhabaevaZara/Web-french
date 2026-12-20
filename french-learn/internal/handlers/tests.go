@@ -93,6 +93,10 @@ func GetTest(w http.ResponseWriter, r *http.Request) {
 }
 
 func SubmitTest(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
 	id := r.PathValue("id")
 	var body struct {
 		Score int `json:"score"`
@@ -104,7 +108,7 @@ func SubmitTest(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, err := DB.Exec(`
 		INSERT INTO test_attempts (user_id, test_id, score, total) VALUES (?, ?, ?, ?)
-	`, DefaultUserID, id, body.Score, body.Total); err != nil {
+	`, uid, id, body.Score, body.Total); err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}

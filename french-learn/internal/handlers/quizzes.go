@@ -95,6 +95,10 @@ func GetQuiz(w http.ResponseWriter, r *http.Request) {
 }
 
 func SubmitQuiz(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
 	id := r.PathValue("id")
 	var body struct {
 		Points int `json:"points"`
@@ -105,7 +109,7 @@ func SubmitQuiz(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, err := DB.Exec(`
 		INSERT INTO quiz_attempts (user_id, quiz_id, points) VALUES (?, ?, ?)
-	`, DefaultUserID, id, body.Points); err != nil {
+	`, uid, id, body.Points); err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}
