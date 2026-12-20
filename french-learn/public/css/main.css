@@ -2223,3 +2223,114 @@ h4 { font-size: 1rem; }
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   АУТЕНТИФИКАЦИЯ
+   ========================================================================== */
+.auth-block {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  margin-left: auto;
+}
+
+.auth-link {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--c-text);
+  transition: all var(--t-fast);
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.auth-link:hover {
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+}
+
+.auth-link--primary {
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.auth-link--primary:hover {
+  background: var(--c-primary-hover);
+  color: #fff;
+}
+
+.auth-link--name {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+
+.auth-link--logout {
+  color: var(--c-text-muted);
+  font-size: 0.85rem;
+}
+
+.auth-link--logout:hover {
+  color: var(--c-danger);
+  background: #fee2e2;
+}
+
+.auth-form {
+  max-width: 420px;
+  margin: 0 auto;
+  background: var(--c-card);
+  padding: var(--sp-6);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--c-text);
+}
+
+.auth-form input {
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  border: 2px solid var(--c-border);
+  font: inherit;
+  font-size: 1rem;
+  background: var(--c-bg);
+  transition: border-color var(--t-fast);
+}
+
+.auth-form input:focus {
+  outline: none;
+  border-color: var(--c-primary);
+  background: var(--c-card);
+}
+
+.auth-error {
+  padding: var(--sp-3);
+  background: #fee2e2;
+  color: var(--c-danger);
+  border-radius: var(--r-md);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.auth-alt {
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--c-text-muted);
+}
+
+.auth-alt a {
+  color: var(--c-primary);
+  font-weight: 600;
+}
