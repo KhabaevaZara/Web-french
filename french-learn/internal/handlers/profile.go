@@ -26,17 +26,24 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 		"streak": 7, // заглушка
 		"points": 0,
 	}
+
+	var testsCount, wordsCount, pointsCount int
 	_ = DB.QueryRow("SELECT COUNT(*) FROM test_attempts WHERE user_id = ?", DefaultUserID).
-		Scan(&stats["tests"])
+		Scan(&testsCount)
 	_ = DB.QueryRow("SELECT COALESCE(SUM(known),0) FROM flashcard_progress WHERE user_id = ?", DefaultUserID).
-		Scan(&stats["words"])
+		Scan(&wordsCount)
 	_ = DB.QueryRow("SELECT COALESCE(SUM(points),0) FROM quiz_attempts WHERE user_id = ?", DefaultUserID).
-		Scan(&stats["points"])
+		Scan(&pointsCount)
+
+	stats["tests"] = testsCount
+	stats["words"] = wordsCount
+	stats["points"] = pointsCount
 
 	type achievement struct {
 		Icon  string `json:"icon"`
 		Title string `json:"title"`
 	}
+
 	var achievements []achievement
 	achRows, err := DB.Query(`
 		SELECT COALESCE(icon,'🏅'), title FROM achievements WHERE user_id = ?
