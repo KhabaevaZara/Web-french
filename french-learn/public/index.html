@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonjour — Интерактивное изучение французского языка</title>
+  <style>
+
+    :root {
+      --color-pink:         #F6E2E9;
+      --color-pink-deep:    #EAC2CF;
+      --color-cream:        #FEFAF3;
+      --color-light-green:  #B8CFB3;
+      --color-dark-green:   #84A282;
+      --color-green-accent: #5A8053;
+
+      --primary-text:       #2b3a2d;
+      --light-text:         #556b57;
+
+      --btn-gradient:       linear-gradient(135deg, #B8CFB3 0%, #F6E2E9 100%);
+      --btn-text:           #2b3a2d;
+
+      --glass-bg:           rgba(255, 255, 255, 0.72);
+      --glass-border:       rgba(132, 162, 130, 0.35);
+      --glass-shadow:       0 8px 32px 0 rgba(132, 162, 130, 0.15);
+
+      --font-main:          system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      --font-heading:       Georgia, 'Times New Roman', serif;
+      --font-cursive:       'Brush Script MT', 'Segoe Print', cursive;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--primary-text);
+      background-color: var(--color-cream);
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(246, 226, 233, 0.65) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(184, 207, 179, 0.45) 0%, transparent 50%),
+        linear-gradient(to bottom, #FEFAF3, #F9F4EC);
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    button { cursor: pointer; font-family: inherit; border: none; }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--btn-gradient);
+      color: var(--btn-text);
+      border: 1px solid rgba(132, 162, 130, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(132, 162, 130, 0.3);
+    }
+
+    .btn-arrow {
+      background: var(--color-dark-green);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--color-green-accent);
+      border: 1.5px solid var(--color-dark-green);
+    }
+
+    .btn-outline:hover {
+      background: var(--color-pink);
+      color: var(--primary-text);
+    }
+
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(254, 250, 243, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 32px;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 700;
+      gap: 10px;
+      color: var(--color-green-accent);
+      flex-shrink: 0;
+    }
+
+    .eiffel-icon {
+      width: 26px;
+      height: 40px;
+      color: var(--color-green-accent);
+      filter: drop-shadow(0 2px 4px rgba(132, 162, 130, 0.3));
+    }
+
+    .nav-toggle {
+      display: none;
+      background: var(--color-pink);
+      border: 1px solid var(--color-pink-deep);
+      color: var(--primary-text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    .main-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .main-nav a {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: var(--light-text);
+      transition: 0.2s;
+    }
+
+    .main-nav a:hover {
+      background: var(--color-pink);
+      color: var(--primary-text);
+    }
+
+    .main-nav li.active a,
+    .main-nav a[aria-current="page"] {
+      background: rgba(184, 207, 179, 0.45);
+      border: 1px solid var(--color-dark-green);
+      color: var(--primary-text);
+      font-weight: 600;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-buttons .btn {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 70px 50px;
+      position: relative;
+      min-height: 580px;
+      border-radius: 36px;
+      overflow: hidden;
+      margin-top: 24px;
+      background-color: var(--color-cream);
+    }
+
+    .hero-3d-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    #towerCanvas {
+      width: 100%;
+      height: 100%;
+      opacity: 0.55;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      text-shadow: 0 0 18px rgba(254, 250, 243, 0.95);
+    }
+
+    .hero-subtitle {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      color: var(--color-green-accent);
+      font-weight: 700;
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(40px, 5vw, 66px);
+      line-height: 1.1;
+      margin-bottom: 20px;
+      font-weight: 700;
+      position: relative;
+      color: var(--primary-text);
+    }
+
+    .hero-title .cursive {
+      font-family: var(--font-cursive);
+      font-size: clamp(72px, 8vw, 108px);
+      font-weight: 600;
+      color: var(--color-dark-green);
+      position: absolute;
+      top: 40px;
+      left: 0;
+      transform: rotate(-5deg);
+      z-index: -1;
+      opacity: 0.55;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      line-height: 1.65;
+      margin: 48px 0 32px;
+      max-width: 480px;
+      color: var(--light-text);
+    }
+
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .cursive-note {
+      font-family: var(--font-cursive);
+      font-size: 26px;
+      color: var(--color-green-accent);
+      transform: rotate(-8deg);
+      margin-left: 8px;
+    }
+
+    .hero-cards {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 310px;
+      z-index: 2;
+    }
+
+    .glass-card {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .flag-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(90deg, #002395 33%, #fff 33%, #fff 66%, #ED2939 66%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-text h4 {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .card-text p {
+      font-size: 12px;
+      color: var(--light-text);
+      line-height: 1.4;
+    }
+
+    .avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      margin-left: -10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-text);
+    }
+
+    .avatar-dot:first-child { margin-left: 0; background: var(--color-pink); }
+    .avatar-dot:nth-child(2) { background: var(--color-light-green); }
+    .avatar-dot:nth-child(3) { background: #E6DDD0; }
+
+    .join-btn {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--color-light-green);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+      font-weight: 700;
+      transition: 0.25s;
+    }
+
+    .join-btn:hover {
+      background: var(--color-dark-green);
+      color: #fff;
+    }
+
+    .tools-section {
+      padding: 70px 0 40px;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(28px, 3.5vw, 40px);
+      margin: 8px 0 12px;
+      color: var(--primary-text);
+    }
+
+    .section-sub {
+      font-size: 15px;
+      color: var(--light-text);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.8);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 36px rgba(132, 162, 130, 0.22);
+      border-color: var(--color-dark-green);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .tool-cover {
+      position: relative;
+      width: 100%;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cover-pink { background: linear-gradient(135deg, #F6E2E9 0%, #FEFAF3 100%); }
+    .cover-green { background: linear-gradient(135deg, #B8CFB3 0%, #FEFAF3 100%); }
+    .cover-mix { background: linear-gradient(135deg, #B8CFB3 0%, #F6E2E9 100%); }
+
+    .tool-illustration {
+      font-size: 46px;
+      transition: transform 0.35s ease;
+    }
+
+    .tool-card:hover .tool-illustration {
+      transform: scale(1.12);
+    }
+
+    .tool-badge {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(254, 250, 243, 0.95);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--color-green-accent);
+      border: 1px solid var(--glass-border);
+    }
+
+    .tool-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tool-body h3 {
+      font-family: var(--font-heading);
+      font-size: 21px;
+      color: var(--primary-text);
+    }
+
+    .tool-body p {
+      font-size: 13.5px;
+      color: var(--light-text);
+      line-height: 1.5;
+    }
+
+    .info-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 60px 0;
+      position: relative;
+    }
+
+    .flashcards-area {
+      position: relative;
+      width: 440px;
+      height: 430px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cursive-bg-text {
+      position: absolute;
+      font-family: var(--font-cursive);
+      color: var(--color-dark-green);
+      font-size: 32px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .text-top { top: 30px; left: -15px; transform: rotate(-10deg); }
+    .text-mid { top: 140px; left: -10px; transform: rotate(-10deg); font-size: 26px; }
+    .text-bot { top: 200px; left: -20px; transform: rotate(-10deg); }
+
+    .flashcards-scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .flashcard {
+      position: absolute;
+      background: var(--color-cream);
+      border: 1px solid var(--color-light-green);
+      border-radius: 24px;
+      box-shadow: 0 20px 45px rgba(132, 162, 130, 0.2);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-bottom {
+      width: 230px;
+      height: 330px;
+      top: 70px;
+      left: 10px;
+      transform: rotate(-14deg);
+      background: var(--color-light-green);
+      z-index: 1;
+    }
+
+    .card-right {
+      width: 240px;
+      height: 330px;
+      top: 35px;
+      left: 165px;
+      transform: rotate(10deg);
+      background: var(--color-pink);
+      z-index: 2;
+    }
+
+    .card-front {
+      width: 265px;
+      height: 365px;
+      top: 25px;
+      left: 55px;
+      transform: rotate(-6deg);
+      z-index: 3;
+      background: #ffffff;
+    }
+
+    .notch {
+      width: 40px;
+      height: 4px;
+      background: var(--color-light-green);
+      border-radius: 10px;
+      margin: 0 auto 10px;
+    }
+
+    .card-art-wrap {
+      width: 100%;
+      height: 145px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-light-green) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+    }
+
+    .card-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .word-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .speak-btn {
+      background: var(--color-pink);
+      color: var(--color-green-accent);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .word-transcription {
+      font-family: monospace;
+      font-size: 13px;
+      color: var(--color-dark-green);
+      margin-bottom: 10px;
+    }
+
+    .divider {
+      width: 80%;
+      height: 1px;
+      background: var(--color-light-green);
+      margin-bottom: 10px;
+    }
+
+    .word-translation {
+      font-family: var(--font-heading);
+      font-size: 19px;
+      font-style: italic;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px;
+      color: var(--color-green-accent);
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    .arrow-btn {
+      background: transparent;
+      color: var(--color-green-accent);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 2px 8px;
+    }
+
+    .info-text {
+      text-align: center;
+      max-width: 440px;
+      position: relative;
+    }
+
+    .cursive-small {
+      font-family: var(--font-cursive);
+      font-size: 26px;
+      color: var(--color-green-accent);
+      display: inline-block;
+      transform: rotate(-8deg);
+      margin-bottom: 6px;
+    }
+
+    .info-subtitle {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--color-green-accent);
+      font-weight: 700;
+    }
+
+    .info-title {
+      font-family: var(--font-heading);
+      font-size: 36px;
+      line-height: 1.2;
+      margin: 12px 0 16px;
+    }
+
+    .info-desc {
+      font-size: 14.5px;
+      color: var(--light-text);
+      margin-bottom: 24px;
+    }
+
+    /* Цитата */
+    .quote-card {
+      position: relative;
+      width: 300px;
+      flex-shrink: 0;
+      padding: 40px 30px;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 32px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .quote-icon {
+      position: absolute;
+      font-family: var(--font-heading);
+      font-size: 64px;
+      font-weight: 700;
+      color: rgba(132, 162, 130, 0.35);
+      line-height: 1;
+    }
+
+    .top-quote { top: 10px; left: 22px; }
+    .bottom-quote { bottom: -12px; right: 22px; }
+
+    .quote-fr {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    .quote-ru {
+      font-size: 14px;
+      color: var(--light-text);
+      margin-bottom: 18px;
+    }
+
+    .quote-divider {
+      width: 40px;
+      height: 2px;
+      background: var(--color-dark-green);
+      opacity: 0.45;
+      margin-bottom: 12px;
+    }
+
+    .quote-author {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .progress-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 50px 0 70px;
+      gap: 32px;
+    }
+
+    .progress-cards-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      flex-grow: 1;
+    }
+
+    .progress-card {
+      position: relative;
+      flex: 1 1 210px;
+      min-height: 135px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 42px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: 0 10px 26px rgba(132, 162, 130, 0.1);
+      transition: transform 0.25s ease;
+    }
+
+    .progress-card:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .icon-box {
+      position: absolute;
+      top: -18px;
+      left: 20px;
+      width: 50px;
+      height: 50px;
+      background: var(--color-pink);
+      border: 1px solid var(--color-light-green);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .text-bold { font-weight: 700; font-size: 14px; display: block; }
+    .text-normal { font-size: 12.5px; color: var(--light-text); }
+
+    .progress-side-text {
+      font-family: var(--font-cursive);
+      font-size: 40px;
+      line-height: 1.1;
+      color: var(--color-green-accent);
+      text-align: right;
+      transform: rotate(-5deg);
+      min-width: 210px;
+    }
+
+    .side-heart { color: #d1495b; font-size: 22px; }
+
+    footer {
+      background: linear-gradient(to top, rgba(254, 250, 243, 0.98), rgba(246, 226, 233, 0.35));
+      padding: 50px 0 28px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .footer-cta {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .footer-cta h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(26px, 3vw, 34px);
+      margin-bottom: 10px;
+    }
+
+    .footer-cta p {
+      font-size: 14.5px;
+      color: var(--light-text);
+      margin-bottom: 24px;
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 20px;
+      font-size: 13px;
+      color: var(--light-text);
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      color: var(--color-green-accent);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover { color: var(--color-green-accent); }
+
+    @media (max-width: 1100px) {
+      .info-section { flex-direction: column; text-align: center; }
+      .hero { flex-direction: column; align-items: flex-start; gap: 32px; padding: 50px 32px; }
+      .hero-cards { width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .glass-card { flex: 1 1 260px; }
+    }
+
+    @media (max-width: 920px) {
+      .nav-toggle { display: inline-flex; }
+      .header-buttons { display: none; }
+      .main-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--color-cream);
+        border-bottom: 1px solid var(--glass-border);
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease;
+      }
+      .main-nav.open { max-height: 450px; }
+      .main-nav ul { flex-direction: column; padding: 16px 32px; }
+      .progress-section { flex-direction: column; align-items: stretch; }
+      .progress-side-text { text-align: center; }
+    }
+
+    @media (max-width: 520px) {
+      .container, .header-inner { padding-inline: 18px; }
+      .flashcards-area { width: 100%; transform: scale(0.88); }
+      .quote-card { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ШАПКА САЙТА С ЛОГОТИПОМ ЭЙФЕЛЕВОЙ БАШНИ И ВСЕМИ РАЗДЕЛАМИ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <svg class="eiffel-icon" viewBox="0 0 64 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 4V16M27 16H37M29 16L25 45M35 16L39 45M22 45H42M25 45L14 94M39 45L50 94M10 94H24M40 94H54M19 72H45M23 72C26 60 38 60 41 72"/>
+        </svg>
+        <span>Bonjour</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">&#9776;</button>
+
+      <nav class="main-nav" id="mainNav">
+        <ul>
+          <li class="active"><a href="index.html" aria-current="page">Главная</a></li>
+          <li><a href="tests.html">Тесты</a></li>
+          <li><a href="quiz.html">Викторины</a></li>
+          <li><a href="games.html">Игры</a></li>
+          <li><a href="flashcards.html">Карточки</a></li>
+          <li><a href="phrases.html">Фразы</a></li>
+          <li><a href="audio.html">Аудио</a></li>
+          <li><a href="voice.html">Мой голос</a></li>
+          <li><a href="natives.html">Носители</a></li>
+          <li><a href="videos.html">Видео</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-buttons">
+        <a href="tests.html" class="btn btn-outline">Войти</a>
+        <a href="flashcards.html" class="btn btn-primary">Начать</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero glass-panel">
+        <div class="hero-3d-bg" aria-hidden="true">
+          <canvas id="towerCanvas"></canvas>
+        </div>
+
+        <div class="hero-content">
+          <div class="hero-subtitle">Французский ближе, чем кажется</div>
+          <h1 class="hero-title">
+            Открывай Францию<br>в себе
+            <span class="cursive">Liberté</span>
+          </h1>
+          <p class="hero-desc">
+            Интерактивные тесты, викторины, игры, флеш-карточки, аудиокурсы, запись голоса и видеоуроки — всё для изучения языка в одном месте.
+          </p>
+          <div class="hero-cta">
+            <a href="tests.html" class="btn btn-primary">
+              Начать тесты
+              <span class="btn-arrow">&#8594;</span>
+            </a>
+            <a href="flashcards.html" class="btn btn-outline">Повторять слова</a>
+            <span class="cursive-note">Le monde vous attend</span>
+          </div>
+        </div>
+
+        <div class="hero-cards">
+          <div class="glass-card glass-panel">
+            <div class="flag-icon"></div>
+            <div class="card-text">
+              <h4>Petits pas, grands rêves</h4>
+              <p>Маленькие шаги — большие мечты каждый день</p>
+            </div>
+          </div>
+
+          <div class="glass-card glass-panel">
+            <div class="avatars">
+              <span class="avatar-dot">CL</span>
+              <span class="avatar-dot">AM</span>
+              <span class="avatar-dot">JP</span>
+            </div>
+            <div class="card-text">
+              <h4>Сообщество</h4>
+              <p>Практикуй с носителями</p>
+            </div>
+            <a href="natives.html" class="join-btn" title="К носителям языка">+</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВСЕ 9 УЧЕБНЫХ МОДУЛЕЙ -->
+      <section class="tools-section">
+        <div class="section-header">
+          <span class="info-subtitle">Инструменты обучения</span>
+          <h2 class="section-title">Выбери модуль для прогресса в своём темпе</h2>
+          <p class="section-sub">От грамматики и словарного запаса до живой речи и аудирования</p>
+        </div>
+
+        <div class="tools-grid">
+          <a href="tests.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-green">
+              <span class="tool-illustration">&#128221;</span>
+              <span class="tool-badge">Грамматика</span>
+            </div>
+            <div class="tool-body">
+              <h3>Тесты</h3>
+              <p>Проверка грамматики, лексики и понимания на слух с мгновенным разбором.</p>
+            </div>
+          </a>
+
+          <a href="quiz.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-pink">
+              <span class="tool-illustration">&#127942;</span>
+              <span class="tool-badge">Рейтинг</span>
+            </div>
+            <div class="tool-body">
+              <h3>Викторины</h3>
+              <p>Увлекательные квизы о культуре Франции с подсчётом очков и рейтингом.</p>
+            </div>
+          </a>
+
+          <a href="games.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-mix">
+              <span class="tool-illustration">&#127918;</span>
+              <span class="tool-badge">Pendu &amp; Wordle</span>
+            </div>
+            <div class="tool-body">
+              <h3>Игры</h3>
+              <p>Классическая «Виселица» (Pendu) и французский Wordle для отдыха с пользой.</p>
+            </div>
+          </a>
+
+          <a href="flashcards.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-pink">
+              <span class="tool-illustration">&#128450;</span>
+              <span class="tool-badge">Лексика</span>
+            </div>
+            <div class="tool-body">
+              <h3>Карточки слов</h3>
+              <p>Запоминай новые слова и выражения по методу интервального повторения.</p>
+            </div>
+          </a>
+
+          <a href="phrases.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-green">
+              <span class="tool-illustration">&#129513;</span>
+              <span class="tool-badge">Конструктор</span>
+            </div>
+            <div class="tool-body">
+              <h3>Фразы</h3>
+              <p>Сопоставляй переводы и собирай живые разговорные конструкции из слов.</p>
+            </div>
+          </a>
+
+          <a href="audio.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-mix">
+              <span class="tool-illustration">&#127911;</span>
+              <span class="tool-badge">Диалоги</span>
+            </div>
+            <div class="tool-body">
+              <h3>Аудиокурсы</h3>
+              <p>Слушай озвученные диалоги с транскрипцией и тренируй восприятие на слух.</p>
+            </div>
+          </a>
+
+          <a href="voice.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-green">
+              <span class="tool-illustration">&#127908;</span>
+              <span class="tool-badge">Фонетика</span>
+            </div>
+            <div class="tool-body">
+              <h3>Мой голос</h3>
+              <p>Записывай своё произношение на диктофон и сравнивай с эталонным звучанием.</p>
+            </div>
+          </a>
+
+          <a href="natives.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-pink">
+              <span class="tool-illustration">&#128172;</span>
+              <span class="tool-badge">Акценты</span>
+            </div>
+            <div class="tool-body">
+              <h3>Носители</h3>
+              <p>Знакомься с аутентичной речью и региональными акцентами Франции.</p>
+            </div>
+          </a>
+
+          <a href="videos.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-mix">
+              <span class="tool-illustration">&#127916;</span>
+              <span class="tool-badge">Субтитры</span>
+            </div>
+            <div class="tool-body">
+              <h3>Видеоуроки</h3>
+              <p>Короткие тематические видеоразборы с субтитрами и примерами из жизни.</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- СРЕДНЯЯ СЕКЦИЯ: ИНТЕРАКТИВНАЯ КАРТОЧКА СЛОВ + ОПИСАНИЕ + ЦИТАТА -->
+      <section class="info-section">
+        <div class="flashcards-area">
+          <span class="cursive-bg-text text-top">Apprendre</span>
+          <span class="cursive-bg-text text-mid">Chaque</span>
+          <span class="cursive-bg-text text-bot">Jour</span>
+
+          <div class="flashcards-scene">
+            <div class="flashcard card-bottom"></div>
+            <div class="flashcard card-right"></div>
+
+            <div class="flashcard card-front">
+              <div class="notch"></div>
+              <div class="card-art-wrap" id="demoCardArt">&#128508;</div>
+              <div class="card-content">
+                <div class="word-header">
+                  <span id="demoWord">la liberté</span>
+                  <button class="speak-btn" id="demoSpeakBtn" title="Озвучить">&#128266;</button>
+                </div>
+                <div class="word-transcription" id="demoTrans">[la libɛʁte]</div>
+                <div class="divider"></div>
+                <div class="word-translation" id="demoRu">свобода</div>
+              </div>
+              <div class="card-footer">
+                <button class="arrow-btn" id="prevWordBtn">&#8592;</button>
+                <span class="page-counter" id="wordCounter">1 / 3</span>
+                <button class="arrow-btn" id="nextWordBtn">&#8594;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-text">
+          <span class="cursive-small">C'est facile !</span>
+          <div class="info-subtitle">Больше, чем просто уроки</div>
+          <h2 class="info-title">Учи. Практикуй. Живи по-французски.</h2>
+          <p class="info-desc">
+            Современные инструменты, которые делают изучение языка увлекательным и эффективным. От первых слов до свободного общения — всё в одном месте.
+          </p>
+          <a href="phrases.html" class="btn btn-primary">
+            Открыть фразы
+            <span class="btn-arrow">&#8594;</span>
+          </a>
+        </div>
+
+        <div class="quote-card">
+          <span class="quote-icon top-quote">&ldquo;</span>
+          <div class="quote-content">
+            <p class="quote-fr">La langue est une porte sur un nouveau monde.</p>
+            <p class="quote-ru">Язык — это дверь в новый мир.</p>
+            <div class="quote-divider"></div>
+            <div class="quote-author">— Франсуа Мориак</div>
+          </div>
+          <span class="quote-icon bottom-quote">&rdquo;</span>
+        </div>
+      </section>
+
+      <!-- СЕКЦИЯ ПРОГРЕССА -->
+      <section class="progress-section">
+        <div class="progress-cards-wrapper">
+          <div class="progress-card">
+            <div class="icon-box">&#128293;</div>
+            <div>
+              <span class="text-bold">Ежедневная серия</span>
+              <span class="text-normal">15 минут практики в день</span>
+            </div>
+          </div>
+
+          <div class="progress-card">
+            <div class="icon-box">&#127911;</div>
+            <div>
+              <span class="text-bold">Живое звучание</span>
+              <span class="text-normal">Озвучка и запись голоса</span>
+            </div>
+          </div>
+
+          <div class="progress-card">
+            <div class="icon-box">&#127918;</div>
+            <div>
+              <span class="text-bold">Игровой формат</span>
+              <span class="text-normal">Wordle, Pendu и викторины</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-side-text">
+          Aujourd'hui<br>mieux qu'hier <span class="side-heart">&#10084;</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ПОДВАЛ -->
+  <footer>
+    <div class="container">
+      <div class="footer-cta">
+        <h2>Готовы сказать своё первое «Bonjour»?</h2>
+        <p>Выберите любой раздел и начните практику прямо сейчас бесплатно.</p>
+        <a href="tests.html" class="btn btn-primary">
+          Начать обучение
+          <span class="btn-arrow">&#8594;</span>
+        </a>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-logo">
+          <svg class="eiffel-icon" style="width:18px;height:28px;" viewBox="0 0 64 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 4V16M27 16H37M29 16L25 45M35 16L39 45M22 45H42M25 45L14 94M39 45L50 94M10 94H24M40 94H54M19 72H45M23 72C26 60 38 60 41 72"/>
+          </svg>
+          <span>Bonjour — Apprendre en s'amusant</span>
+        </div>
+
+        <div class="footer-links">
+          <a href="tests.html">Тесты</a>
+          <a href="quiz.html">Викторины</a>
+          <a href="games.html">Игры</a>
+          <a href="flashcards.html">Карточки</a>
+          <a href="phrases.html">Фразы</a>
+          <a href="audio.html">Аудио</a>
+          <a href="videos.html">Видео</a>
+        </div>
+
+        <div>&copy; 2025–2026 Bonjour</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Мобильное меню
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+    navToggle.addEventListener('click', () => {
+      mainNav.classList.toggle('open');
+    });
+
+    // Интерактивная 3D-модель Эйфелевой башни на Canvas
+    const canvas = document.getElementById('towerCanvas');
+    const ctx = canvas.getContext('2d');
+    let angle = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Координаты каркаса 3D Эйфелевой башни (x, y, z)
+    const levels = [
+      { y: -155, w: 0.02 },
+      { y: -135, w: 0.05 },
+      { y: -60,  w: 0.14 },
+      { y: -52,  w: 0.18 },
+      { y: 20,   w: 0.28 },
+      { y: 30,   w: 0.34 },
+      { y: 135,  w: 0.58 }
+    ];
+
+    function project(x, y, z, rotY, cx, cy, scale) {
+      const cos = Math.cos(rotY);
+      const sin = Math.sin(rotY);
+      const rx = x * cos - z * sin;
+      const rz = x * sin + z * cos;
+      const fov = 450;
+      const factor = fov / (fov + rz * scale);
+      return {
+        x: cx + rx * scale * factor,
+        y: cy + y * scale * factor
+      };
+    }
+
+    function drawEiffel3D() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width * 0.56;
+      const cy = canvas.height * 0.52;
+      const scale = Math.min(canvas.width, canvas.height) / 310;
+
+      ctx.strokeStyle = '#84A282';
+      ctx.lineWidth = 1.6;
+
+      const rings = levels.map(lvl => {
+        const d = lvl.w * 110;
+        return [
+          project(-d, lvl.y, -d, angle, cx, cy, scale),
+          project( d, lvl.y, -d, angle, cx, cy, scale),
+          project( d, lvl.y,  d, angle, cx, cy, scale),
+          project(-d, lvl.y,  d, angle, cx, cy, scale)
+        ];
+      });
+
+      // Горизонтальные ярусы и перекрёстные распорки
+      for (let i = 0; i < rings.length; i++) {
+        const r = rings[i];
+        ctx.beginPath();
+        for (let j = 0; j < 4; j++) {
+          const p1 = r[j];
+          const p2 = r[(j + 1) % 4];
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+        }
+        ctx.stroke();
+
+        if (i < rings.length - 1) {
+          const next = rings[i + 1];
+          ctx.beginPath();
+          for (let j = 0; j < 4; j++) {
+            const nIdx = (j + 1) % 4;
+            // Опорные рёбра
+            ctx.moveTo(r[j].x, r[j].y);
+            ctx.lineTo(next[j].x, next[j].y);
+            // Диагональные фермы
+            ctx.moveTo(r[j].x, r[j].y);
+            ctx.lineTo(next[nIdx].x, next[nIdx].y);
+            ctx.moveTo(r[nIdx].x, r[nIdx].y);
+            ctx.lineTo(next[j].x, next[j].y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      // Шпиль
+      const topTip = project(0, -182, 0, angle, cx, cy, scale);
+      const topBase = project(0, -155, 0, angle, cx, cy, scale);
+      ctx.beginPath();
+      ctx.moveTo(topBase.x, topBase.y);
+      ctx.lineTo(topTip.x, topTip.y);
+      ctx.stroke();
+
+      angle += 0.004;
+      requestAnimationFrame(drawEiffel3D);
+    }
+    drawEiffel3D();
+
+    // Интерактивная демо-карточка слов на главной
+    const demoWords = [
+      { fr: 'la liberté', trans: '[la libɛʁte]', ru: 'свобода', icon: '&#128508;' },
+      { fr: 'le rêve', trans: '[lə ʁɛv]', ru: 'мечта', icon: '&#10024;' },
+      { fr: 'le voyage', trans: '[lə vwajaʒ]', ru: 'путешествие', icon: '&#9992;&#65039;' }
+    ];
+    let currentIdx = 0;
+
+    function updateDemoCard() {
+      const item = demoWords[currentIdx];
+      document.getElementById('demoWord').textContent = item.fr;
+      document.getElementById('demoTrans').textContent = item.trans;
+      document.getElementById('demoRu').textContent = item.ru;
+      document.getElementById('demoCardArt').innerHTML = item.icon;
+      document.getElementById('wordCounter').textContent = `${currentIdx + 1} / ${demoWords.length}`;
+    }
+
+    document.getElementById('prevWordBtn').addEventListener('click', () => {
+      currentIdx = (currentIdx - 1 + demoWords.length) % demoWords.length;
+      updateDemoCard();
+    });
+
+    document.getElementById('nextWordBtn').addEventListener('click', () => {
+      currentIdx = (currentIdx + 1) % demoWords.length;
+      updateDemoCard();
+    });
+
+    document.getElementById('demoSpeakBtn').addEventListener('click', () => {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(demoWords[currentIdx].fr);
+        utterance.lang = 'fr-FR';
+        speechSynthesis.speak(utterance);
+      }
+    });
+  </script>
+</body>
+</html>
