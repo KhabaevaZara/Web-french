@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кроссворд — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="crossword">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Кроссворд</h1>
+    <p class="page-subtitle">Разгадайте французские слова по подсказкам</p>
+
+    <nav class="games-tabs">
+      <a href="/games/hangman.html" class="tab-btn">Виселица</a>
+      <a href="/games/wordle.html" class="tab-btn">Wordle</a>
+      <a href="/games/crossword.html" class="tab-btn is-active">Кроссворд</a>
+    </nav>
+
+    <section class="crossword" id="crossword" data-endpoint="/api/games/crossword/puzzle">
+      <div class="crossword__layout">
+        <div class="crossword__grid" id="crossword-grid">
+          <!-- JS рендерит сетку -->
+        </div>
+
+        <aside class="crossword__clues">
+          <h3>По горизонтали</h3>
+          <ul id="crossword-across"></ul>
+          <h3>По вертикали</h3>
+          <ul id="crossword-down"></ul>
+        </aside>
+      </div>
+
+      <div class="crossword__actions">
+        <button class="btn btn--primary" id="btn-crossword-check">Проверить</button>
+        <button class="btn btn--ghost" id="btn-crossword-hint">Подсказать букву</button>
+        <button class="btn btn--ghost" id="btn-crossword-new">Новый кроссворд</button>
+      </div>
+
+      <div class="crossword__result" id="crossword-result" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/crossword.js"></script>
+</body>
+</html>
