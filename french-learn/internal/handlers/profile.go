@@ -7,6 +7,11 @@ import (
 )
 
 func GetProfile(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
+
 	var name, email, level string
 	var progress int
 	var joined sql.NullString
@@ -14,40 +19,32 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 	err := DB.QueryRow(`
 		SELECT name, email, level, level_progress, joined_at
 		FROM users WHERE id = ?
-	`, DefaultUserID).Scan(&name, &email, &level, &progress, &joined)
+	`, uid).Scan(&name, &email, &level, &progress, &joined)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}
 
-	stats := map[string]int{
-		"tests":  0,
-		"words":  0,
-		"streak": 7, // заглушка
-		"points": 0,
-	}
-
 	var testsCount, wordsCount, pointsCount int
-	_ = DB.QueryRow("SELECT COUNT(*) FROM test_attempts WHERE user_id = ?", DefaultUserID).
-		Scan(&testsCount)
-	_ = DB.QueryRow("SELECT COALESCE(SUM(known),0) FROM flashcard_progress WHERE user_id = ?", DefaultUserID).
-		Scan(&wordsCount)
-	_ = DB.QueryRow("SELECT COALESCE(SUM(points),0) FROM quiz_attempts WHERE user_id = ?", DefaultUserID).
-		Scan(&pointsCount)
+	_ = DB.QueryRow("SELECT COUNT(*) FROM test_attempts WHERE user_id = ?", uid).Scan(&testsCount)
+	_ = DB.QueryRow("SELECT COALESCE(SUM(known),0) FROM flashcard_progress WHERE user_id = ?", uid).Scan(&wordsCount)
+	_ = DB.QueryRow("SELECT COALESCE(SUM(points),0) FROM quiz_attempts WHERE user_id = ?", uid).Scan(&pointsCount)
 
-	stats["tests"] = testsCount
-	stats["words"] = wordsCount
-	stats["points"] = pointsCount
+	stats := map[string]int{
+		"tests":  testsCount,
+		"words":  wordsCount,
+		"streak": 7,
+		"points": pointsCount,
+	}
 
 	type achievement struct {
 		Icon  string `json:"icon"`
 		Title string `json:"title"`
 	}
-
 	var achievements []achievement
 	achRows, err := DB.Query(`
 		SELECT COALESCE(icon,'🏅'), title FROM achievements WHERE user_id = ?
-	`, DefaultUserID)
+	`, uid)
 	if err == nil {
 		defer achRows.Close()
 		for achRows.Next() {
@@ -70,13 +67,17 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 func ProfileTests(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
 	rows, err := DB.Query(`
 		SELECT t.title, t.category, a.score, a.total, a.created_at
 		FROM test_attempts a
 		JOIN tests t ON t.id = a.test_id
 		WHERE a.user_id = ?
 		ORDER BY a.created_at DESC
-	`, DefaultUserID)
+	`, uid)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -105,11 +106,4 @@ func ProfileTests(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	writeJSON(w, 200, map[string]interface{}{"tests": tests})
-}
-
-func shortDate(s string) string {
-	if len(s) > 10 {
-		return s[:10]
-	}
-	return s
 }
