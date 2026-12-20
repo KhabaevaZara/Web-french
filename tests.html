@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тесты — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="tests">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games/hangman.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Тесты</h1>
+    <p class="page-subtitle">Проверьте свои знания: грамматика, лексика, аудирование</p>
+
+    <!-- Выбор категории -->
+    <section class="category-tabs" data-test-categories>
+      <button class="tab-btn is-active" data-category="grammar">Грамматика</button>
+      <button class="tab-btn" data-category="vocabulary">Лексика</button>
+      <button class="tab-btn" data-category="listening">Аудирование</button>
+    </section>
+
+    <!-- Список тестов -->
+    <section class="tests-list" id="tests-list" data-endpoint="/api/tests">
+      <!-- Рендерится JS из БД -->
+      <article class="test-card" data-test-id="1">
+        <h3 class="test-card__title">Présent de l'indicatif</h3>
+        <p class="test-card__meta">Уровень A1 · 10 вопросов</p>
+        <button class="btn btn--primary" data-start-test="1">Начать</button>
+      </article>
+
+      <article class="test-card" data-test-id="2">
+        <h3 class="test-card__title">Passé composé</h3>
+        <p class="test-card__meta">Уровень A2 · 12 вопросов</p>
+        <button class="btn btn--primary" data-start-test="2">Начать</button>
+      </article>
+    </section>
+
+    <!-- Область прохождения теста -->
+    <section class="test-runner" id="test-runner" hidden>
+      <div class="test-runner__header">
+        <span id="test-progress">Вопрос 1 / 10</span>
+        <span id="test-score">Баллы: 0</span>
+      </div>
+
+      <div class="test-question" id="test-question">
+        <p class="test-question__text" data-question-text></p>
+        <ul class="test-options" data-question-options>
+          <!-- JS рендерит варианты -->
+        </ul>
+      </div>
+
+      <div class="test-runner__footer">
+        <button class="btn btn--ghost" id="btn-test-exit">Выйти</button>
+        <button class="btn btn--primary" id="btn-test-next" disabled>Далее</button>
+      </div>
+    </section>
+
+    <!-- Результат -->
+    <section class="test-result" id="test-result" hidden>
+      <h2>Результат</h2>
+      <p class="test-result__score" id="test-result-score">Вы набрали 0 из 0</p>
+      <p class="test-result__level" id="test-result-level"></p>
+      <div class="test-result__actions">
+        <button class="btn btn--primary" id="btn-test-retry">Пройти снова</button>
+        <a class="btn btn--ghost" href="/tests.html">К списку тестов</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/tests.js"></script>
+</body>
+</html>
