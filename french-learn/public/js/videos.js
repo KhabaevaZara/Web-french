@@ -1,11 +1,5 @@
 
 
-      const img = el('img', {
-        class: 'topic-card__img',
-        src: imgSrc,
-        alt: t.name,
-        loading: 'lazy',
-      });
 
       img.addEventListener('error', () => {
         if (img.dataset.fallbackApplied) return;
