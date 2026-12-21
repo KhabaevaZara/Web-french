@@ -15,8 +15,6 @@
     3: '/media/videos/topics/animals.png',
     4: '/media/videos/topics/food.png',
     5: '/media/videos/topics/travel.png',
-    6: '/media/videos/topics/culture.png',
-  };
   const TOPIC_FALLBACK = '/media/tools/tests.png';
 
   async function loadTopics() {
