@@ -1,10 +1,5 @@
 
 
-  async function loadVideosByTopic(topic) {
-    try {
-      const data = await API.get(`/api/videos?topic=${encodeURIComponent(topic.id)}`);
-      state.videos = data.videos || [];
-
       document.getElementById('video-topics').hidden = true;
       document.getElementById('video-player').hidden = true;
       document.getElementById('video-list').hidden = false;
