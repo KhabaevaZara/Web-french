@@ -1,10 +1,6 @@
 
 
-      const btn = el('button', {
-        type: 'button',
-        class: 'topic-card',
-        dataset: { topic: t.id },
-      }, [
+      const btn = e
         img,
         el('span', { class: 'topic-card__title', text: t.name }),
       ]);
