@@ -1,8 +1,5 @@
 
 
-    state.topics.forEach((t) => {
-      const imgSrc = TOPIC_IMAGES[Number(t.id)] || TOPIC_FALLBACK;
-
       const img = el('img', {
         class: 'topic-card__img',
         src: imgSrc,
