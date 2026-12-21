@@ -11,9 +11,7 @@
 
   const TOPIC_IMAGES = {
     1: '/media/videos/topics/society.png',
-    2: '/media/videos/topics/people.png',
-    3: '/media/videos/topics/animals.png',
-    4: '/media/videos/topics/food.png',vel.png',
+    2: '/media/videos/topics/people.png',ng',vel.png',
   const TOPIC_FALLBACK = '/media/tools/tests.png';
 
   async function loadTopics() {
