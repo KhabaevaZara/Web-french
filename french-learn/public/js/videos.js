@@ -10,11 +10,7 @@
 
   async function loadTopics() {
     try {
-      const data = await API.get('/api/videos/topics');
-      state.topics = data.topics || [];
-      renderTopics();
-    } catch (e) {
-      console.error('videos: loadTopics', e);
+      const data = await API.get('/api/videoscs', e);
       const grid = document.getElementById('video-topics-grid');
       if (grid) grid.innerHTML = '<p class="empty">Не удалось загрузить темы.</p>';
     }
