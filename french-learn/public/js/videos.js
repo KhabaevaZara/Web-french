@@ -6,11 +6,7 @@
     topic: null,
     video: null,
     topics: [],
-    videos: [],
-  };
-
-  const TOPIC_IMAGES = {
-    1: '/media/videos/topics/society.png',ts.png';
+    videos: [],.png',ts.png';
 
   async function loadTopics() {
     try {
