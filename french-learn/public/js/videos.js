@@ -13,8 +13,7 @@
     1: '/media/videos/topics/society.png',
     2: '/media/videos/topics/people.png',
     3: '/media/videos/topics/animals.png',
-    4: '/media/videos/topics/food.png',
-    5: '/media/videos/topics/travel.png',
+    4: '/media/videos/topics/food.png',vel.png',
   const TOPIC_FALLBACK = '/media/tools/tests.png';
 
   async function loadTopics() {
