@@ -125,17 +125,32 @@
 
     /* ================= HERO ================= */
     .hero {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 32px; padding: 56px 56px; position: relative;
-      min-height: 540px; border-radius: 36px; overflow: hidden;
-      margin-top: 24px; background-color: var(--color-cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 56px 40px 56px 56px;
+      position: relative;
+      min-height: 560px;
+      border-radius: 36px;
+      overflow: hidden;
+      margin-top: 24px;
+      background-color: var(--color-cream);
     }
-    .hero-content { position: relative; z-index: 2; max-width: 600px; flex: 1; }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      flex: 1 1 520px;
+    }
+
     .hero-subtitle {
       font-size: 12px; text-transform: uppercase;
       letter-spacing: 2px; margin-bottom: 16px;
       color: var(--color-green-accent); font-weight: 700;
     }
+
     .hero-title {
       font-family: var(--font-heading);
       font-size: clamp(38px, 4.6vw, 62px);
@@ -150,35 +165,72 @@
       transform: rotate(-5deg); z-index: -1;
       opacity: 0.42; pointer-events: none;
     }
+
     .hero-desc {
       font-size: 16px; line-height: 1.65;
       margin: 40px 0 30px; max-width: 480px;
       color: var(--light-text);
     }
-    .hero-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
-    .cursive-note {
-      font-family: var(--font-cursive);
-      font-size: 24px; color: var(--color-green-accent);
-      transform: rotate(-7deg); margin-left: 6px;
+
+    .hero-cta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-right: 140px;
     }
 
-    /* Правая колонка: 3D Эйфелева башня */
+    /* Надпись в пустом пространстве между текстом и башней */
+    .cursive-note {
+      position: absolute;
+      right: 520px;
+      bottom: 96px;
+      font-family: var(--font-cursive);
+      font-size: 26px;
+      color: var(--color-green-accent);
+      transform: rotate(-7deg);
+      margin: 0;
+      z-index: 3;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Правая колонка: 3D Эйфелева башня (увеличена) */
     .hero-visual {
-      position: relative; z-index: 2;
-      width: 340px; height: 420px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      z-index: 2;
+      width: 480px;
+      height: 520px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
     }
+
     .eiffel-stage {
-      position: relative; width: 100%; height: 100%;
-      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+
     #realisticEiffel {
-      width: 100%; height: 100%; display: block;
+      width: 100%;
+      height: 100%;
+      display: block;
     }
+
     .eiffel-caption {
-      position: absolute; bottom: 8px; right: 4px;
-      font-family: var(--font-cursive); font-size: 19px;
-      color: var(--light-text); transform: rotate(-6deg);
+      position: absolute;
+      bottom: 4px;
+      right: 0;
+      font-family: var(--font-cursive);
+      font-size: 20px;
+      color: var(--light-text);
+      transform: rotate(-6deg);
       pointer-events: none;
     }
 
@@ -196,48 +248,52 @@
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 24px;
     }
-   
-  .tool-cover {
-  position: relative;
-  width: 100%;
-  height: 255px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 12px 16px 30px;
-}
-
-.tool-illustration {
-  width: 2450px;          /* было 64px — стало 96px */
-  height: 245px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.35s ease;
-  flex-shrink: 0;
-}
-
-.tool-illustration img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;  /* сохраняет пропорции, не растягивает */
-  display: block;
-  user-select: none;
-  pointer-events: none;
-  background: transparent;
-  mix-blend-mode: multiply;  /* убирает белую/светлую подложку у PNG */
-}
-
-.tool-card:hover .tool-illustration {
-  transform: scale(1.12);
-}
+    .tool-card {
+      display: flex; flex-direction: column; overflow: hidden;
+      background: rgba(255, 255, 255, 0.8);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 36px rgba(132, 162, 130, 0.22);
+      border-color: var(--color-dark-green);
+      background: rgba(255, 255, 255, 0.96);
+    }
+    .tool-cover {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px 16px 34px;
+    }
+    .tool-illustration {
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease;
+      flex-shrink: 0;
+    }
+    .tool-illustration img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      background: transparent;
+      mix-blend-mode: multiply;
+    }
+    .tool-card:hover .tool-illustration { transform: scale(1.12); }
 
     .cover-pink  { background: linear-gradient(135deg, #F6E2E9 0%, #FEFAF3 100%); }
     .cover-green { background: linear-gradient(135deg, #B8CFB3 0%, #FEFAF3 100%); }
     .cover-mix   { background: linear-gradient(135deg, #B8CFB3 0%, #F6E2E9 100%); }
-    .tool-illustration { font-size: 46px; transition: transform 0.35s ease; }
-    .tool-card:hover .tool-illustration { transform: scale(1.12); }
+
     .tool-badge {
       position: absolute; bottom: 12px; left: 12px;
       background: rgba(254, 250, 243, 0.95);
@@ -297,7 +353,16 @@
     .card-art-wrap {
       width: 100%; height: 145px; border-radius: 16px;
       background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-light-green) 100%);
-      display: flex; align-items: center; justify-content: center; font-size: 56px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 10px;
+    }
+    .card-art-img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      mix-blend-mode: multiply;
     }
     .card-content {
       flex-grow: 1; display: flex; flex-direction: column;
@@ -435,17 +500,33 @@
     .footer-links a:hover { color: var(--color-green-accent); }
 
     /* ================= RESPONSIVE ================= */
+    @media (max-width: 1200px) {
+      .hero-visual { width: 400px; height: 440px; }
+      .cursive-note { right: 420px; bottom: 90px; font-size: 22px; }
+    }
+
     @media (max-width: 1100px) {
       .info-section { flex-direction: column; text-align: center; }
       .hero {
-        flex-direction: column; align-items: center; text-align: center;
-        padding: 44px 28px; gap: 24px;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 44px 28px;
+        gap: 24px;
       }
-      .hero-content { max-width: 100%; }
+      .hero-content { max-width: 100%; flex: 1 1 auto; }
       .hero-desc { margin-inline: auto; }
-      .hero-cta { justify-content: center; }
+      .hero-cta { justify-content: center; padding-right: 0; }
       .hero-title .cursive { left: 50%; transform: translateX(-50%) rotate(-5deg); }
-      .hero-visual { width: 290px; height: 360px; }
+      .hero-visual { width: 320px; height: 380px; margin-left: 0; }
+
+      .cursive-note {
+        position: static;
+        transform: rotate(-6deg);
+        font-size: 22px;
+        margin-top: 6px;
+        text-align: center;
+      }
     }
 
     @media (max-width: 920px) {
@@ -467,9 +548,9 @@
       .container, .header-inner { padding-inline: 18px; }
       .flashcards-area { width: 100%; transform: scale(0.88); }
       .quote-card { width: 100%; }
-      .hero-visual { width: 240px; height: 300px; }
-      .cursive-note { display: none; }
-      .eiffel-caption { font-size: 16px; bottom: 4px; }
+      .hero-visual { width: 260px; height: 310px; }
+      .cursive-note { font-size: 18px; }
+      .eiffel-caption { font-size: 16px; bottom: 0; }
     }
   </style>
 </head>
@@ -518,8 +599,8 @@
           <li><a href="/voice-recording.html">Мой голос</a></li>
           <li><a href="/native-speakers.html">Носители</a></li>
           <li><a href="/video-lessons.html">Видео</a></li>
-          <li><a href="/profile.html">Кабинет</a></li>
           <li><a href="/alphabet.html">Алфавит</a></li>
+          <li><a href="/profile.html">Кабинет</a></li>
         </ul>
       </nav>
 
@@ -549,11 +630,11 @@
               <span class="btn-arrow">&#8594;</span>
             </a>
             <a href="/flashcards.html" class="btn btn-outline">Повторять слова</a>
-            <span class="cursive-note">Le monde vous attend</span>
           </div>
         </div>
 
-        <!-- Правая колонка: реалистичная 3D Эйфелева башня -->
+        <span class="cursive-note">Le monde vous attend</span>
+
         <div class="hero-visual" aria-hidden="true">
           <div class="eiffel-stage">
             <canvas id="realisticEiffel" width="680" height="860"></canvas>
@@ -562,10 +643,15 @@
         </div>
       </section>
 
-      <!-- ВСЕ 9 УЧЕБНЫХ МОДУЛЕЙ -->
+      <!-- ВСЕ УЧЕБНЫЕ МОДУЛИ -->
       <section class="tools-section">
-                    <div class="tools-grid">
+        <div class="section-header">
+          <span class="info-subtitle">Инструменты обучения</span>
+          <h2 class="section-title">Выбери модуль для прогресса в своём темпе</h2>
+          <p class="section-sub">От грамматики и словарного запаса до живой речи и аудирования</p>
+        </div>
 
+        <div class="tools-grid">
           <a href="/tests.html" class="tool-card glass-panel">
             <div class="tool-cover cover-green">
               <div class="tool-illustration">
@@ -582,7 +668,7 @@
           <a href="/quizzes.html" class="tool-card glass-panel">
             <div class="tool-cover cover-pink">
               <div class="tool-illustration">
-                <img src="/media/tools/quezzes.png" alt="Викторины" loading="lazy">
+                <img src="/media/tools/quizzes.png" alt="Викторины" loading="lazy">
               </div>
               <span class="tool-badge">Рейтинг</span>
             </div>
@@ -597,7 +683,7 @@
               <div class="tool-illustration">
                 <img src="/media/tools/games.png" alt="Игры" loading="lazy">
               </div>
-              <span class="tool-badge">Games</span>
+              <span class="tool-badge">Pendu &amp; Wordle</span>
             </div>
             <div class="tool-body">
               <h3>Игры</h3>
@@ -630,18 +716,7 @@
               <p>Сопоставляй переводы и собирай живые разговорные конструкции из слов.</p>
             </div>
           </a>
-<a href="/alphabet.html" class="tool-card glass-panel">
-  <div class="tool-cover cover-green">
-    <div class="tool-illustration">
-      <img src="/media/tools/alphabet.png" alt="Алфавит" loading="lazy">
-    </div>
-    <span class="tool-badge">Произношение</span>
-  </div>
-  <div class="tool-body">
-    <h3>Алфавит</h3>
-    <p>Французский алфавит, звуки и диакритика с озвучкой и тестом.</p>
-  </div>
-</a>
+
           <a href="/audio.html" class="tool-card glass-panel">
             <div class="tool-cover cover-mix">
               <div class="tool-illustration">
@@ -658,7 +733,7 @@
           <a href="/voice-recording.html" class="tool-card glass-panel">
             <div class="tool-cover cover-green">
               <div class="tool-illustration">
-                <img src="/media/tools/voic.png" alt="Мой голос" loading="lazy">
+                <img src="/media/tools/voice.png" alt="Мой голос" loading="lazy">
               </div>
               <span class="tool-badge">Фонетика</span>
             </div>
@@ -671,7 +746,7 @@
           <a href="/native-speakers.html" class="tool-card glass-panel">
             <div class="tool-cover cover-pink">
               <div class="tool-illustration">
-                <img src="/media/tools/speaker.png" alt="Носители" loading="lazy">
+                <img src="/media/tools/speakers.png" alt="Носители" loading="lazy">
               </div>
               <span class="tool-badge">Акценты</span>
             </div>
@@ -684,7 +759,7 @@
           <a href="/video-lessons.html" class="tool-card glass-panel">
             <div class="tool-cover cover-mix">
               <div class="tool-illustration">
-                <img src="/media/tools/video.png" alt="Видеоуроки" loading="lazy">
+                <img src="/media/tools/videos.png" alt="Видеоуроки" loading="lazy">
               </div>
               <span class="tool-badge">Субтитры</span>
             </div>
@@ -693,12 +768,28 @@
               <p>Короткие тематические видеоразборы с субтитрами и примерами из жизни.</p>
             </div>
           </a>
+
+          <a href="/alphabet.html" class="tool-card glass-panel">
+            <div class="tool-cover cover-green">
+              <div class="tool-illustration">
+                <img src="/media/tools/alphabet.png" alt="Алфавит" loading="lazy">
+              </div>
+              <span class="tool-badge">Произношение</span>
+            </div>
+            <div class="tool-body">
+              <h3>Алфавит</h3>
+              <p>Французский алфавит, звуки и диакритика с озвучкой и тестом.</p>
+            </div>
+          </a>
         </div>
       </section>
 
       <!-- СРЕДНЯЯ СЕКЦИЯ -->
       <section class="info-section">
         <div class="flashcards-area">
+          <span class="cursive-bg-text text-top">Apprendre</span>
+          <span class="cursive-bg-text text-mid">Chaque</span>
+          <span class="cursive-bg-text text-bot">Jour</span>
 
           <div class="flashcards-scene">
             <div class="flashcard card-bottom"></div>
@@ -706,7 +797,9 @@
 
             <div class="flashcard card-front">
               <div class="notch"></div>
-              <div class="card-art-wrap" id="demoCardArt">&#128508;</div>
+              <div class="card-art-wrap">
+                <img id="demoCardArt" class="card-art-img" src="/media/tools/words/liberte.png" alt="la liberté">
+              </div>
               <div class="card-content">
                 <div class="word-header">
                   <span id="demoWord">la liberté</span>
@@ -824,6 +917,16 @@
           <span>Bonjour — Apprendre en s'amusant</span>
         </div>
 
+        <div class="footer-links">
+          <a href="/tests.html">Тесты</a>
+          <a href="/quizzes.html">Викторины</a>
+          <a href="/games.html">Игры</a>
+          <a href="/flashcards.html">Карточки</a>
+          <a href="/phrase-games.html">Фразы</a>
+          <a href="/audio.html">Аудио</a>
+          <a href="/video-lessons.html">Видео</a>
+          <a href="/alphabet.html">Алфавит</a>
+        </div>
 
         <div>&copy; 2025–2026 Bonjour</div>
       </div>
@@ -921,7 +1024,6 @@
         const pedSize = 26;
         const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
-        // 1. Постаменты
         corners.forEach(([sx, sz]) => {
           const cx = sx * (baseW - pedSize / 2);
           const cz = sz * (baseW - pedSize / 2);
@@ -944,7 +1046,6 @@
           }
         });
 
-        // 2. Ажурные фермы и изогнутые опоры
         for (let i = 0; i < levels; i++) {
           const t1 = i / levels;
           const t2 = (i + 1) / levels;
@@ -998,7 +1099,6 @@
           }
         }
 
-        // 3. Нижние декоративные арки
         const archSegments = 18;
         for (let side = 0; side < 4; side++) {
           for (let s = 0; s < archSegments; s++) {
@@ -1030,7 +1130,6 @@
           }
         }
 
-        // 4. Смотровые площадки
         const decks = [
           { t: 0.18, overhang: 9, height: 9 },
           { t: 0.38, overhang: 7, height: 7 },
@@ -1071,7 +1170,6 @@
           }
         });
 
-        // 5. Шпиль с антенной
         const spireBaseY = totalHeight * 0.92;
         const spireTopY = totalHeight * 1.03;
         drawLine3D({ x: 0, y: spireBaseY, z: 0 }, { x: 0, y: spireTopY, z: 0 }, angle, COLORS.mainStroke, 2.2);
@@ -1093,19 +1191,48 @@
     // Демо-карточка слов
     // ======================================================
     const demoWords = [
-      { fr: 'la liberté', trans: '[la libɛʁte]', ru: 'свобода',      icon: '&#128508;' },
-      { fr: 'le rêve',    trans: '[lə ʁɛv]',     ru: 'мечта',        icon: '&#10024;' },
-      { fr: 'le voyage',  trans: '[lə vwajaʒ]',  ru: 'путешествие',  icon: '&#9992;&#65039;' }
+      {
+        fr: 'la liberté',
+        trans: '[la libɛʁte]',
+        ru: 'свобода',
+        img: '/media/tools/words/liberte.png',
+        fallback: '/media/tools/tests.png'
+      },
+      {
+        fr: 'le rêve',
+        trans: '[lə ʁɛv]',
+        ru: 'мечта',
+        img: '/media/tools/words/reve.png',
+        fallback: '/media/tools/flashcards.png'
+      },
+      {
+        fr: 'le voyage',
+        trans: '[lə vwajaʒ]',
+        ru: 'путешествие',
+        img: '/media/tools/words/voyage.png',
+        fallback: '/media/tools/phrases.png'
+      }
     ];
+
     let currentIdx = 0;
 
     function updateDemoCard() {
       const item = demoWords[currentIdx];
+
       document.getElementById('demoWord').textContent = item.fr;
       document.getElementById('demoTrans').textContent = item.trans;
       document.getElementById('demoRu').textContent = item.ru;
-      document.getElementById('demoCardArt').innerHTML = item.icon;
-      document.getElementById('wordCounter').textContent = `${currentIdx + 1} / ${demoWords.length}`;
+      document.getElementById('wordCounter').textContent =
+        `${currentIdx + 1} / ${demoWords.length}`;
+
+      const img = document.getElementById('demoCardArt');
+      img.onerror = null;
+      img.alt = item.fr;
+      img.onerror = () => {
+        img.onerror = null;
+        if (item.fallback) img.src = item.fallback;
+      };
+      img.src = item.img + '?t=' + Date.now();
     }
 
     document.getElementById('prevWordBtn').addEventListener('click', () => {
@@ -1120,11 +1247,15 @@
 
     document.getElementById('demoSpeakBtn').addEventListener('click', () => {
       if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(demoWords[currentIdx].fr);
-        utterance.lang = 'fr-FR';
-        speechSynthesis.speak(utterance);
+        const u = new SpeechSynthesisUtterance(demoWords[currentIdx].fr);
+        u.lang = 'fr-FR';
+        u.rate = 0.7;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
       }
     });
+
+    updateDemoCard();
   </script>
 </body>
 </html>

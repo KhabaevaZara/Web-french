@@ -52,21 +52,36 @@
     </section>
 
     <!-- Тест -->
+        <!-- Тест алфавита -->
     <section class="alphabet-quiz" id="alphabet-quiz" hidden>
-      <div class="question-card">
-        <div class="question-progress" id="alpha-quiz-progress">Вопрос 1 / 10</div>
-        <div class="question-text" id="alpha-quiz-question">Как читается эта буква?</div>
-        <div class="alphabet-quiz__letter" id="alpha-quiz-letter">A</div>
-        <div class="options" id="alpha-quiz-options"></div>
-        <div class="quiz-nav">
-          <button class="btn btn--ghost" id="btn-alpha-quiz-restart">Начать заново</button>
+      <div class="alpha-quiz-card">
+        <div class="alpha-quiz-head">
+          <span class="alpha-quiz-counter" id="alpha-quiz-progress">Вопрос 1 / 10</span>
+          <span class="alpha-quiz-score" id="alpha-quiz-live-score">Баллы: 0</span>
+        </div>
+
+        <div class="alpha-quiz-prompt">Как произносится эта буква?</div>
+
+        <div class="alpha-quiz-letter-wrap">
+          <div class="alpha-quiz-letter" id="alpha-quiz-letter">A</div>
+          <button class="alpha-quiz-speak" id="btn-alpha-quiz-speak" title="Произнести букву">🔊</button>
+        </div>
+
+        <div class="alpha-quiz-options" id="alpha-quiz-options"></div>
+
+        <div class="alpha-quiz-footer">
+          <button class="btn btn--ghost" id="btn-alpha-quiz-restart">Заново</button>
           <button class="btn btn--primary" id="btn-alpha-quiz-next" disabled>Далее</button>
         </div>
       </div>
-      <div class="result-box" id="alpha-quiz-result" hidden>
-        <div class="result-score" id="alpha-quiz-score">0</div>
-        <div class="result-label">правильных ответов</div>
-        <button class="btn btn--primary" id="btn-alpha-quiz-again">Пройти ещё раз</button>
+
+      <div class="alpha-quiz-result" id="alpha-quiz-result" hidden>
+        <div class="alpha-quiz-result__label">Результат</div>
+        <div class="alpha-quiz-result__score" id="alpha-quiz-score">0 / 10</div>
+        <div class="alpha-quiz-result__msg" id="alpha-quiz-result-msg"></div>
+        <div class="alpha-quiz-result__actions">
+          <button class="btn btn--primary" id="btn-alpha-quiz-again">Пройти ещё раз</button>
+        </div>
       </div>
     </section>
   </main>
@@ -76,7 +91,143 @@
   </footer>
 
 
-  <style>/* ===================== АЛФАВИТ ===================== */
+  <style>
+  /* ===================== ТЕСТ АЛФАВИТА (новый дизайн) ===================== */
+.alphabet-quiz { max-width: 640px; margin: 0 auto; }
+
+.alpha-quiz-card {
+  background: rgba(255, 255, 255, .9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 32px 28px;
+  box-shadow: var(--glass-shadow);
+}
+
+.alpha-quiz-head {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600; color: var(--light-text);
+  padding-bottom: 14px; margin-bottom: 18px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.alpha-quiz-score { color: var(--color-green-accent); font-weight: 700; }
+
+.alpha-quiz-prompt {
+  text-align: center; font-size: 15px; color: var(--light-text);
+  margin-bottom: 12px;
+}
+
+.alpha-quiz-letter-wrap {
+  position: relative;
+  display: flex; justify-content: center; align-items: center;
+  margin-bottom: 24px;
+}
+
+.alpha-quiz-letter {
+  font-family: var(--font-heading);
+  font-size: 96px; font-weight: 700;
+  color: var(--color-green-accent);
+  line-height: 1;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff 0%, var(--color-pink) 100%);
+  border: 2px solid var(--color-light-green);
+  box-shadow: 0 12px 32px rgba(132, 162, 130, .22);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.alpha-quiz-speak {
+  position: absolute;
+  right: calc(50% - 95px);
+  bottom: 0;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--color-pink);
+  border: 1px solid var(--glass-border);
+  color: var(--color-green-accent);
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: .2s; cursor: pointer;
+}
+.alpha-quiz-speak:hover { background: var(--color-light-green); transform: scale(1.08); }
+
+.alpha-quiz-options {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-bottom: 24px;
+}
+
+.alpha-quiz-option {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .75);
+  border: 1.5px solid var(--glass-border);
+  font-size: 16px; font-weight: 500; color: var(--primary-text);
+  text-align: left; cursor: pointer;
+  transition: .2s;
+}
+.alpha-quiz-option:hover:not(:disabled) {
+  background: var(--color-pink);
+  border-color: var(--color-dark-green);
+  transform: translateX(3px);
+}
+
+.alpha-quiz-option__key {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--color-light-green);
+  color: var(--primary-text);
+  font-weight: 700; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.alpha-quiz-option__text { font-family: monospace; font-size: 16px; }
+
+.alpha-quiz-option.is-correct {
+  background: rgba(184, 207, 179, .75);
+  border-color: var(--success);
+  color: var(--success);
+  font-weight: 600;
+}
+.alpha-quiz-option.is-correct .alpha-quiz-option__key { background: var(--success); color: #fff; }
+
+.alpha-quiz-option.is-wrong {
+  background: rgba(209, 73, 91, .15);
+  border-color: var(--error);
+  color: var(--error);
+}
+.alpha-quiz-option.is-wrong .alpha-quiz-option__key { background: var(--error); color: #fff; }
+
+.alpha-quiz-option:disabled { cursor: default; }
+
+.alpha-quiz-footer {
+  display: flex; justify-content: space-between; gap: 12px;
+}
+
+/* Экран результата */
+.alpha-quiz-result {
+  text-align: center;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 44px 32px;
+  box-shadow: var(--glass-shadow);
+}
+.alpha-quiz-result__label {
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--color-green-accent); font-weight: 700; margin-bottom: 10px;
+}
+.alpha-quiz-result__score {
+  font-family: var(--font-heading);
+  font-size: 64px; font-weight: 700;
+  color: var(--color-green-accent); line-height: 1;
+  margin-bottom: 16px;
+}
+.alpha-quiz-result__msg {
+  font-size: 15px; color: var(--light-text); margin-bottom: 28px;
+}
+  
+  /* ===================== АЛФАВИТ ===================== */
 .alphabet-tabs {
   display: flex;
   flex-wrap: wrap;

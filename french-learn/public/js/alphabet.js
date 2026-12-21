@@ -145,12 +145,11 @@ function speak(letter, name, example) {
   }
 }
 
-  // ======================== ТЕСТ ========================
+    // ======================== ТЕСТ ========================
   function startQuiz() {
     const pool = state.letters.slice();
     if (!pool.length) return;
 
-    // 10 случайных букв для вопроса
     state.quiz.questions = [];
     for (let i = 0; i < 10; i++) {
       const target = pool[Math.floor(Math.random() * pool.length)];
@@ -168,8 +167,10 @@ function speak(letter, name, example) {
     state.quiz.active = true;
 
     document.getElementById('alpha-quiz-result').hidden = true;
-    document.getElementById('alphabet-quiz').hidden = false;
+    document.querySelector('.alpha-quiz-card').hidden = false;
     document.getElementById('alphabet-list').hidden = true;
+    document.getElementById('alphabet-quiz').hidden = false;
+
     renderQuizQuestion();
   }
 
@@ -189,16 +190,25 @@ function speak(letter, name, example) {
 
     document.getElementById('alpha-quiz-progress').textContent =
       `Вопрос ${state.quiz.index + 1} / ${state.quiz.questions.length}`;
+    document.getElementById('alpha-quiz-live-score').textContent =
+      `Баллы: ${state.quiz.score}`;
     document.getElementById('alpha-quiz-letter').textContent = q.target.letter;
+
+    // Кнопка 🔊 — озвучить букву
+    const speakBtn = document.getElementById('btn-alpha-quiz-speak');
+    speakBtn.onclick = () => speak(q.target.letter, q.target.name, q.target.example_word);
 
     const opts = document.getElementById('alpha-quiz-options');
     opts.innerHTML = '';
-    q.options.forEach((opt) => {
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, i) => {
       const btn = el('button', {
-        class: 'option',
-        text: opt.text,
+        class: 'alpha-quiz-option',
         onclick: () => selectQuizOption(btn, opt, q),
-      });
+      }, [
+        el('span', { class: 'alpha-quiz-option__key', text: letters[i] }),
+        el('span', { class: 'alpha-quiz-option__text', text: opt.text }),
+      ]);
       opts.appendChild(btn);
     });
 
@@ -212,20 +222,21 @@ function speak(letter, name, example) {
     if (state.quiz.locked) return;
     state.quiz.locked = true;
 
-    const all = document.querySelectorAll('#alpha-quiz-options .option');
+    const all = document.querySelectorAll('#alpha-quiz-options .alpha-quiz-option');
     all.forEach((b) => { b.disabled = true; });
 
     if (opt.correct) {
-      btn.classList.add('correct');
+      btn.classList.add('is-correct');
       state.quiz.score++;
     } else {
-      btn.classList.add('wrong');
-      // показать правильный
-      const correctBtn = all.find((b) => b.textContent === q.options.find((o) => o.correct).text);
-      if (correctBtn) correctBtn.classList.add('correct');
+      btn.classList.add('is-wrong');
+      const rightIdx = q.options.findIndex((o) => o.correct);
+      if (all[rightIdx]) all[rightIdx].classList.add('is-correct');
     }
 
-    // Сохраняем прогресс (если авторизован)
+    document.getElementById('alpha-quiz-live-score').textContent =
+      `Баллы: ${state.quiz.score}`;
+
     API.post('/api/alphabet/progress', {
       letter_id: q.target.id,
       correct: !!opt.correct,
@@ -236,17 +247,23 @@ function speak(letter, name, example) {
 
   function finishQuiz() {
     state.quiz.active = false;
-    document.getElementById('alphabet-quiz').hidden = true;
+    document.querySelector('.alpha-quiz-card').hidden = true;
     const result = document.getElementById('alpha-quiz-result');
     result.hidden = false;
+
+    const total = state.quiz.questions.length;
+    const pct = total ? Math.round((state.quiz.score / total) * 100) : 0;
     document.getElementById('alpha-quiz-score').textContent =
-      `${state.quiz.score} / ${state.quiz.questions.length}`;
+      `${state.quiz.score} / ${total}`;
 
-    // Пересчитать прогресс
+    let msg = 'Попробуйте ещё раз.';
+    if (pct >= 90) msg = '🎉 Отлично! Вы отлично знаете алфавит.';
+    else if (pct >= 70) msg = '👏 Хорошо! Ещё немного практики.';
+    else if (pct >= 50) msg = '👍 Неплохо, но стоит повторить.';
+    document.getElementById('alpha-quiz-result-msg').textContent = msg;
+
     loadProgress();
-    // Возврат к списку по кнопке
   }
-
   // ======================== INIT ========================
   document.addEventListener('DOMContentLoaded', async () => {
     await loadAlphabet();
