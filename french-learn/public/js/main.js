@@ -47,14 +47,40 @@
     return location.pathname === '/profile.html' || document.body.dataset.page === 'profile';
   }
 
+    function avatarUrl(me) {
+    if (me.avatar && me.avatar !== '') {
+      return me.avatar + (me.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
+    }
+    return '/media/avatar-default.png';
+  }
+
+    function avatarUrl(me) {
+    if (me.avatar && me.avatar !== '') {
+      return me.avatar + (me.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
+    }
+    return '/media/avatar-default.png';
+  }
+
+  function makeAvatarLink(me, extraClass) {
+    const a = document.createElement('a');
+    a.href = '/profile.html';
+    a.className = 'auth-avatar-link ' + (extraClass || '');
+    a.title = me.name || 'Профиль';
+
+    const img = document.createElement('img');
+    img.className = 'auth-avatar';
+    img.src = avatarUrl(me);
+    img.alt = me.name || 'avatar';
+    img.onerror = () => { img.src = '/media/avatar-default.png'; };
+
+    a.appendChild(img);
+    return a;
+  }
+
   function fillAuthBlock(container, me) {
     container.innerHTML = '';
     if (me.authenticated) {
-      const nameLink = document.createElement('a');
-      nameLink.href = '/profile.html';
-      nameLink.className = 'auth-link auth-link--name';
-      nameLink.textContent = me.name;
-      container.appendChild(nameLink);
+      container.appendChild(makeAvatarLink(me));
 
       if (isProfilePage()) {
         const logout = document.createElement('button');
@@ -82,11 +108,7 @@
   function fillHeaderButtons(container, me) {
     container.innerHTML = '';
     if (me.authenticated) {
-      const nameLink = document.createElement('a');
-      nameLink.href = '/profile.html';
-      nameLink.className = 'btn btn-outline';
-      nameLink.textContent = me.name;
-      container.appendChild(nameLink);
+      container.appendChild(makeAvatarLink(me, 'btn btn-outline'));
 
       if (isProfilePage()) {
         const logout = document.createElement('button');

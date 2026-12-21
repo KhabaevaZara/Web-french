@@ -48,6 +48,16 @@
       document.getElementById('stat-streak').textContent = stats.streak ?? 0;
       document.getElementById('stat-points').textContent = stats.points ?? 0;
 
+      const img = document.getElementById('profile-avatar');
+      if (img) {
+        if (p.avatar) {
+          img.src = p.avatar + '?t=' + Date.now();
+          img.style.display = '';
+        } else {
+          img.src = '/media/avatar-default.png';
+        }
+      }
+
       const ach = document.getElementById('profile-achievements-list');
       ach.innerHTML = '';
       (p.achievements || []).forEach((a) => {
@@ -177,12 +187,52 @@
     });
   }
 
+  // Загрузка аватара
+  function initAvatarUpload() {
+    const btn = document.getElementById('btn-profile-edit');
+    if (!btn) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    document.body.appendChild(input);
+
+    btn.addEventListener('click', () => input.click());
+
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+
+      const fd = new FormData();
+      fd.append('avatar', file);
+
+      try {
+        const res = await API.postForm('/api/profile/avatar', fd);
+
+        const img = document.getElementById('profile-avatar');
+        if (img) {
+          img.src = res.avatar + '?t=' + Date.now();
+          img.style.display = '';
+        }
+
+        // Обновить аватар в шапке (если функция экспортирована в main.js)
+        if (typeof window.refreshAuthBlocks === 'function') {
+          await window.refreshAuthBlocks();
+        }
+      } catch (e) {
+        console.error('avatar upload:', e);
+        alert('Не удалось загрузить аватар');
+      } finally {
+        input.value = '';
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     if (!(await checkAuth())) return;
 
-    document.getElementById('btn-profile-edit')?.addEventListener('click', () => {
-      alert('Форма редактирования профиля — в разработке');
-    });
+    initAvatarUpload();
 
     await Promise.all([
       loadProfile(),

@@ -140,6 +140,7 @@ func registerAPIRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/profile/tests", handlers.ProfileTests)
 	mux.HandleFunc("GET /api/profile/dashboard", handlers.ProfileDashboard)
 	mux.HandleFunc("GET /api/profile/vocabulary", handlers.ProfileVocabulary)
+	mux.HandleFunc("POST /api/profile/avatar", handlers.ProfileAvatar)
 
 	// Алфавит
 	mux.HandleFunc("GET /api/alphabet", handlers.ListAlphabet)

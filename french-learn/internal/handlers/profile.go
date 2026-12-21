@@ -3,7 +3,11 @@ package handlers
 import (
 	"database/sql"
 	"fmt"
+	"io"
 	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -74,9 +78,13 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var avatar sql.NullString
+	_ = DB.QueryRow(`SELECT avatar FROM users WHERE id = ?`, uid).Scan(&avatar)
+
 	writeJSON(w, 200, map[string]interface{}{
 		"name":           name,
 		"email":          email,
+		"avatar":         avatar.String,
 		"joined":         shortDate(joined.String),
 		"level":          level,
 		"level_progress": progress,
@@ -226,4 +234,68 @@ func isPrevDay(day, prev string) bool {
 	}
 	diff := d2.Sub(d1)
 	return diff == 24*time.Hour || diff == 0
+}
+
+// ProfileAvatar — загрузка аватара пользователя.
+// Принимает multipart/form-data, поле "avatar".
+func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
+	uid, ok := requireAuth(w, r)
+	if !ok {
+		return
+	}
+
+	if err := r.ParseMultipartForm(10 << 20); err != nil { // 10 MB
+		writeError(w, 400, "form parse error")
+		return
+	}
+
+	file, header, err := r.FormFile("avatar")
+	if err != nil {
+		writeError(w, 400, "avatar file is required")
+		return
+	}
+	defer file.Close()
+
+	// Проверяем расширение
+	ext := strings.ToLower(filepath.Ext(header.Filename))
+	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true}
+	if !allowed[ext] {
+		writeError(w, 400, "unsupported image format")
+		return
+	}
+
+	// Папка для аватаров
+	dir := "public/media/avatars"
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+
+	// Имя файла: user_<id>.<ext> (перезаписывается при каждой загрузке)
+	filename := fmt.Sprintf("user_%d%s", uid, ext)
+	fullPath := filepath.Join(dir, filename)
+
+	dst, err := os.Create(fullPath)
+	if err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+	defer dst.Close()
+
+	if _, err := io.Copy(dst, file); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+
+	urlPath := "/media/avatars/" + filename
+
+	if _, err := DB.Exec(`UPDATE users SET avatar = ? WHERE id = ?`, urlPath, uid); err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+
+	writeJSON(w, 200, map[string]interface{}{
+		"ok":     true,
+		"avatar": urlPath,
+	})
 }

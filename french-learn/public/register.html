@@ -97,6 +97,57 @@
   .main-nav.open { max-height: 520px; }
   .main-nav ul { flex-direction: column; padding: 16px 32px; }
 }
+
+/* ===================== АВАТАР В ШАПКЕ ===================== */
+.auth-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-block;
+  vertical-align: middle;
+  border: 2px solid var(--color-pink-deep);
+  background: #fff;
+  margin-right: 6px;
+}
+
+.auth-link--name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn.auth-btn-with-avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 6px;
+}
+
+/* Аватар в профиле */
+.profile-hero__avatar img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--color-pink-deep);
+  background: #fff;
+  display: block;
+}
+
+.profile-hero__avatar .btn {
+  position: static;
+  margin-top: 8px;
+}
+
+.profile-hero__avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
 </style>
 </head>
 <body data-page="register">
@@ -143,7 +194,7 @@
         <li><a href="/native-speakers.html">Носители</a></li>
         <li><a href="/video-lessons.html">Видео</a></li>
         <li><a href="/alphabet.html">Алфавит</a></li>
-        <li><a href="/profile.html">Кабинет</a></li>
+        
       </ul>
     </nav>
 
