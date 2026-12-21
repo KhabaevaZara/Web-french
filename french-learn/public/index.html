@@ -28,11 +28,7 @@
       --font-cursive:       'Brush Script MT', 'Segoe Print', cursive;
     }
 
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: var(--font-main);
@@ -50,11 +46,7 @@
     ul { list-style: none; }
     button { cursor: pointer; font-family: inherit; border: none; background: none; }
 
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 32px;
-    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
 
     .glass-panel {
       background: var(--glass-bg);
@@ -66,671 +58,332 @@
     }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 12px 24px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: 14px;
-      transition: 0.25s ease;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 10px; padding: 12px 24px; border-radius: 999px;
+      font-weight: 600; font-size: 14px;
+      transition: 0.25s ease; white-space: nowrap;
     }
-
     .btn-primary {
       background: var(--btn-gradient);
       color: var(--btn-text);
       border: 1px solid rgba(132, 162, 130, 0.35);
     }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(132, 162, 130, 0.3);
-    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(132, 162, 130, 0.3); }
 
     .btn-arrow {
-      background: var(--color-dark-green);
-      color: #fff;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
+      background: var(--color-dark-green); color: #fff;
+      width: 26px; height: 26px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
     }
-
     .btn-outline {
       background: rgba(255, 255, 255, 0.55);
       color: var(--color-green-accent);
       border: 1.5px solid var(--color-dark-green);
     }
-
-    .btn-outline:hover {
-      background: var(--color-pink);
-      color: var(--primary-text);
-    }
+    .btn-outline:hover { background: var(--color-pink); color: var(--primary-text); }
 
     /* ================= HEADER ================= */
     .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 100;
       background: rgba(254, 250, 243, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--glass-border);
     }
-
     .header-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 32px;
-      gap: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 32px; gap: 16px;
     }
-
     .logo {
-      display: flex;
-      align-items: center;
-      font-family: var(--font-heading);
-      font-size: 24px;
-      font-weight: 700;
-      gap: 10px;
-      color: var(--color-green-accent);
-      flex-shrink: 0;
+      display: flex; align-items: center;
+      font-family: var(--font-heading); font-size: 24px; font-weight: 700;
+      gap: 10px; color: var(--color-green-accent); flex-shrink: 0;
     }
-
     .eiffel-icon {
-      width: 26px;
-      height: 40px;
-      color: var(--color-green-accent);
+      width: 26px; height: 32px; color: var(--color-green-accent);
       filter: drop-shadow(0 2px 4px rgba(132, 162, 130, 0.3));
     }
-
     .nav-toggle {
-      display: none;
-      background: var(--color-pink);
+      display: none; background: var(--color-pink);
       border: 1px solid var(--color-pink-deep);
-      color: var(--primary-text);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 18px;
+      color: var(--primary-text); padding: 8px 14px;
+      border-radius: 10px; font-size: 18px;
     }
-
-    .main-nav ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-
+    .main-nav ul { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 500; }
     .main-nav a {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      color: var(--light-text);
-      transition: 0.2s;
+      display: inline-block; padding: 6px 12px;
+      border-radius: 999px; color: var(--light-text); transition: 0.2s;
     }
-
-    .main-nav a:hover {
-      background: var(--color-pink);
-      color: var(--primary-text);
-    }
-
+    .main-nav a:hover { background: var(--color-pink); color: var(--primary-text); }
     .main-nav li.active a,
     .main-nav a[aria-current="page"] {
       background: rgba(184, 207, 179, 0.45);
       border: 1px solid var(--color-dark-green);
-      color: var(--primary-text);
-      font-weight: 600;
+      color: var(--primary-text); font-weight: 600;
     }
-
-    .header-buttons {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .header-buttons .btn {
-      padding: 8px 16px;
-      font-size: 13px;
-    }
+    .header-buttons { display: flex; gap: 8px; flex-shrink: 0; }
+    .header-buttons .btn { padding: 8px 16px; font-size: 13px; }
 
     /* ================= HERO ================= */
     .hero {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 32px;
-      padding: 56px 56px;
-      position: relative;
-      min-height: 540px;
-      border-radius: 36px;
-      overflow: hidden;
-      margin-top: 24px;
-      background-color: var(--color-cream);
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 32px; padding: 56px 56px; position: relative;
+      min-height: 540px; border-radius: 36px; overflow: hidden;
+      margin-top: 24px; background-color: var(--color-cream);
     }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 600px;
-      flex: 1;
-    }
-
+    .hero-content { position: relative; z-index: 2; max-width: 600px; flex: 1; }
     .hero-subtitle {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      margin-bottom: 16px;
-      color: var(--color-green-accent);
-      font-weight: 700;
+      font-size: 12px; text-transform: uppercase;
+      letter-spacing: 2px; margin-bottom: 16px;
+      color: var(--color-green-accent); font-weight: 700;
     }
-
     .hero-title {
       font-family: var(--font-heading);
       font-size: clamp(38px, 4.6vw, 62px);
-      line-height: 1.1;
-      margin-bottom: 20px;
-      font-weight: 700;
-      position: relative;
-      color: var(--primary-text);
+      line-height: 1.1; margin-bottom: 20px;
+      font-weight: 700; position: relative; color: var(--primary-text);
     }
-
     .hero-title .cursive {
       font-family: var(--font-cursive);
       font-size: clamp(68px, 7.5vw, 100px);
-      font-weight: 600;
-      color: var(--color-dark-green);
-      position: absolute;
-      top: 36px;
-      left: 0;
-      transform: rotate(-5deg);
-      z-index: -1;
-      opacity: 0.42;
-      pointer-events: none;
+      font-weight: 600; color: var(--color-dark-green);
+      position: absolute; top: 36px; left: 0;
+      transform: rotate(-5deg); z-index: -1;
+      opacity: 0.42; pointer-events: none;
     }
-
     .hero-desc {
-      font-size: 16px;
-      line-height: 1.65;
-      margin: 40px 0 30px;
-      max-width: 480px;
+      font-size: 16px; line-height: 1.65;
+      margin: 40px 0 30px; max-width: 480px;
       color: var(--light-text);
     }
-
-    .hero-cta {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
+    .hero-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
     .cursive-note {
       font-family: var(--font-cursive);
-      font-size: 24px;
-      color: var(--color-green-accent);
-      transform: rotate(-7deg);
-      margin-left: 6px;
+      font-size: 24px; color: var(--color-green-accent);
+      transform: rotate(-7deg); margin-left: 6px;
     }
 
-    /* Правая колонка с башней (без зелёного фона) */
+    /* Правая колонка: 3D Эйфелева башня */
     .hero-visual {
-      position: relative;
-      z-index: 2;
-      width: 320px;
-      height: 400px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; z-index: 2;
+      width: 340px; height: 420px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    #towerCanvas {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      display: block;
+    .eiffel-stage {
+      position: relative; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .tower-caption {
-      position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-family: var(--font-cursive);
-      font-size: 20px;
-      color: var(--color-green-accent);
-      opacity: 0.85;
-      transform: rotate(-5deg);
+    #realisticEiffel {
+      width: 100%; height: 100%; display: block;
+    }
+    .eiffel-caption {
+      position: absolute; bottom: 8px; right: 4px;
+      font-family: var(--font-cursive); font-size: 19px;
+      color: var(--light-text); transform: rotate(-6deg);
       pointer-events: none;
     }
 
     /* ================= TOOLS ================= */
-    .tools-section {
-      padding: 70px 0 40px;
-    }
-
-    .section-header {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 44px;
-    }
-
+    .tools-section { padding: 70px 0 40px; }
+    .section-header { text-align: center; max-width: 680px; margin: 0 auto 44px; }
     .section-title {
       font-family: var(--font-heading);
       font-size: clamp(28px, 3.5vw, 40px);
-      margin: 8px 0 12px;
-      color: var(--primary-text);
+      margin: 8px 0 12px; color: var(--primary-text);
     }
-
-    .section-sub {
-      font-size: 15px;
-      color: var(--light-text);
-    }
-
+    .section-sub { font-size: 15px; color: var(--light-text); }
     .tools-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 24px;
     }
-
     .tool-card {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      display: flex; flex-direction: column; overflow: hidden;
       background: rgba(255, 255, 255, 0.8);
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-
     .tool-card:hover {
       transform: translateY(-6px);
       box-shadow: 0 16px 36px rgba(132, 162, 130, 0.22);
       border-color: var(--color-dark-green);
       background: rgba(255, 255, 255, 0.96);
     }
-
     .tool-cover {
-      position: relative;
-      width: 100%;
-      height: 150px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 100%; height: 150px;
+      display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
-
-    .cover-pink { background: linear-gradient(135deg, #F6E2E9 0%, #FEFAF3 100%); }
+    .cover-pink  { background: linear-gradient(135deg, #F6E2E9 0%, #FEFAF3 100%); }
     .cover-green { background: linear-gradient(135deg, #B8CFB3 0%, #FEFAF3 100%); }
-    .cover-mix { background: linear-gradient(135deg, #B8CFB3 0%, #F6E2E9 100%); }
-
-    .tool-illustration {
-      font-size: 46px;
-      transition: transform 0.35s ease;
-    }
-
-    .tool-card:hover .tool-illustration {
-      transform: scale(1.12);
-    }
-
+    .cover-mix   { background: linear-gradient(135deg, #B8CFB3 0%, #F6E2E9 100%); }
+    .tool-illustration { font-size: 46px; transition: transform 0.35s ease; }
+    .tool-card:hover .tool-illustration { transform: scale(1.12); }
     .tool-badge {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
+      position: absolute; bottom: 12px; left: 12px;
       background: rgba(254, 250, 243, 0.95);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 4px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
       color: var(--color-green-accent);
       border: 1px solid var(--glass-border);
     }
-
     .tool-body {
       padding: 20px 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-
-    .tool-body h3 {
-      font-family: var(--font-heading);
-      font-size: 21px;
-      color: var(--primary-text);
-    }
-
-    .tool-body p {
-      font-size: 13.5px;
-      color: var(--light-text);
-      line-height: 1.5;
-    }
+    .tool-body h3 { font-family: var(--font-heading); font-size: 21px; color: var(--primary-text); }
+    .tool-body p { font-size: 13.5px; color: var(--light-text); line-height: 1.5; }
 
     /* ================= INFO SECTION ================= */
     .info-section {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-      padding: 60px 0;
-      position: relative;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 32px; padding: 60px 0; position: relative;
     }
-
     .flashcards-area {
-      position: relative;
-      width: 440px;
-      height: 430px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 440px; height: 430px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
     }
-
     .cursive-bg-text {
       position: absolute;
-      font-family: var(--font-cursive);
-      color: var(--color-dark-green);
-      font-size: 32px;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.65;
+      font-family: var(--font-cursive); color: var(--color-dark-green);
+      font-size: 32px; z-index: 0; pointer-events: none; opacity: 0.65;
     }
-
     .text-top { top: 30px; left: -15px; transform: rotate(-10deg); }
     .text-mid { top: 140px; left: -10px; transform: rotate(-10deg); font-size: 26px; }
     .text-bot { top: 200px; left: -20px; transform: rotate(-10deg); }
-
-    .flashcards-scene {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
+    .flashcards-scene { position: relative; width: 100%; height: 100%; z-index: 1; }
     .flashcard {
-      position: absolute;
-      background: var(--color-cream);
+      position: absolute; background: var(--color-cream);
       border: 1px solid var(--color-light-green);
       border-radius: 24px;
       box-shadow: 0 20px 45px rgba(132, 162, 130, 0.2);
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
+      padding: 15px; display: flex; flex-direction: column;
     }
-
     .card-bottom {
-      width: 230px;
-      height: 330px;
-      top: 70px;
-      left: 10px;
-      transform: rotate(-14deg);
-      background: var(--color-light-green);
-      z-index: 1;
+      width: 230px; height: 330px; top: 70px; left: 10px;
+      transform: rotate(-14deg); background: var(--color-light-green); z-index: 1;
     }
-
     .card-right {
-      width: 240px;
-      height: 330px;
-      top: 35px;
-      left: 165px;
-      transform: rotate(10deg);
-      background: var(--color-pink);
-      z-index: 2;
+      width: 240px; height: 330px; top: 35px; left: 165px;
+      transform: rotate(10deg); background: var(--color-pink); z-index: 2;
     }
-
     .card-front {
-      width: 265px;
-      height: 365px;
-      top: 25px;
-      left: 55px;
-      transform: rotate(-6deg);
-      z-index: 3;
-      background: #ffffff;
+      width: 265px; height: 365px; top: 25px; left: 55px;
+      transform: rotate(-6deg); z-index: 3; background: #fff;
     }
-
     .notch {
-      width: 40px;
-      height: 4px;
-      background: var(--color-light-green);
-      border-radius: 10px;
-      margin: 0 auto 10px;
+      width: 40px; height: 4px; background: var(--color-light-green);
+      border-radius: 10px; margin: 0 auto 10px;
     }
-
     .card-art-wrap {
-      width: 100%;
-      height: 145px;
-      border-radius: 16px;
+      width: 100%; height: 145px; border-radius: 16px;
       background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-light-green) 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 56px;
+      display: flex; align-items: center; justify-content: center; font-size: 56px;
     }
-
     .card-content {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 12px 0;
+      flex-grow: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 12px 0;
     }
-
     .word-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-heading);
-      font-size: 24px;
-      font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-heading); font-size: 24px; font-weight: 700;
     }
-
     .speak-btn {
-      background: var(--color-pink);
-      color: var(--color-green-accent);
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--color-pink); color: var(--color-green-accent);
+      width: 28px; height: 28px; border-radius: 50%; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-
     .word-transcription {
-      font-family: monospace;
-      font-size: 13px;
-      color: var(--color-dark-green);
-      margin-bottom: 10px;
+      font-family: monospace; font-size: 13px;
+      color: var(--color-dark-green); margin-bottom: 10px;
     }
-
-    .divider {
-      width: 80%;
-      height: 1px;
-      background: var(--color-light-green);
-      margin-bottom: 10px;
-    }
-
-    .word-translation {
-      font-family: var(--font-heading);
-      font-size: 19px;
-      font-style: italic;
-    }
-
+    .divider { width: 80%; height: 1px; background: var(--color-light-green); margin-bottom: 10px; }
+    .word-translation { font-family: var(--font-heading); font-size: 19px; font-style: italic; }
     .card-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 6px;
-      color: var(--color-green-accent);
-      font-family: monospace;
-      font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 6px; color: var(--color-green-accent);
+      font-family: monospace; font-size: 14px;
     }
-
     .arrow-btn {
-      background: transparent;
-      color: var(--color-green-accent);
-      font-size: 18px;
-      font-weight: 700;
-      padding: 2px 8px;
+      background: transparent; color: var(--color-green-accent);
+      font-size: 18px; font-weight: 700; padding: 2px 8px;
     }
-
-    .info-text {
-      text-align: center;
-      max-width: 440px;
-      position: relative;
-    }
-
+    .info-text { text-align: center; max-width: 440px; position: relative; }
     .cursive-small {
-      font-family: var(--font-cursive);
-      font-size: 26px;
+      font-family: var(--font-cursive); font-size: 26px;
       color: var(--color-green-accent);
-      display: inline-block;
-      transform: rotate(-8deg);
-      margin-bottom: 6px;
+      display: inline-block; transform: rotate(-8deg); margin-bottom: 6px;
     }
-
     .info-subtitle {
-      font-size: 12px;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--color-green-accent);
-      font-weight: 700;
+      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--color-green-accent); font-weight: 700;
     }
-
     .info-title {
-      font-family: var(--font-heading);
-      font-size: 36px;
-      line-height: 1.2;
-      margin: 12px 0 16px;
+      font-family: var(--font-heading); font-size: 36px;
+      line-height: 1.2; margin: 12px 0 16px;
     }
-
-    .info-desc {
-      font-size: 14.5px;
-      color: var(--light-text);
-      margin-bottom: 24px;
-    }
-
+    .info-desc { font-size: 14.5px; color: var(--light-text); margin-bottom: 24px; }
     .quote-card {
-      position: relative;
-      width: 300px;
-      flex-shrink: 0;
+      position: relative; width: 300px; flex-shrink: 0;
       padding: 40px 30px;
       background: rgba(255, 255, 255, 0.45);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
       border: 1px solid rgba(255, 255, 255, 0.8);
       border-radius: 32px;
       box-shadow: var(--glass-shadow);
     }
-
     .quote-icon {
-      position: absolute;
-      font-family: var(--font-heading);
-      font-size: 64px;
-      font-weight: 700;
-      color: rgba(132, 162, 130, 0.35);
-      line-height: 1;
+      position: absolute; font-family: var(--font-heading);
+      font-size: 64px; font-weight: 700;
+      color: rgba(132, 162, 130, 0.35); line-height: 1;
     }
-
     .top-quote { top: 10px; left: 22px; }
     .bottom-quote { bottom: -12px; right: 22px; }
-
     .quote-fr {
-      font-family: var(--font-heading);
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.4;
-      margin-bottom: 16px;
+      font-family: var(--font-heading); font-size: 20px;
+      font-weight: 600; line-height: 1.4; margin-bottom: 16px;
     }
-
-    .quote-ru {
-      font-size: 14px;
-      color: var(--light-text);
-      margin-bottom: 18px;
-    }
-
+    .quote-ru { font-size: 14px; color: var(--light-text); margin-bottom: 18px; }
     .quote-divider {
-      width: 40px;
-      height: 2px;
-      background: var(--color-dark-green);
-      opacity: 0.45;
-      margin-bottom: 12px;
+      width: 40px; height: 2px; background: var(--color-dark-green);
+      opacity: 0.45; margin-bottom: 12px;
     }
-
-    .quote-author {
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .quote-author { font-size: 13px; font-weight: 600; }
 
     /* ================= PROGRESS ================= */
     .progress-section {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 50px 0 70px;
-      gap: 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 50px 0 70px; gap: 32px;
     }
-
-    .progress-cards-wrapper {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      flex-grow: 1;
-    }
-
+    .progress-cards-wrapper { display: flex; flex-wrap: wrap; gap: 24px; flex-grow: 1; }
     .progress-card {
-      position: relative;
-      flex: 1 1 210px;
-      min-height: 135px;
+      position: relative; flex: 1 1 210px; min-height: 135px;
       background: rgba(255, 255, 255, 0.7);
       border: 1px solid var(--glass-border);
       backdrop-filter: blur(16px);
       border-radius: 24px;
       padding: 42px 20px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+      display: flex; flex-direction: column; justify-content: flex-end;
       box-shadow: 0 10px 26px rgba(132, 162, 130, 0.1);
       transition: transform 0.25s ease;
     }
-
-    .progress-card:hover {
-      transform: translateY(-4px);
-      background: rgba(255, 255, 255, 0.92);
-    }
-
+    .progress-card:hover { transform: translateY(-4px); background: rgba(255, 255, 255, 0.92); }
     .icon-box {
-      position: absolute;
-      top: -18px;
-      left: 20px;
-      width: 50px;
-      height: 50px;
+      position: absolute; top: -18px; left: 20px;
+      width: 50px; height: 50px;
       background: var(--color-pink);
       border: 1px solid var(--color-light-green);
       border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       font-size: 22px;
     }
-
     .text-bold { font-weight: 700; font-size: 14px; display: block; }
     .text-normal { font-size: 12.5px; color: var(--light-text); }
-
     .progress-side-text {
       font-family: var(--font-cursive);
-      font-size: 40px;
-      line-height: 1.1;
+      font-size: 40px; line-height: 1.1;
       color: var(--color-green-accent);
-      text-align: right;
-      transform: rotate(-5deg);
-      min-width: 210px;
+      text-align: right; transform: rotate(-5deg); min-width: 210px;
     }
-
     .side-heart { color: #d1495b; font-size: 22px; }
 
     /* ================= FOOTER ================= */
@@ -739,83 +392,49 @@
       padding: 50px 0 28px;
       border-top: 1px solid var(--glass-border);
     }
-
-    .footer-cta {
-      text-align: center;
-      margin-bottom: 44px;
-    }
-
+    .footer-cta { text-align: center; margin-bottom: 44px; }
     .footer-cta h2 {
       font-family: var(--font-heading);
-      font-size: clamp(26px, 3vw, 34px);
-      margin-bottom: 10px;
+      font-size: clamp(26px, 3vw, 34px); margin-bottom: 10px;
     }
-
-    .footer-cta p {
-      font-size: 14.5px;
-      color: var(--light-text);
-      margin-bottom: 24px;
-    }
-
+    .footer-cta p { font-size: 14.5px; color: var(--light-text); margin-bottom: 24px; }
     .footer-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
       border-top: 1px solid var(--glass-border);
-      padding-top: 20px;
-      font-size: 13px;
-      color: var(--light-text);
+      padding-top: 20px; font-size: 13px; color: var(--light-text);
     }
-
     .footer-logo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-heading);
-      font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-heading); font-weight: 700;
       color: var(--color-green-accent);
     }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
-
+    .footer-logo .eiffel-icon { width: 18px; height: 22px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
     .footer-links a:hover { color: var(--color-green-accent); }
 
     /* ================= RESPONSIVE ================= */
     @media (max-width: 1100px) {
       .info-section { flex-direction: column; text-align: center; }
       .hero {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        padding: 44px 28px;
-        gap: 24px;
+        flex-direction: column; align-items: center; text-align: center;
+        padding: 44px 28px; gap: 24px;
       }
       .hero-content { max-width: 100%; }
       .hero-desc { margin-inline: auto; }
       .hero-cta { justify-content: center; }
       .hero-title .cursive { left: 50%; transform: translateX(-50%) rotate(-5deg); }
-      .hero-visual { width: 270px; height: 340px; }
+      .hero-visual { width: 290px; height: 360px; }
     }
 
     @media (max-width: 920px) {
       .nav-toggle { display: inline-flex; }
       .header-buttons { display: none; }
       .main-nav {
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
+        position: absolute; top: 100%; left: 0; right: 0;
         background: var(--color-cream);
         border-bottom: 1px solid var(--glass-border);
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.35s ease;
+        max-height: 0; overflow: hidden; transition: max-height 0.35s ease;
       }
       .main-nav.open { max-height: 520px; }
       .main-nav ul { flex-direction: column; padding: 16px 32px; }
@@ -827,8 +446,9 @@
       .container, .header-inner { padding-inline: 18px; }
       .flashcards-area { width: 100%; transform: scale(0.88); }
       .quote-card { width: 100%; }
-      .hero-visual { width: 220px; height: 280px; }
+      .hero-visual { width: 240px; height: 300px; }
       .cursive-note { display: none; }
+      .eiffel-caption { font-size: 16px; bottom: 4px; }
     }
   </style>
 </head>
@@ -838,8 +458,27 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/index.html" class="logo">
-        <svg class="eiffel-icon" viewBox="0 0 64 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M32 4V16M27 16H37M29 16L25 45M35 16L39 45M22 45H42M25 45L14 94M39 45L50 94M10 94H24M40 94H54M19 72H45M23 72C26 60 38 60 41 72"/>
+        <svg class="eiffel-icon" width="26" height="32" viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="24" y1="2" x2="24" y2="9" stroke-width="2.2" />
+          <line x1="20.5" y1="9" x2="27.5" y2="9" stroke-width="2.4" />
+          <path d="M21.5 9L20.5 13H27.5L26.5 9" stroke-width="1.8" />
+          <path d="M21 13C20.5 21 19.5 28 18 34" stroke-width="2.4" />
+          <path d="M27 13C27.5 21 28.5 28 30 34" stroke-width="2.4" />
+          <path d="M20.2 19L27.8 24M27.8 19L20.2 24M19.3 25L28.7 31M28.7 25L19.3 31" stroke-width="1.2" opacity="0.75" />
+          <line x1="15.5" y1="34" x2="32.5" y2="34" stroke-width="2.6" />
+          <line x1="16.5" y1="36.5" x2="31.5" y2="36.5" stroke-width="1.6" />
+          <path d="M17.5 36.5C16.2 40.5 14.8 43.5 13 46" stroke-width="2.5" />
+          <path d="M30.5 36.5C31.8 40.5 33.2 43.5 35 46" stroke-width="2.5" />
+          <path d="M16.5 38L32.5 44.5M31.5 38L15.5 44.5" stroke-width="1.3" opacity="0.75" />
+          <line x1="10.5" y1="46" x2="37.5" y2="46" stroke-width="2.8" />
+          <line x1="11.5" y1="48.5" x2="36.5" y2="48.5" stroke-width="1.6" />
+          <path d="M12.5 48.5C10.5 52.5 8.2 55.5 5.5 58" stroke-width="2.8" />
+          <path d="M35.5 48.5C37.5 52.5 39.8 55.5 42.5 58" stroke-width="2.8" />
+          <path d="M17.5 48.5C16.5 52.5 15.2 55.5 13.5 58" stroke-width="2" />
+          <path d="M30.5 48.5C31.5 52.5 32.8 55.5 34.5 58" stroke-width="2" />
+          <path d="M15.2 55C17.5 50.5 30.5 50.5 32.8 55" stroke-width="2.2" />
+          <line x1="3.5" y1="58" x2="15.5" y2="58" stroke-width="2.8" />
+          <line x1="32.5" y1="58" x2="44.5" y2="58" stroke-width="2.8" />
         </svg>
         <span>Bonjour</span>
       </a>
@@ -871,13 +510,13 @@
 
   <main>
     <div class="container">
+
       <!-- HERO -->
       <section class="hero glass-panel">
         <div class="hero-content">
           <div class="hero-subtitle">Французский ближе, чем кажется</div>
           <h1 class="hero-title">
             Открывай Францию<br>в себе
-            
           </h1>
           <p class="hero-desc">
             Интерактивные тесты, викторины, игры, флеш-карточки, аудиокурсы, запись голоса и видеоуроки — всё для изучения языка в одном месте.
@@ -892,10 +531,12 @@
           </div>
         </div>
 
-        <!-- Правая колонка: 3D Эйфелева башня -->
+        <!-- Правая колонка: реалистичная 3D Эйфелева башня -->
         <div class="hero-visual" aria-hidden="true">
-          <canvas id="towerCanvas"></canvas>
-          <span class="tower-caption">Paris t'attend</span>
+          <div class="eiffel-stage">
+            <canvas id="realisticEiffel" width="680" height="860"></canvas>
+            <span class="eiffel-caption">Paris t'attend</span>
+          </div>
         </div>
       </section>
 
@@ -1009,7 +650,7 @@
         </div>
       </section>
 
-      <!-- СРЕДНЯЯ СЕКЦИЯ: КАРТОЧКА + ОПИСАНИЕ + ЦИТАТА -->
+      <!-- СРЕДНЯЯ СЕКЦИЯ -->
       <section class="info-section">
         <div class="flashcards-area">
           <span class="cursive-bg-text text-top">Apprendre</span>
@@ -1115,21 +756,31 @@
 
       <div class="footer-bottom">
         <div class="footer-logo">
-          <svg class="eiffel-icon" style="width:18px;height:28px;" viewBox="0 0 64 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M32 4V16M27 16H37M29 16L25 45M35 16L39 45M22 45H42M25 45L14 94M39 45L50 94M10 94H24M40 94H54M19 72H45M23 72C26 60 38 60 41 72"/>
+          <svg class="eiffel-icon" width="18" height="22" viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="24" y1="2" x2="24" y2="9" stroke-width="2.2" />
+            <line x1="20.5" y1="9" x2="27.5" y2="9" stroke-width="2.4" />
+            <path d="M21.5 9L20.5 13H27.5L26.5 9" stroke-width="1.8" />
+            <path d="M21 13C20.5 21 19.5 28 18 34" stroke-width="2.4" />
+            <path d="M27 13C27.5 21 28.5 28 30 34" stroke-width="2.4" />
+            <path d="M20.2 19L27.8 24M27.8 19L20.2 24M19.3 25L28.7 31M28.7 25L19.3 31" stroke-width="1.2" opacity="0.75" />
+            <line x1="15.5" y1="34" x2="32.5" y2="34" stroke-width="2.6" />
+            <line x1="16.5" y1="36.5" x2="31.5" y2="36.5" stroke-width="1.6" />
+            <path d="M17.5 36.5C16.2 40.5 14.8 43.5 13 46" stroke-width="2.5" />
+            <path d="M30.5 36.5C31.8 40.5 33.2 43.5 35 46" stroke-width="2.5" />
+            <path d="M16.5 38L32.5 44.5M31.5 38L15.5 44.5" stroke-width="1.3" opacity="0.75" />
+            <line x1="10.5" y1="46" x2="37.5" y2="46" stroke-width="2.8" />
+            <line x1="11.5" y1="48.5" x2="36.5" y2="48.5" stroke-width="1.6" />
+            <path d="M12.5 48.5C10.5 52.5 8.2 55.5 5.5 58" stroke-width="2.8" />
+            <path d="M35.5 48.5C37.5 52.5 39.8 55.5 42.5 58" stroke-width="2.8" />
+            <path d="M17.5 48.5C16.5 52.5 15.2 55.5 13.5 58" stroke-width="2" />
+            <path d="M30.5 48.5C31.5 52.5 32.8 55.5 34.5 58" stroke-width="2" />
+            <path d="M15.2 55C17.5 50.5 30.5 50.5 32.8 55" stroke-width="2.2" />
+            <line x1="3.5" y1="58" x2="15.5" y2="58" stroke-width="2.8" />
+            <line x1="32.5" y1="58" x2="44.5" y2="58" stroke-width="2.8" />
           </svg>
           <span>Bonjour — Apprendre en s'amusant</span>
         </div>
 
-        <div class="footer-links">
-          <a href="/tests.html">Тесты</a>
-          <a href="/quizzes.html">Викторины</a>
-          <a href="/games.html">Игры</a>
-          <a href="/flashcards.html">Карточки</a>
-          <a href="/phrase-games.html">Фразы</a>
-          <a href="/audio.html">Аудио</a>
-          <a href="/video-lessons.html">Видео</a>
-        </div>
 
         <div>&copy; 2025–2026 Bonjour</div>
       </div>
@@ -1151,177 +802,257 @@
     }
 
     // ======================================================
-    // 3D Эйфелева башня (справа, без фона, без дуг, 360°)
+    // Реалистичная 3D-Эйфелева башня (вращение 360°)
     // ======================================================
-    const canvas = document.getElementById('towerCanvas');
-    const ctx = canvas.getContext('2d');
+    (function () {
+      const canvas = document.getElementById('realisticEiffel');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
 
-    function resizeCanvas() {
-      const parent = canvas.parentElement;
-      const rect = parent.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      const w = Math.max(rect.width, 220);
-      const h = Math.max(rect.height, 280);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-
-    // Профиль башни: [y, halfWidth]
-    const profile = [
-      { y: -195, w: 0.5 },   // шпиль
-      { y: -168, w: 2.5 },
-      { y: -150, w: 5.5 },
-      { y: -90,  w: 11 },
-      { y: -50,  w: 18 },    // 2-й этаж
-      { y: -42,  w: 20 },
-      { y: 0,    w: 28 },
-      { y: 52,   w: 42 },    // 1-й этаж
-      { y: 62,   w: 45 },
-      { y: 120,  w: 60 },
-      { y: 175,  w: 74 }     // основание
-    ];
-
-    function project(x, y, z, rotY, cx, cy, scale) {
-      const cos = Math.cos(rotY);
-      const sin = Math.sin(rotY);
-      const rx = x * cos - z * sin;
-      const rz = x * sin + z * cos;
-      const fov = 900;
-      const factor = fov / (fov + rz * scale);
-      return {
-        x: cx + rx * scale * factor,
-        y: cy + y * scale * factor,
-        z: rz
+      const COLORS = {
+        mainStroke:      '#5A8053',
+        secondaryStroke: '#84A282',
+        lightLattice:    'rgba(132, 162, 130, 0.42)',
+        deckFill:        'rgba(184, 207, 179, 0.35)'
       };
-    }
 
-    function getRing(y, w, rotY, cx, cy, scale) {
-      return [
-        project(-w, y, -w, rotY, cx, cy, scale),
-        project( w, y, -w, rotY, cx, cy, scale),
-        project( w, y,  w, rotY, cx, cy, scale),
-        project(-w, y,  w, rotY, cx, cy, scale)
-      ];
-    }
+      let angle = 0.42;
 
-    function drawEiffel() {
-      const dpr = window.devicePixelRatio || 1;
-      const wCss = canvas.width / dpr;
-      const hCss = canvas.height / dpr;
-
-      ctx.clearRect(0, 0, wCss, hCss);
-
-      // Плавное непрерывное вращение на 360°
-      const t = performance.now() / 1000;
-      const rotY = t * 0.55; // полный оборот ~11.4 сек
-
-      // Масштаб: башня целиком помещается с запасом
-      // Высота профиля: 175 - (-195) = 370
-      // Ширина профиля в проекции: ~2 * 74 * sqrt(2) ≈ 209
-      const scale = Math.min(
-        (wCss - 32) / 230,
-        (hCss - 32) / 380
-      );
-
-      const cx = wCss * 0.5;
-      // Центрируем вертикально: середина диапазона y = (-195 + 175)/2 = -10
-      const cy = hCss * 0.5 + 10 * scale;
-
-      const rings = profile.map(p => getRing(p.y, p.w, rotY, cx, cy, scale));
-
-      // 1. Рёбра и диагональные фермы
-      for (let i = 0; i < rings.length - 1; i++) {
-        const cur = rings[i];
-        const nxt = rings[i + 1];
-
-        for (let j = 0; j < 4; j++) {
-          const jn = (j + 1) % 4;
-
-          const avgZ = (cur[j].z + nxt[j].z) / 2;
-          ctx.beginPath();
-          ctx.moveTo(cur[j].x, cur[j].y);
-          ctx.lineTo(nxt[j].x, nxt[j].y);
-          ctx.strokeStyle = avgZ > 0
-            ? 'rgba(90, 128, 83, 0.28)'
-            : 'rgba(90, 128, 83, 0.85)';
-          ctx.lineWidth = avgZ > 0 ? 1.1 : 2;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.moveTo(cur[j].x, cur[j].y);
-          ctx.lineTo(nxt[jn].x, nxt[jn].y);
-          ctx.moveTo(cur[jn].x, cur[jn].y);
-          ctx.lineTo(nxt[j].x, nxt[j].y);
-          ctx.strokeStyle = 'rgba(132, 162, 130, 0.25)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+      function getHalfWidth(t) {
+        if (t <= 0.18) {
+          const k = t / 0.18;
+          return 125 * (1 - k) + 74 * k;
+        } else if (t <= 0.38) {
+          const k = (t - 0.18) / 0.20;
+          return 74 * Math.pow(1 - k, 1.15) + 40 * (1 - Math.pow(1 - k, 1.15));
+        } else if (t <= 0.86) {
+          const k = (t - 0.38) / 0.48;
+          return 40 * Math.pow(1 - k, 1.35) + 12 * (1 - Math.pow(1 - k, 1.35));
+        } else if (t <= 0.92) {
+          const k = (t - 0.86) / 0.06;
+          return 14 * (1 - k) + 6 * k;
+        } else {
+          const k = (t - 0.92) / 0.08;
+          return 2.5 * (1 - k);
         }
       }
 
-      // 2. Горизонтальные ярусы (без дуг)
-      for (let i = 0; i < rings.length; i++) {
-        const r = rings[i];
-        const yVal = profile[i].y;
-        const isPlatform = Math.abs(yVal + 50) < 4 || Math.abs(yVal - 52) < 4;
+      function getInnerCutout(t) {
+        if (t > 0.17) return 0;
+        const k = t / 0.17;
+        return 68 * Math.sqrt(Math.max(0, 1 - k * k));
+      }
 
+      function project(x, y, z, rotY) {
+        const cos = Math.cos(rotY);
+        const sin = Math.sin(rotY);
+        const rx = x * cos - z * sin;
+        const rz = x * sin + z * cos;
+
+        const fov = 950;
+        const scale = fov / (fov + rz + 260);
+        const screenX = W / 2 + rx * scale * 2.15;
+        const screenY = H * 0.91 - y * scale * 2.15;
+        return { x: screenX, y: screenY, z: rz, scale };
+      }
+
+      function drawLine3D(p1, p2, rotY, color, width) {
+        const a = project(p1.x, p1.y, p1.z, rotY);
+        const b = project(p2.x, p2.y, p2.z, rotY);
         ctx.beginPath();
-        for (let j = 0; j < 4; j++) {
-          const p1 = r[j];
-          const p2 = r[(j + 1) % 4];
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-        }
-        ctx.strokeStyle = isPlatform ? '#5A8053' : 'rgba(132, 162, 130, 0.7)';
-        ctx.lineWidth = isPlatform ? 2.4 : 1.2;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
         ctx.stroke();
-
-        if (isPlatform) {
-          ctx.beginPath();
-          for (let j = 0; j < 4; j++) {
-            const p1 = r[j];
-            const p2 = r[(j + 1) % 4];
-            ctx.moveTo(p1.x, p1.y + 5);
-            ctx.lineTo(p2.x, p2.y + 5);
-          }
-          ctx.strokeStyle = 'rgba(90, 128, 83, 0.5)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-        }
       }
 
-      // 3. Шпиль
-      const tip = project(0, -195, 0, rotY, cx, cy, scale);
-      const topBase = project(0, -168, 0, rotY, cx, cy, scale);
+      function render() {
+        ctx.clearRect(0, 0, W, H);
 
-      ctx.beginPath();
-      ctx.moveTo(topBase.x, topBase.y);
-      ctx.lineTo(tip.x, tip.y);
-      ctx.strokeStyle = '#5A8053';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
+        const totalHeight = 365;
+        const levels = 38;
+        const baseW = getHalfWidth(0);
+        const pedSize = 26;
+        const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
-      ctx.beginPath();
-      ctx.arc(tip.x, tip.y, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#EAC2CF';
-      ctx.fill();
+        // 1. Постаменты
+        corners.forEach(([sx, sz]) => {
+          const cx = sx * (baseW - pedSize / 2);
+          const cz = sz * (baseW - pedSize / 2);
+          const h = 10;
+          const pts = [
+            { x: cx - pedSize / 2, y: 0, z: cz - pedSize / 2 },
+            { x: cx + pedSize / 2, y: 0, z: cz - pedSize / 2 },
+            { x: cx + pedSize / 2, y: 0, z: cz + pedSize / 2 },
+            { x: cx - pedSize / 2, y: 0, z: cz + pedSize / 2 },
+            { x: cx - pedSize / 2 + 2, y: h, z: cz - pedSize / 2 + 2 },
+            { x: cx + pedSize / 2 - 2, y: h, z: cz - pedSize / 2 + 2 },
+            { x: cx + pedSize / 2 - 2, y: h, z: cz + pedSize / 2 - 2 },
+            { x: cx - pedSize / 2 + 2, y: h, z: cz + pedSize / 2 - 2 }
+          ];
+          for (let i = 0; i < 4; i++) {
+            const next = (i + 1) % 4;
+            drawLine3D(pts[i], pts[next], angle, COLORS.mainStroke, 2);
+            drawLine3D(pts[i + 4], pts[next + 4], angle, COLORS.mainStroke, 1.8);
+            drawLine3D(pts[i], pts[i + 4], angle, COLORS.mainStroke, 1.8);
+          }
+        });
 
-      requestAnimationFrame(drawEiffel);
-    }
+        // 2. Ажурные фермы и изогнутые опоры
+        for (let i = 0; i < levels; i++) {
+          const t1 = i / levels;
+          const t2 = (i + 1) / levels;
+          const y1 = t1 * totalHeight;
+          const y2 = t2 * totalHeight;
 
-    resizeCanvas();
-    drawEiffel();
+          const w1 = getHalfWidth(t1);
+          const w2 = getHalfWidth(t2);
+          const in1 = getInnerCutout(t1);
+          const in2 = getInnerCutout(t2);
+
+          if (t2 <= 0.18) {
+            corners.forEach(([sx, sz]) => {
+              const outer1 = { x: sx * w1, y: y1, z: sz * w1 };
+              const outer2 = { x: sx * w2, y: y2, z: sz * w2 };
+              const innerX1 = { x: sx * in1, y: y1, z: sz * w1 };
+              const innerX2 = { x: sx * in2, y: y2, z: sz * w2 };
+              const innerZ1 = { x: sx * w1, y: y1, z: sz * in1 };
+              const innerZ2 = { x: sx * w2, y: y2, z: sz * in2 };
+              const innerCore1 = { x: sx * in1, y: y1, z: sz * in1 };
+              const innerCore2 = { x: sx * in2, y: y2, z: sz * in2 };
+
+              drawLine3D(outer1, outer2, angle, COLORS.mainStroke, 2.5);
+              drawLine3D(innerX1, innerX2, angle, COLORS.secondaryStroke, 1.6);
+              drawLine3D(innerZ1, innerZ2, angle, COLORS.secondaryStroke, 1.6);
+              drawLine3D(innerCore1, innerCore2, angle, COLORS.lightLattice, 1.2);
+
+              drawLine3D(outer1, innerX1, angle, COLORS.secondaryStroke, 1.2);
+              drawLine3D(outer1, innerZ1, angle, COLORS.secondaryStroke, 1.2);
+
+              drawLine3D(outer1, innerX2, angle, COLORS.lightLattice, 1.1);
+              drawLine3D(innerX1, outer2, angle, COLORS.lightLattice, 1.1);
+              drawLine3D(outer1, innerZ2, angle, COLORS.lightLattice, 1.1);
+              drawLine3D(innerZ1, outer2, angle, COLORS.lightLattice, 1.1);
+            });
+          } else {
+            const ring1 = corners.map(([sx, sz]) => ({ x: sx * w1, y: y1, z: sz * w1 }));
+            const ring2 = corners.map(([sx, sz]) => ({ x: sx * w2, y: y2, z: sz * w2 }));
+            const isSpire = t1 > 0.86;
+            const edgeWidth = isSpire ? 1.8 : 2.3;
+
+            for (let c = 0; c < 4; c++) {
+              const next = (c + 1) % 4;
+              drawLine3D(ring1[c], ring2[c], angle, COLORS.mainStroke, edgeWidth);
+              if (!isSpire) {
+                drawLine3D(ring1[c], ring1[next], angle, COLORS.secondaryStroke, 1.1);
+                drawLine3D(ring1[c], ring2[next], angle, COLORS.lightLattice, 1.05);
+                drawLine3D(ring1[next], ring2[c], angle, COLORS.lightLattice, 1.05);
+              }
+            }
+          }
+        }
+
+        // 3. Нижние декоративные арки
+        const archSegments = 18;
+        for (let side = 0; side < 4; side++) {
+          for (let s = 0; s < archSegments; s++) {
+            const a1 = (s / archSegments) * Math.PI;
+            const a2 = ((s + 1) / archSegments) * Math.PI;
+            const rOuter = 66;
+            const rInner = 56;
+            const baseArchY = 14;
+
+            const getArchPt = (ang, rad, depthSign) => {
+              const u = Math.cos(ang) * rad;
+              const v = baseArchY + Math.sin(ang) * (rad * 0.72);
+              const tApprox = v / totalHeight;
+              const d = getHalfWidth(tApprox) * depthSign;
+              if (side === 0) return { x: u, y: v, z: d };
+              if (side === 1) return { x: d, y: v, z: u };
+              if (side === 2) return { x: u, y: v, z: -d };
+              return { x: -d, y: v, z: u };
+            };
+
+            const pOut1 = getArchPt(a1, rOuter, 1);
+            const pOut2 = getArchPt(a2, rOuter, 1);
+            const pIn1 = getArchPt(a1, rInner, 1);
+            const pIn2 = getArchPt(a2, rInner, 1);
+
+            drawLine3D(pOut1, pOut2, angle, COLORS.mainStroke, 1.8);
+            drawLine3D(pIn1, pIn2, angle, COLORS.secondaryStroke, 1.4);
+            drawLine3D(pOut1, pIn1, angle, COLORS.lightLattice, 1.1);
+          }
+        }
+
+        // 4. Смотровые площадки
+        const decks = [
+          { t: 0.18, overhang: 9, height: 9 },
+          { t: 0.38, overhang: 7, height: 7 },
+          { t: 0.86, overhang: 5, height: 6 }
+        ];
+
+        decks.forEach(deck => {
+          const yBottom = deck.t * totalHeight;
+          const yTop = yBottom + deck.height;
+          const w = getHalfWidth(deck.t) + deck.overhang;
+
+          const bottomPts = corners.map(([sx, sz]) => ({ x: sx * w, y: yBottom, z: sz * w }));
+          const topPts = corners.map(([sx, sz]) => ({ x: sx * (w + 1.5), y: yTop, z: sz * (w + 1.5) }));
+
+          const projTop = topPts.map(p => project(p.x, p.y, p.z, angle));
+          ctx.beginPath();
+          ctx.moveTo(projTop[0].x, projTop[0].y);
+          projTop.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.fillStyle = COLORS.deckFill;
+          ctx.fill();
+
+          for (let c = 0; c < 4; c++) {
+            const next = (c + 1) % 4;
+            drawLine3D(bottomPts[c], bottomPts[next], angle, COLORS.mainStroke, 2.2);
+            drawLine3D(topPts[c], topPts[next], angle, COLORS.mainStroke, 2.2);
+            drawLine3D(bottomPts[c], topPts[c], angle, COLORS.mainStroke, 2.0);
+
+            const balusters = 6;
+            for (let b = 1; b < balusters; b++) {
+              const frac = b / balusters;
+              const bx = bottomPts[c].x + (bottomPts[next].x - bottomPts[c].x) * frac;
+              const bz = bottomPts[c].z + (bottomPts[next].z - bottomPts[c].z) * frac;
+              const tx = topPts[c].x + (topPts[next].x - topPts[c].x) * frac;
+              const tz = topPts[c].z + (topPts[next].z - topPts[c].z) * frac;
+              drawLine3D({ x: bx, y: yBottom, z: bz }, { x: tx, y: yTop, z: tz }, angle, COLORS.secondaryStroke, 1);
+            }
+          }
+        });
+
+        // 5. Шпиль с антенной
+        const spireBaseY = totalHeight * 0.92;
+        const spireTopY = totalHeight * 1.03;
+        drawLine3D({ x: 0, y: spireBaseY, z: 0 }, { x: 0, y: spireTopY, z: 0 }, angle, COLORS.mainStroke, 2.2);
+
+        [0.95, 0.985].forEach(st => {
+          const sy = totalHeight * st;
+          drawLine3D({ x: -5, y: sy, z: 0 }, { x: 5, y: sy, z: 0 }, angle, COLORS.secondaryStroke, 1.3);
+          drawLine3D({ x: 0, y: sy, z: -5 }, { x: 0, y: sy, z: 5 }, angle, COLORS.secondaryStroke, 1.3);
+        });
+
+        angle += 0.004;
+        requestAnimationFrame(render);
+      }
+
+      render();
+    })();
 
     // ======================================================
     // Демо-карточка слов
     // ======================================================
     const demoWords = [
-      { fr: 'la liberté', trans: '[la libɛʁte]', ru: 'свобода', icon: '&#128508;' },
-      { fr: 'le rêve', trans: '[lə ʁɛv]', ru: 'мечта', icon: '&#10024;' },
-      { fr: 'le voyage', trans: '[lə vwajaʒ]', ru: 'путешествие', icon: '&#9992;&#65039;' }
+      { fr: 'la liberté', trans: '[la libɛʁte]', ru: 'свобода',      icon: '&#128508;' },
+      { fr: 'le rêve',    trans: '[lə ʁɛv]',     ru: 'мечта',        icon: '&#10024;' },
+      { fr: 'le voyage',  trans: '[lə vwajaʒ]',  ru: 'путешествие',  icon: '&#9992;&#65039;' }
     ];
     let currentIdx = 0;
 
