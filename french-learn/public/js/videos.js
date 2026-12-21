@@ -1,14 +1,4 @@
 
-
-      document.getElementById('video-topics').hidden = true;
-      document.getElementById('video-player').hidden = true;
-      document.getElementById('video-list').hidden = false;
-      document.getElementById('video-list-title').textContent = `Видео: ${topic.name}`;
-
-      renderVideoList();
-    } catch (e) {
-      console.error('videos: loadVideosByTopic', e);
-    }
   }
 
   function renderVideoList() {
