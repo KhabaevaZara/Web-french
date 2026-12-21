@@ -126,22 +126,24 @@
 
     return card;
   }
+function speak(letter, name, example) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
 
-  function speak(letter, name, example) {
-    if (!('speechSynthesis' in window)) return;
-    // Произносим название буквы (так, как её называют по-французски),
-    // затем пример — можно дважды.
-    const u1 = new SpeechSynthesisUtterance(name || letter);
-    u1.lang = 'fr-FR';
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u1);
+  const u1 = new SpeechSynthesisUtterance(name || letter);
+  u1.lang = 'fr-FR';
+  u1.rate = 0.6;     // медленнее (1 — обычная скорость)
+  u1.pitch = 1;
+  speechSynthesis.speak(u1);
 
-    if (example) {
-      const u2 = new SpeechSynthesisUtterance(example);
-      u2.lang = 'fr-FR';
-      speechSynthesis.speak(u2);
-    }
+  if (example) {
+    const u2 = new SpeechSynthesisUtterance(example);
+    u2.lang = 'fr-FR';
+    u2.rate = 0.6;
+    u2.pitch = 1;
+    speechSynthesis.speak(u2);
   }
+}
 
   // ======================== ТЕСТ ========================
   function startQuiz() {
