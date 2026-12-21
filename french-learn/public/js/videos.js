@@ -1,16 +1,4 @@
 
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.topic-card').forEach((b) =>
-          b.classList.remove('is-active')
-        );
-        btn.classList.add('is-active');
-        state.topic = t.id;
-        loadVideosByTopic(t);
-      });
-
-      grid.appendChild(btn);
-    });
-  }
 
   async function loadVideosByTopic(topic) {
     try {
