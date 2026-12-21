@@ -5,124 +5,160 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Видеоуроки — Français</title>
   <link rel="stylesheet" href="/css/main.css">
+  <style>
+    /* ===================== КАРТИНКА ТЕМЫ ВИДЕОУРОКА ===================== */
+    .topic-card__img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      background: transparent;
+      margin-bottom: 6px;
+      transition: transform .25s ease;
+      mix-blend-mode: multiply;
+    }
+    .topic-card:hover .topic-card__img { transform: scale(1.08); }
+    .topic-card {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ===================== ЕДИНАЯ ШАПКА ===================== */
+    .header-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 32px; gap: 16px; max-width: 1320px; margin: 0 auto;
+    }
+    .logo {
+      display: flex; align-items: center;
+      font-family: var(--font-heading); font-size: 24px; font-weight: 700;
+      gap: 10px; color: var(--color-green-accent); flex-shrink: 0; text-decoration: none;
+    }
+    .eiffel-icon {
+      width: 26px; height: 32px; color: var(--color-green-accent);
+      filter: drop-shadow(0 2px 4px rgba(132, 162, 130, .3)); flex-shrink: 0;
+    }
+    .nav-toggle {
+      display: none; background: var(--color-pink);
+      border: 1px solid var(--color-pink-deep);
+      color: var(--primary-text); padding: 8px 14px;
+      border-radius: 10px; font-size: 18px; cursor: pointer;
+    }
+    .main-nav ul { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 500; }
+    .main-nav a {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      color: var(--light-text); transition: .2s; text-decoration: none;
+    }
+    .main-nav a:hover { background: var(--color-pink); color: var(--primary-text); }
+    .main-nav a.is-active, .main-nav a.active, .main-nav li.active a {
+      background: rgba(184, 207, 179, .45);
+      border: 1px solid var(--color-dark-green);
+      color: var(--primary-text); font-weight: 600;
+    }
+    .header-buttons { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+    .header-buttons .btn { padding: 8px 16px; font-size: 13px; border-radius: 999px; text-decoration: none; }
+
+    @media (max-width: 920px) {
+      .nav-toggle { display: inline-flex; }
+      .header-buttons { display: none; }
+      .main-nav {
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--color-cream);
+        border-bottom: 1px solid var(--glass-border);
+        max-height: 0; overflow: hidden; transition: max-height .35s ease;
+      }
+      .main-nav.open { max-height: 520px; }
+      .main-nav ul { flex-direction: column; padding: 16px 32px; }
+    }
+  </style>
 </head>
 <body data-page="videos">
   <header class="site-header">
-  <div class="container header-inner">
-    <a href="/index.html" class="logo">
-      <svg class="eiffel-icon" width="26" height="32" viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="24" y1="2" x2="24" y2="9" stroke-width="2.2" />
-        <line x1="20.5" y1="9" x2="27.5" y2="9" stroke-width="2.4" />
-        <path d="M21.5 9L20.5 13H27.5L26.5 9" stroke-width="1.8" />
-        <path d="M21 13C20.5 21 19.5 28 18 34" stroke-width="2.4" />
-        <path d="M27 13C27.5 21 28.5 28 30 34" stroke-width="2.4" />
-        <path d="M20.2 19L27.8 24M27.8 19L20.2 24M19.3 25L28.7 31M28.7 25L19.3 31" stroke-width="1.2" opacity="0.75" />
-        <line x1="15.5" y1="34" x2="32.5" y2="34" stroke-width="2.6" />
-        <line x1="16.5" y1="36.5" x2="31.5" y2="36.5" stroke-width="1.6" />
-        <path d="M17.5 36.5C16.2 40.5 14.8 43.5 13 46" stroke-width="2.5" />
-        <path d="M30.5 36.5C31.8 40.5 33.2 43.5 35 46" stroke-width="2.5" />
-        <path d="M16.5 38L32.5 44.5M31.5 38L15.5 44.5" stroke-width="1.3" opacity="0.75" />
-        <line x1="10.5" y1="46" x2="37.5" y2="46" stroke-width="2.8" />
-        <line x1="11.5" y1="48.5" x2="36.5" y2="48.5" stroke-width="1.6" />
-        <path d="M12.5 48.5C10.5 52.5 8.2 55.5 5.5 58" stroke-width="2.8" />
-        <path d="M35.5 48.5C37.5 52.5 39.8 55.5 42.5 58" stroke-width="2.8" />
-        <path d="M17.5 48.5C16.5 52.5 15.2 55.5 13.5 58" stroke-width="2" />
-        <path d="M30.5 48.5C31.5 52.5 32.8 55.5 34.5 58" stroke-width="2" />
-        <path d="M15.2 55C17.5 50.5 30.5 50.5 32.8 55" stroke-width="2.2" />
-        <line x1="3.5" y1="58" x2="15.5" y2="58" stroke-width="2.8" />
-        <line x1="32.5" y1="58" x2="44.5" y2="58" stroke-width="2.8" />
-      </svg>
-      <span>Bonjour</span>
-    </a>
+    <div class="container header-inner">
+      <a href="/index.html" class="logo">
+        <svg class="eiffel-icon" width="26" height="32" viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="24" y1="2" x2="24" y2="9" stroke-width="2.2" />
+          <line x1="20.5" y1="9" x2="27.5" y2="9" stroke-width="2.4" />
+          <path d="M21.5 9L20.5 13H27.5L26.5 9" stroke-width="1.8" />
+          <path d="M21 13C20.5 21 19.5 28 18 34" stroke-width="2.4" />
+          <path d="M27 13C27.5 21 28.5 28 30 34" stroke-width="2.4" />
+          <path d="M20.2 19L27.8 24M27.8 19L20.2 24M19.3 25L28.7 31M28.7 25L19.3 31" stroke-width="1.2" opacity="0.75" />
+          <line x1="15.5" y1="34" x2="32.5" y2="34" stroke-width="2.6" />
+          <line x1="16.5" y1="36.5" x2="31.5" y2="36.5" stroke-width="1.6" />
+          <path d="M17.5 36.5C16.2 40.5 14.8 43.5 13 46" stroke-width="2.5" />
+          <path d="M30.5 36.5C31.8 40.5 33.2 43.5 35 46" stroke-width="2.5" />
+          <path d="M16.5 38L32.5 44.5M31.5 38L15.5 44.5" stroke-width="1.3" opacity="0.75" />
+          <line x1="10.5" y1="46" x2="37.5" y2="46" stroke-width="2.8" />
+          <line x1="11.5" y1="48.5" x2="36.5" y2="48.5" stroke-width="1.6" />
+          <path d="M12.5 48.5C10.5 52.5 8.2 55.5 5.5 58" stroke-width="2.8" />
+          <path d="M35.5 48.5C37.5 52.5 39.8 55.5 42.5 58" stroke-width="2.8" />
+          <path d="M17.5 48.5C16.5 52.5 15.2 55.5 13.5 58" stroke-width="2" />
+          <path d="M30.5 48.5C31.5 52.5 32.8 55.5 34.5 58" stroke-width="2" />
+          <path d="M15.2 55C17.5 50.5 30.5 50.5 32.8 55" stroke-width="2.2" />
+          <line x1="3.5" y1="58" x2="15.5" y2="58" stroke-width="2.8" />
+          <line x1="32.5" y1="58" x2="44.5" y2="58" stroke-width="2.8" />
+        </svg>
+        <span>Bonjour</span>
+      </a>
 
-    <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">&#9776;</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">&#9776;</button>
 
-    <nav class="main-nav" id="mainNav">
-      <ul>
-        <li><a href="/index.html">Главная</a></li>
-        <li><a href="/tests.html">Тесты</a></li>
-        <li><a href="/quizzes.html">Викторины</a></li>
-        <li><a href="/games.html">Игры</a></li>
-        <li><a href="/flashcards.html">Карточки</a></li>
-        <li><a href="/phrase-games.html">Фразы</a></li>
-        <li><a href="/audio.html">Аудио</a></li>
-        <li><a href="/voice-recording.html">Мой голос</a></li>
-        <li><a href="/native-speakers.html">Носители</a></li>
-        <li><a href="/video-lessons.html">Видео</a></li>
-        <li><a href="/alphabet.html">Алфавит</a></li>
-        <li><a href="/profile.html">Кабинет</a></li>
-      </ul>
-    </nav>
+      <nav class="main-nav" id="mainNav">
+        <ul>
+          <li><a href="/index.html">Главная</a></li>
+          <li><a href="/tests.html">Тесты</a></li>
+          <li><a href="/quizzes.html">Викторины</a></li>
+          <li><a href="/games.html">Игры</a></li>
+          <li><a href="/flashcards.html">Карточки</a></li>
+          <li><a href="/phrase-games.html">Фразы</a></li>
+          <li><a href="/audio.html">Аудио</a></li>
+          <li><a href="/voice-recording.html">Мой голос</a></li>
+          <li><a href="/native-speakers.html">Носители</a></li>
+          <li><a href="/video-lessons.html">Видео</a></li>
+          <li><a href="/alphabet.html">Алфавит</a></li>
+          <li><a href="/profile.html">Кабинет</a></li>
+        </ul>
+      </nav>
 
-    <div class="header-buttons" id="headerButtons" data-auth>
-      <a href="/login.html" class="btn btn-outline">Войти</a>
-      <a href="/register.html" class="btn btn-primary">Начать</a>
+      <div class="header-buttons" id="headerButtons" data-auth>
+        <a href="/login.html" class="btn btn-outline">Войти</a>
+        <a href="/register.html" class="btn btn-primary">Начать</a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main class="container">
     <h1 class="page-title">Видеоуроки</h1>
     <p class="page-subtitle">Короткие уроки французского — выберите тему</p>
 
-    <!-- Шаг 1: выбор темы -->
-    <section class="video-topics" id="video-topics" data-endpoint="/api/videos/topics">
+    <section class="video-topics" id="video-topics">
       <h2>Выберите тему</h2>
-      <div class="video-topics__grid">
-        <button class="topic-card" data-topic="society">
-          <span class="topic-card__icon">🏙️</span>
-          <span class="topic-card__title">Общество</span>
-        </button>
-        <button class="topic-card" data-topic="people">
-          <span class="topic-card__icon">👥</span>
-          <span class="topic-card__title">Люди</span>
-        </button>
-        <button class="topic-card" data-topic="animals">
-          <span class="topic-card__icon">🐾</span>
-          <span class="topic-card__title">Животные</span>
-        </button>
-        <button class="topic-card" data-topic="food">
-          <span class="topic-card__icon">🍽️</span>
-          <span class="topic-card__title">Еда</span>
-        </button>
-        <button class="topic-card" data-topic="travel">
-          <span class="topic-card__icon">✈️</span>
-          <span class="topic-card__title">Путешествия</span>
-        </button>
-        <button class="topic-card" data-topic="culture">
-          <span class="topic-card__icon">🎭</span>
-          <span class="topic-card__title">Культура</span>
-        </button>
+      <div class="video-topics__grid" id="video-topics-grid">
+        <!-- JS: карточки тем рендерятся из /api/videos/topics -->
       </div>
     </section>
 
-    <!-- Шаг 2: список видео по теме -->
     <section class="video-list" id="video-list" hidden>
       <div class="video-list__header">
         <h2 id="video-list-title">Видео по теме</h2>
         <button class="btn btn--ghost" id="btn-video-back">← К темам</button>
       </div>
-      <div class="video-list__grid" id="video-list-grid">
-        <!-- JS рендерит карточки видео -->
-      </div>
+      <div class="video-list__grid" id="video-list-grid"></div>
     </section>
 
-    <!-- Шаг 3: просмотр видео -->
     <section class="video-player" id="video-player" hidden>
       <div class="video-player__header">
         <h2 id="video-player-title"></h2>
         <button class="btn btn--ghost" id="btn-video-player-back">← К списку</button>
       </div>
-
-      <video id="video-element" controls preload="metadata" width="100%">
-        <!-- JS: source -->
-      </video>
-
+      <video id="video-element" controls preload="metadata" width="100%"></video>
       <div class="video-player__meta">
         <p id="video-player-level"></p>
         <p id="video-player-description"></p>
       </div>
-
       <div class="video-player__transcript">
         <button class="btn btn--ghost" id="btn-video-transcript">Показать транскрипцию</button>
         <div id="video-transcript" hidden></div>
