@@ -1,10 +1,4 @@
 
-
-      const btn = e
-        img,
-        el('span', { class: 'topic-card__title', text: t.name }),
-      ]);
-
       btn.addEventListener('click', () => {
         document.querySelectorAll('.topic-card').forEach((b) =>
           b.classList.remove('is-active')
