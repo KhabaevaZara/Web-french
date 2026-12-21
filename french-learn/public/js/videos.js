@@ -1,9 +1,4 @@
 (function () {
-  'use strict';
-
-  function renderTopics() {
-    const grid = document.getElementById('video-topics-grid');
-    if (!grid) return;L = '';
 
     if (!state.topics.length) {
       grid.innerHTML = '<p class="empty">Темы пока не добавлены.</p>';
