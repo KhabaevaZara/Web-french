@@ -1,4 +1,98 @@
+(function () {
+  'use strict';
+  const { el } = window.util;
 
+  const state = {
+    topic: null,
+    video: null,
+    topics: [],
+    videos: [],
+  };
+
+  const TOPIC_IMAGES = {
+    1: '/media/videos/topics/society.png',
+    2: '/media/videos/topics/people.png',
+    3: '/media/videos/topics/animals.png',
+    4: '/media/videos/topics/food.png',
+    5: '/media/videos/topics/travel.png',
+    6: '/media/videos/topics/culture.png',
+  };
+  const TOPIC_FALLBACK = '/media/tools/tests.png';
+
+  async function loadTopics() {
+    try {
+      const data = await API.get('/api/videos/topics');
+      state.topics = data.topics || [];
+      renderTopics();
+    } catch (e) {
+      console.error('videos: loadTopics', e);
+      const grid = document.getElementById('video-topics-grid');
+      if (grid) grid.innerHTML = '<p class="empty">Не удалось загрузить темы.</p>';
+    }
+  }
+
+  function renderTopics() {
+    const grid = document.getElementById('video-topics-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    if (!state.topics.length) {
+      grid.innerHTML = '<p class="empty">Темы пока не добавлены.</p>';
+      return;
+    }
+
+    state.topics.forEach((t) => {
+      const imgSrc = TOPIC_IMAGES[Number(t.id)] || TOPIC_FALLBACK;
+
+      const img = el('img', {
+        class: 'topic-card__img',
+        src: imgSrc,
+        alt: t.name,
+        loading: 'lazy',
+      });
+
+      img.addEventListener('error', () => {
+        if (img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        img.src = TOPIC_FALLBACK;
+      });
+
+      const btn = el('button', {
+        type: 'button',
+        class: 'topic-card',
+        dataset: { topic: t.id },
+      }, [
+        img,
+        el('span', { class: 'topic-card__title', text: t.name }),
+      ]);
+
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.topic-card').forEach((b) =>
+          b.classList.remove('is-active')
+        );
+        btn.classList.add('is-active');
+        state.topic = t.id;
+        loadVideosByTopic(t);
+      });
+
+      grid.appendChild(btn);
+    });
+  }
+
+  async function loadVideosByTopic(topic) {
+    try {
+      const data = await API.get(`/api/videos?topic=${encodeURIComponent(topic.id)}`);
+      state.videos = data.videos || [];
+
+      document.getElementById('video-topics').hidden = true;
+      document.getElementById('video-player').hidden = true;
+      document.getElementById('video-list').hidden = false;
+      document.getElementById('video-list-title').textContent = `Видео: ${topic.name}`;
+
+      renderVideoList();
+    } catch (e) {
+      console.error('videos: loadVideosByTopic', e);
+    }
   }
 
   function renderVideoList() {
