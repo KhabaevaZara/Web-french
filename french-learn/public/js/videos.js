@@ -3,10 +3,7 @@
   const { el } = window.util;
 
     try {
-      const data = await API.get('/api/videoscs', e);
-      const grid = document.getElementById('video-topics-grid');
-      if (grid) grid.innerHTML = '<p class="empty">Не удалось загрузить темы.</p>';
-    }
+      const data = aw
   }
 
   function renderTopics() {
