@@ -2,9 +2,6 @@
   'use strict';
   const { el } = window.util;
 
-  const state = {
-    topic: null,
-  async function loadTopics() {
     try {
       const data = await API.get('/api/videoscs', e);
       const grid = document.getElementById('video-topics-grid');
