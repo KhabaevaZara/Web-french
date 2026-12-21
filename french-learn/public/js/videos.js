@@ -181,10 +181,6 @@
       if (videoEl) videoEl.pause();
     });
 
-    document.getElementById('btn-video-transcript')?.addEventListener('click', (e) => {
-      const el_ = document.getElementById('
-    });
-
     loadTopics();
   });
 })();
