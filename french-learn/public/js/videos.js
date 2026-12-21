@@ -1,8 +1,5 @@
 (function () {
   'use strict';
-  const { el } = window.util;
-
-    try {
 
   function renderTopics() {
     const grid = document.getElementById('video-topics-grid');
