@@ -4,10 +4,6 @@
 
   const state = {
     topic: null,
-    video: null,
-    topics: [],
-    videos: [],.png',ts.png';
-
   async function loadTopics() {
     try {
       const data = await API.get('/api/videoscs', e);
