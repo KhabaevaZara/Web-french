@@ -182,12 +182,7 @@
     });
 
     document.getElementById('btn-video-transcript')?.addEventListener('click', (e) => {
-      const el_ = document.getElementById('video-transcript');
-      if (!el_) return;
-      el_.hidden = !el_.hidden;
-      e.target.textContent = el_.hidden
-        ? 'Показать транскрипцию'
-        : 'Скрыть транскрипцию';
+      const el_ = document.getElementById('
     });
 
     loadTopics();
