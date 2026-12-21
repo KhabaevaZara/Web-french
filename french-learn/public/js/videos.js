@@ -1,10 +1,6 @@
 
 
-
-      img.addEventListener('error', () => {
-        if (img.dataset.fallbackApplied) return;
-        img.dataset.fallbackApplied = '1';
-        img.src = TOPIC_FALLBACK;
+rc = TOPIC_FALLBACK;
       });
 
       const btn = el('button', {
