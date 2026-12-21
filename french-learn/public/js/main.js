@@ -42,6 +42,11 @@
     }
   }
 
+  // Показывать «Выйти» только на странице профиля
+  function isProfilePage() {
+    return location.pathname === '/profile.html' || document.body.dataset.page === 'profile';
+  }
+
   function fillAuthBlock(container, me) {
     container.innerHTML = '';
     if (me.authenticated) {
@@ -49,14 +54,15 @@
       nameLink.href = '/profile.html';
       nameLink.className = 'auth-link auth-link--name';
       nameLink.textContent = me.name;
-
-      const logout = document.createElement('button');
-      logout.className = 'auth-link auth-link--logout';
-      logout.textContent = 'Выйти';
-      logout.addEventListener('click', doLogout);
-
       container.appendChild(nameLink);
-      container.appendChild(logout);
+
+      if (isProfilePage()) {
+        const logout = document.createElement('button');
+        logout.className = 'auth-link auth-link--logout';
+        logout.textContent = 'Выйти';
+        logout.addEventListener('click', doLogout);
+        container.appendChild(logout);
+      }
     } else {
       const login = document.createElement('a');
       login.href = '/login.html';
@@ -80,14 +86,15 @@
       nameLink.href = '/profile.html';
       nameLink.className = 'btn btn-outline';
       nameLink.textContent = me.name;
-
-      const logout = document.createElement('button');
-      logout.className = 'btn btn-primary';
-      logout.textContent = 'Выйти';
-      logout.addEventListener('click', doLogout);
-
       container.appendChild(nameLink);
-      container.appendChild(logout);
+
+      if (isProfilePage()) {
+        const logout = document.createElement('button');
+        logout.className = 'btn btn-primary';
+        logout.textContent = 'Выйти';
+        logout.addEventListener('click', doLogout);
+        container.appendChild(logout);
+      }
     } else {
       const login = document.createElement('a');
       login.href = '/login.html';

@@ -97,6 +97,112 @@
   .main-nav.open { max-height: 520px; }
   .main-nav ul { flex-direction: column; padding: 16px 32px; }
 }
+
+/* ===================== ЛЕВЫЙ САЙДБАР ВЫБОРА ИГРЫ ===================== */
+.games-sidebar {
+  position: sticky;
+  top: 92px;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-xl);
+  padding: 20px 16px;
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.games-sidebar__title {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--light-text);
+  padding: 0 8px 4px;
+}
+
+.games-tabs--vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 0;
+  justify-content: flex-start;
+}
+
+.games-tabs--vertical .tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .65);
+  border: 1px solid var(--glass-border);
+  color: var(--light-text);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.2;
+  transition: all .2s ease;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.games-tabs--vertical .tab-btn:hover {
+  background: var(--color-pink);
+  color: var(--primary-text);
+  transform: translateX(2px);
+}
+
+.games-tabs--vertical .tab-btn.is-active {
+  background: var(--color-light-green);
+  border-color: var(--color-dark-green);
+  color: var(--primary-text);
+  box-shadow: 0 4px 12px rgba(132, 162, 130, .25);
+}
+
+/* Картинка внутри кнопки — строго 32×32 */
+.games-tabs--vertical .tab-btn img,
+.game-tab__img {
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  object-fit: cover;            /* квадратная обрезка — ровные иконки */
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.games-tabs--vertical .tab-btn span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.games-sidebar__back {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-border);
+  font-size: 13px;
+  color: var(--color-green-accent);
+  font-weight: 600;
+  text-align: center;
+  display: block;
+  text-decoration: none;
+}
+.games-sidebar__back:hover { text-decoration: underline; }
 </style>
 </head>
 <body data-page="hangman">
@@ -159,13 +265,22 @@
     <p class="page-subtitle">Угадайте французское слово по буквам</p>
 
     <div class="hangman-page">
-      <!-- ЛЕВЫЙ САЙДБАР: выбор игры -->
+         <!-- ЛЕВЫЙ САЙДБАР: выбор игры -->
       <aside class="games-sidebar">
         <div class="games-sidebar__title">Выбор игры</div>
         <nav class="games-tabs games-tabs--vertical">
-          <a href="/games/hangman.html" class="tab-btn is-active">🪢 <span>Виселица</span></a>
-          <a href="/games/wordle.html" class="tab-btn">🟩 <span>Wordle</span></a>
-          <a href="/games/crossword.html" class="tab-btn">🧩 <span>Кроссворд</span></a>
+          <a href="/games/hangman.html" class="tab-btn is-active">
+            <img src="/media/games/hangman.png" alt="Виселица" class="game-tab__img">
+            <span>Виселица</span>
+          </a>
+          <a href="/games/wordle.html" class="tab-btn">
+            <img src="/media/games/wordle.png" alt="Wordle" class="game-tab__img">
+            <span>Wordle</span>
+          </a>
+          <a href="/games/crossword.html" class="tab-btn">
+            <img src="/media/games/crossword.png" alt="Кроссворд" class="game-tab__img">
+            <span>Кроссворд</span>
+          </a>
         </nav>
         <a href="/games.html" class="games-sidebar__back">← Все игры</a>
       </aside>

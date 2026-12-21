@@ -35,8 +35,9 @@
 
     const gridEl = document.getElementById('crossword-grid');
     gridEl.innerHTML = '';
-    gridEl.style.gridTemplateColumns = `repeat(${cols}, 36px)`;
-    gridEl.style.gridTemplateRows = `repeat(${rows}, 36px)`;
+  const cellSize = window.matchMedia('(max-width: 700px)').matches ? 40 : 56;
+gridEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+gridEl.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {

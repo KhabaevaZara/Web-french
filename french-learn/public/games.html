@@ -5,174 +5,205 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Игры — Français</title>
   <link rel="stylesheet" href="/css/main.css">
-
   <style>
-/* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
-.header-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 32px;
-  gap: 16px;
-  max-width: 1320px;
-  margin: 0 auto;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 700;
-  gap: 10px;
-  color: var(--color-green-accent);
-  flex-shrink: 0;
-  text-decoration: none;
-}
-.eiffel-icon {
-  width: 26px;
-  height: 32px;
-  color: var(--color-green-accent);
-  filter: drop-shadow(0 2px 4px rgba(132, 162, 130, .3));
-  flex-shrink: 0;
-}
-.nav-toggle {
-  display: none;
-  background: var(--color-pink);
-  border: 1px solid var(--color-pink-deep);
-  color: var(--primary-text);
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 18px;
-  cursor: pointer;
-}
-.main-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.main-nav a {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--light-text);
-  transition: .2s;
-  text-decoration: none;
-}
-.main-nav a:hover { background: var(--color-pink); color: var(--primary-text); }
-.main-nav a.is-active,
-.main-nav a.active,
-.main-nav li.active a {
-  background: rgba(184, 207, 179, .45);
-  border: 1px solid var(--color-dark-green);
-  color: var(--primary-text);
-  font-weight: 600;
-}
-.header-buttons {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  align-items: center;
-}
-.header-buttons .btn {
-  padding: 8px 16px;
-  font-size: 13px;
-  border-radius: 999px;
-  text-decoration: none;
-}
+    /* ===================== КАРТИНКА ИГРЫ ===================== */
+    .game-card__img {
+      width: 240px;
+      height: 240px;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+      background: transparent;
+      margin-bottom: 10px;
+      transition: transform .25s ease;
+      border-radius: 14px;
+    }
 
-@media (max-width: 920px) {
-  .nav-toggle { display: inline-flex; }
-  .header-buttons { display: none; }
-  .main-nav {
-    position: absolute;
-    top: 100%; left: 0; right: 0;
-    background: var(--color-cream);
-    border-bottom: 1px solid var(--glass-border);
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height .35s ease;
-  }
-  .main-nav.open { max-height: 520px; }
-  .main-nav ul { flex-direction: column; padding: 16px 32px; }
-}
-</style>
+    .game-card:hover .game-card__img {
+      transform: scale(1.05);
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 20px 30px;
+      width: 350px;
+      min-height: 350px;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, .85);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--glass-shadow);
+      cursor: pointer;
+      text-align: center;
+      color: var(--primary-text);
+      text-decoration: none;
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--color-dark-green);
+      box-shadow: 0 16px 36px rgba(132, 162, 130, .22);
+    }
+
+    .game-card__title {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      color: var(--color-green-accent);
+      margin-bottom: 4px;
+    }
+
+    .game-card__desc {
+      font-size: 13.5px;
+      color: var(--light-text);
+      line-height: 1.5;
+    }
+
+    /* Сетка — как для видеоуроков */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 350px);
+      gap: 32px;
+      max-width: 1320px;
+      margin: 0 auto;
+      justify-content: center;
+    }
+
+    /* ===================== ЕДИНАЯ ШАПКА ===================== */
+    .header-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 32px; gap: 16px; max-width: 1320px; margin: 0 auto;
+    }
+    .logo {
+      display: flex; align-items: center;
+      font-family: var(--font-heading); font-size: 24px; font-weight: 700;
+      gap: 10px; color: var(--color-green-accent); flex-shrink: 0; text-decoration: none;
+    }
+    .eiffel-icon {
+      width: 26px; height: 32px; color: var(--color-green-accent);
+      filter: drop-shadow(0 2px 4px rgba(132, 162, 130, .3)); flex-shrink: 0;
+    }
+    .nav-toggle {
+      display: none; background: var(--color-pink);
+      border: 1px solid var(--color-pink-deep);
+      color: var(--primary-text); padding: 8px 14px;
+      border-radius: 10px; font-size: 18px; cursor: pointer;
+    }
+    .main-nav ul { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 500; }
+    .main-nav a {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      color: var(--light-text); transition: .2s; text-decoration: none;
+    }
+    .main-nav a:hover { background: var(--color-pink); color: var(--primary-text); }
+    .main-nav a.is-active, .main-nav a.active, .main-nav li.active a {
+      background: rgba(184, 207, 179, .45);
+      border: 1px solid var(--color-dark-green);
+      color: var(--primary-text); font-weight: 600;
+    }
+    .header-buttons { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+    .header-buttons .btn { padding: 8px 16px; font-size: 13px; border-radius: 999px; text-decoration: none; }
+
+    @media (max-width: 920px) {
+      .nav-toggle { display: inline-flex; }
+      .header-buttons { display: none; }
+      .main-nav {
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--color-cream);
+        border-bottom: 1px solid var(--glass-border);
+        max-height: 0; overflow: hidden; transition: max-height .35s ease;
+      }
+      .main-nav.open { max-height: 520px; }
+      .main-nav ul { flex-direction: column; padding: 16px 32px; }
+    }
+
+    @media (max-width: 420px) {
+      .games-grid {
+        grid-template-columns: 1fr;
+        padding-inline: 16px;
+      }
+      .game-card { width: 100%; }
+    }
+  </style>
 </head>
 <body data-page="games">
   <header class="site-header">
-  <div class="container header-inner">
-    <a href="/index.html" class="logo">
-      <svg class="eiffel-icon" width="26" height="32" viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="24" y1="2" x2="24" y2="9" stroke-width="2.2" />
-        <line x1="20.5" y1="9" x2="27.5" y2="9" stroke-width="2.4" />
-        <path d="M21.5 9L20.5 13H27.5L26.5 9" stroke-width="1.8" />
-        <path d="M21 13C20.5 21 19.5 28 18 34" stroke-width="2.4" />
-        <path d="M27 13C27.5 21 28.5 28 30 34" stroke-width="2.4" />
-        <path d="M20.2 19L27.8 24M27.8 19L20.2 24M19.3 25L28.7 31M28.7 25L19.3 31" stroke-width="1.2" opacity="0.75" />
-        <line x1="15.5" y1="34" x2="32.5" y2="34" stroke-width="2.6" />
-        <line x1="16.5" y1="36.5" x2="31.5" y2="36.5" stroke-width="1.6" />
-        <path d="M17.5 36.5C16.2 40.5 14.8 43.5 13 46" stroke-width="2.5" />
-        <path d="M30.5 36.5C31.8 40.5 33.2 43.5 35 46" stroke-width="2.5" />
-        <path d="M16.5 38L32.5 44.5M31.5 38L15.5 44.5" stroke-width="1.3" opacity="0.75" />
-        <line x1="10.5" y1="46" x2="37.5" y2="46" stroke-width="2.8" />
-        <line x1="11.5" y1="48.5" x2="36.5" y2="48.5" stroke-width="1.6" />
-        <path d="M12.5 48.5C10.5 52.5 8.2 55.5 5.5 58" stroke-width="2.8" />
-        <path d="M35.5 48.5C37.5 52.5 39.8 55.5 42.5 58" stroke-width="2.8" />
-        <path d="M17.5 48.5C16.5 52.5 15.2 55.5 13.5 58" stroke-width="2" />
-        <path d="M30.5 48.5C31.5 52.5 32.8 55.5 34.5 58" stroke-width="2" />
-        <path d="M15.2 55C17.5 50.5 30.5 50.5 32.8 55" stroke-width="2.2" />
-        <line x1="3.5" y1="58" x2="15.5" y2="58" stroke-width="2.8" />
-        <line x1="32.5" y1="58" x2="44.5" y2="58" stroke-width="2.8" />
-      </svg>
-      <span>Bonjour</span>
-    </a>
+    <div class="container header-inner">
+      <a href="/index.html" class="logo">
+        <svg class="eiffel-icon" width="26" height="32" viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="24" y1="2" x2="24" y2="9" stroke-width="2.2" />
+          <line x1="20.5" y1="9" x2="27.5" y2="9" stroke-width="2.4" />
+          <path d="M21.5 9L20.5 13H27.5L26.5 9" stroke-width="1.8" />
+          <path d="M21 13C20.5 21 19.5 28 18 34" stroke-width="2.4" />
+          <path d="M27 13C27.5 21 28.5 28 30 34" stroke-width="2.4" />
+          <path d="M20.2 19L27.8 24M27.8 19L20.2 24M19.3 25L28.7 31M28.7 25L19.3 31" stroke-width="1.2" opacity="0.75" />
+          <line x1="15.5" y1="34" x2="32.5" y2="34" stroke-width="2.6" />
+          <line x1="16.5" y1="36.5" x2="31.5" y2="36.5" stroke-width="1.6" />
+          <path d="M17.5 36.5C16.2 40.5 14.8 43.5 13 46" stroke-width="2.5" />
+          <path d="M30.5 36.5C31.8 40.5 33.2 43.5 35 46" stroke-width="2.5" />
+          <path d="M16.5 38L32.5 44.5M31.5 38L15.5 44.5" stroke-width="1.3" opacity="0.75" />
+          <line x1="10.5" y1="46" x2="37.5" y2="46" stroke-width="2.8" />
+          <line x1="11.5" y1="48.5" x2="36.5" y2="48.5" stroke-width="1.6" />
+          <path d="M12.5 48.5C10.5 52.5 8.2 55.5 5.5 58" stroke-width="2.8" />
+          <path d="M35.5 48.5C37.5 52.5 39.8 55.5 42.5 58" stroke-width="2.8" />
+          <path d="M17.5 48.5C16.5 52.5 15.2 55.5 13.5 58" stroke-width="2" />
+          <path d="M30.5 48.5C31.5 52.5 32.8 55.5 34.5 58" stroke-width="2" />
+          <path d="M15.2 55C17.5 50.5 30.5 50.5 32.8 55" stroke-width="2.2" />
+          <line x1="3.5" y1="58" x2="15.5" y2="58" stroke-width="2.8" />
+          <line x1="32.5" y1="58" x2="44.5" y2="58" stroke-width="2.8" />
+        </svg>
+        <span>Bonjour</span>
+      </a>
 
-    <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">&#9776;</button>
+      <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">&#9776;</button>
 
-    <nav class="main-nav" id="mainNav">
-      <ul>
-        <li><a href="/index.html">Главная</a></li>
-        <li><a href="/tests.html">Тесты</a></li>
-        <li><a href="/quizzes.html">Викторины</a></li>
-        <li><a href="/games.html">Игры</a></li>
-        <li><a href="/flashcards.html">Карточки</a></li>
-        <li><a href="/phrase-games.html">Фразы</a></li>
-        <li><a href="/audio.html">Аудио</a></li>
-        <li><a href="/voice-recording.html">Мой голос</a></li>
-        <li><a href="/native-speakers.html">Носители</a></li>
-        <li><a href="/video-lessons.html">Видео</a></li>
-        <li><a href="/alphabet.html">Алфавит</a></li>
-        <li><a href="/profile.html">Кабинет</a></li>
-      </ul>
-    </nav>
+      <nav class="main-nav" id="mainNav">
+        <ul>
+          <li><a href="/index.html">Главная</a></li>
+          <li><a href="/tests.html">Тесты</a></li>
+          <li><a href="/quizzes.html">Викторины</a></li>
+          <li><a href="/games.html">Игры</a></li>
+          <li><a href="/flashcards.html">Карточки</a></li>
+          <li><a href="/phrase-games.html">Фразы</a></li>
+          <li><a href="/audio.html">Аудио</a></li>
+          <li><a href="/voice-recording.html">Мой голос</a></li>
+          <li><a href="/native-speakers.html">Носители</a></li>
+          <li><a href="/video-lessons.html">Видео</a></li>
+          <li><a href="/alphabet.html">Алфавит</a></li>
+          <li><a href="/profile.html">Кабинет</a></li>
+        </ul>
+      </nav>
 
-    <div class="header-buttons" id="headerButtons" data-auth>
-      <a href="/login.html" class="btn btn-outline">Войти</a>
-      <a href="/register.html" class="btn btn-primary">Начать</a>
+      <div class="header-buttons" id="headerButtons" data-auth>
+        <a href="/login.html" class="btn btn-outline">Войти</a>
+        <a href="/register.html" class="btn btn-primary">Начать</a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main class="container">
     <h1 class="page-title">Игры</h1>
     <p class="page-subtitle">Выберите игру, чтобы учить французские слова веселее</p>
 
-    <section class="phrase-games-grid">
+    <section class="games-grid">
       <a href="/games/hangman.html" class="game-card">
-        <div class="game-card__icon">🪢</div>
+        <img class="game-card__img" src="/media/games/hangman.png" alt="Виселица" loading="lazy">
         <h3 class="game-card__title">Виселица</h3>
         <p class="game-card__desc">Угадайте французское слово по буквам. 6 попыток.</p>
       </a>
 
       <a href="/games/wordle.html" class="game-card">
-        <div class="game-card__icon">🟩</div>
+        <img class="game-card__img" src="/media/games/wordle.png" alt="Wordle" loading="lazy">
         <h3 class="game-card__title">Wordle</h3>
         <p class="game-card__desc">Угадайте слово из 5 букв за 6 попыток. AZERTY-клавиатура.</p>
       </a>
 
       <a href="/games/crossword.html" class="game-card">
-        <div class="game-card__icon">🧩</div>
+        <img class="game-card__img" src="/media/games/crossword.png" alt="Кроссворд" loading="lazy">
         <h3 class="game-card__title">Кроссворд</h3>
         <p class="game-card__desc">Разгадайте слова по подсказкам на сетке.</p>
       </a>
