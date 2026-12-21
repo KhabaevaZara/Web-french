@@ -1,8 +1,5 @@
 
 
-rc = TOPIC_FALLBACK;
-      });
-
       const btn = el('button', {
         type: 'button',
         class: 'topic-card',
