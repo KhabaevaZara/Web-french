@@ -3,8 +3,6 @@
   const { el } = window.util;
 
     try {
-      const data = aw
-  }
 
   function renderTopics() {
     const grid = document.getElementById('video-topics-grid');
