@@ -169,7 +169,26 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('btn-vid
+    document.getElementById('btn-video-back')?.addEventListener('click', () => {
+      document.getElementById('video-list').hidden = true;
+      document.getElementById('video-topics').hidden = false;
+    });
+
+    document.getElementById('btn-video-player-back')?.addEventListener('click', () => {
+      document.getElementById('video-player').hidden = true;
+      document.getElementById('video-list').hidden = false;
+      const videoEl = document.getElementById('video-element');
+      if (videoEl) videoEl.pause();
+    });
+
+    document.getElementById('btn-video-transcript')?.addEventListener('click', (e) => {
+      const el_ = document.getElementById('video-transcript');
+      if (!el_) return;
+      el_.hidden = !el_.hidden;
+      e.target.textContent = el_.hidden
+        ? 'Показать транскрипцию'
+        : 'Скрыть транскрипцию';
+    });
 
     loadTopics();
   });
