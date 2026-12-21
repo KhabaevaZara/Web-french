@@ -42,20 +42,12 @@
     }
   }
 
-  // Показывать «Выйти» только на странице профиля
   function isProfilePage() {
     return location.pathname === '/profile.html' || document.body.dataset.page === 'profile';
   }
 
-    function avatarUrl(me) {
-    if (me.avatar && me.avatar !== '') {
-      return me.avatar + (me.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
-    }
-    return '/media/avatar-default.png';
-  }
-
-    function avatarUrl(me) {
-    if (me.avatar && me.avatar !== '') {
+  function avatarUrl(me) {
+    if (me && me.avatar && me.avatar !== '') {
       return me.avatar + (me.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
     }
     return '/media/avatar-default.png';
@@ -81,7 +73,6 @@
     container.innerHTML = '';
     if (me.authenticated) {
       container.appendChild(makeAvatarLink(me));
-
       if (isProfilePage()) {
         const logout = document.createElement('button');
         logout.className = 'auth-link auth-link--logout';
@@ -109,7 +100,6 @@
     container.innerHTML = '';
     if (me.authenticated) {
       container.appendChild(makeAvatarLink(me, 'btn btn-outline'));
-
       if (isProfilePage()) {
         const logout = document.createElement('button');
         logout.className = 'btn btn-primary';
@@ -142,7 +132,6 @@
     location.href = '/';
   }
 
-  // Заглушки для гостя на главной
   function applyGuestStubs() {
     document.querySelectorAll('a[href]').forEach((a) => {
       const href = a.getAttribute('href') || '';
@@ -166,7 +155,8 @@
         href.startsWith('/voice') ||
         href.startsWith('/native') ||
         href.startsWith('/video') ||
-        href.startsWith('/profile')
+        href.startsWith('/profile') ||
+        href.startsWith('/alphabet')
       ) {
         a.setAttribute('href', '/login.html?next=' + encodeURIComponent(href));
         a.classList.add('is-locked');
@@ -175,9 +165,19 @@
     });
   }
 
+  window.refreshAuthBlocks = async function () {
+    const me = await fetchMe();
+    const nav = document.querySelector('.nav');
+    if (nav) {
+      const block = nav.querySelector('.auth-block');
+      if (block) fillAuthBlock(block, me);
+    }
+    const hb = document.querySelector('[data-auth]');
+    if (hb) fillHeaderButtons(hb, me);
+  };
+
   async function init() {
     highlightActive();
-
     const me = await fetchMe();
 
     const nav = document.querySelector('.nav');
@@ -191,7 +191,6 @@
     const headerButtons = document.querySelector('[data-auth]');
     if (headerButtons) fillHeaderButtons(headerButtons, me);
 
-    // Заглушки на главной для гостя
     if (!me.authenticated && (document.body.dataset.page === 'home' || location.pathname === '/' || location.pathname === '/index.html')) {
       applyGuestStubs();
     }

@@ -17,20 +17,11 @@
   }
 
   const KIND_LABEL = {
-    test: '📝 Тест',
-    quiz: '🧠 Викторина',
-    hangman: '🪢 Виселица',
-    wordle: '🟩 Wordle',
-    crossword: '🧩 Кроссворд',
-    flashcards: '🃏 Карточки',
+    test: '📝 Тест', quiz: '🧠 Викторина', hangman: '🪢 Виселица',
+    wordle: '🟩 Wordle', crossword: '🧩 Кроссворд', flashcards: '🃏 Карточки',
     'phrase-game': '🔗 Фразы',
   };
-
-  const CATEGORY_LABEL = {
-    grammar: 'Грамматика',
-    vocabulary: 'Лексика',
-    listening: 'Аудирование',
-  };
+  const CATEGORY_LABEL = { grammar: 'Грамматика', vocabulary: 'Лексика', listening: 'Аудирование' };
 
   async function loadProfile() {
     try {
@@ -50,12 +41,10 @@
 
       const img = document.getElementById('profile-avatar');
       if (img) {
-        if (p.avatar) {
-          img.src = p.avatar + '?t=' + Date.now();
-          img.style.display = '';
-        } else {
-          img.src = '/media/avatar-default.png';
-        }
+        img.onerror = null;
+        img.style.display = '';
+        if (p.avatar) img.src = p.avatar + '?t=' + Date.now();
+        else img.src = '/media/avatar-default.png';
       }
 
       const ach = document.getElementById('profile-achievements-list');
@@ -63,15 +52,11 @@
       (p.achievements || []).forEach((a) => {
         const li = document.createElement('li');
         li.className = 'achievement';
-        li.innerHTML = `
-          <span class="achievement__icon">${a.icon || '🏅'}</span>
-          <span class="achievement__title">${a.title}</span>
-        `;
+        li.innerHTML = `<span class="achievement__icon">${a.icon || '🏅'}</span>
+          <span class="achievement__title">${a.title}</span>`;
         ach.appendChild(li);
       });
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   }
 
   async function loadTests() {
@@ -87,17 +72,10 @@
       }
       tests.forEach((t) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${t.title}</td>
-          <td>${CATEGORY_LABEL[t.category] || t.category}</td>
-          <td>${t.result}</td>
-          <td>${t.date}</td>
-        `;
+        tr.innerHTML = `<td>${t.title}</td><td>${CATEGORY_LABEL[t.category] || t.category}</td><td>${t.result}</td><td>${t.date}</td>`;
         tbody.appendChild(tr);
       });
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   }
 
   async function loadDashboard() {
@@ -114,18 +92,14 @@
       activities.forEach((a) => {
         const item = document.createElement('div');
         item.className = 'activity-item';
-        item.innerHTML = `
-          <span class="activity-kind">${KIND_LABEL[a.kind] || a.kind}</span>
+        item.innerHTML = `<span class="activity-kind">${KIND_LABEL[a.kind] || a.kind}</span>
           <span class="activity-title">${a.title}</span>
           <span class="activity-detail">${a.detail || ''}</span>
           <span class="activity-score">${a.score ? '+' + a.score : ''}</span>
-          <span class="activity-date">${a.date}</span>
-        `;
+          <span class="activity-date">${a.date}</span>`;
         box.appendChild(item);
       });
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   }
 
   async function loadVocabulary() {
@@ -136,23 +110,15 @@
       const known = data.known || [];
       const learning = data.learning || [];
       const errors = data.errors || [];
-
-      const counts = {
-        known: known.length,
-        learning: learning.length,
-        errors: errors.length,
-      };
-
+      const counts = { known: known.length, learning: learning.length, errors: errors.length };
       const tabBtns = document.querySelectorAll('.vocab-tab');
       tabBtns.forEach((btn) => {
         const key = btn.dataset.tab;
         btn.textContent = `${btn.dataset.label} (${counts[key] || 0})`;
       });
-
       renderVocabList(known, 'known');
       renderVocabList(errors, 'errors');
       renderVocabList(learning, 'learning');
-
       tabBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           tabBtns.forEach((b) => b.classList.remove('is-active'));
@@ -162,9 +128,7 @@
           });
         });
       });
-    } catch (e) {
-      console.error(e);
-    }
+    } catch (e) { console.error(e); }
   }
 
   function renderVocabList(items, key) {
@@ -178,45 +142,35 @@
     items.forEach((v) => {
       const row = document.createElement('div');
       row.className = 'vocab-item';
-      row.innerHTML = `
-        <span class="vocab-word">${v.word}</span>
+      row.innerHTML = `<span class="vocab-word">${v.word}</span>
         <span class="vocab-trans">${v.translation || '—'}</span>
-        <span class="vocab-stat">✓ ${v.correct_count} · ✗ ${v.wrong_count}</span>
-      `;
+        <span class="vocab-stat">✓ ${v.correct_count} · ✗ ${v.wrong_count}</span>`;
       list.appendChild(row);
     });
   }
 
-  // Загрузка аватара
   function initAvatarUpload() {
     const btn = document.getElementById('btn-profile-edit');
     if (!btn) return;
-
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     input.style.display = 'none';
     document.body.appendChild(input);
-
     btn.addEventListener('click', () => input.click());
-
     input.addEventListener('change', async () => {
       const file = input.files && input.files[0];
       if (!file) return;
-
       const fd = new FormData();
       fd.append('avatar', file);
-
       try {
         const res = await API.postForm('/api/profile/avatar', fd);
-
         const img = document.getElementById('profile-avatar');
         if (img) {
-          img.src = res.avatar + '?t=' + Date.now();
+          img.onerror = null;
           img.style.display = '';
+          img.src = res.avatar + '?t=' + Date.now();
         }
-
-        // Обновить аватар в шапке (если функция экспортирована в main.js)
         if (typeof window.refreshAuthBlocks === 'function') {
           await window.refreshAuthBlocks();
         }
@@ -231,14 +185,7 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     if (!(await checkAuth())) return;
-
     initAvatarUpload();
-
-    await Promise.all([
-      loadProfile(),
-      loadTests(),
-      loadDashboard(),
-      loadVocabulary(),
-    ]);
+    await Promise.all([loadProfile(), loadTests(), loadDashboard(), loadVocabulary()]);
   });
 })();

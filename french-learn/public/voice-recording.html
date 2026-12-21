@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мой голос — Français</title>
-  <link rel="stylesheet" href="/css/main.css">
+  <title>Запись голоса — Français</title>
+  <link rel="stylesheet" href="/css/main.css?v=1797893292">
 
   <style>
 /* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
@@ -148,7 +148,14 @@
   position: relative;
 }
 
-</style>
+/* Плеер записи */
+#voice-playback {
+  width: 100%;
+  margin: 12px auto 0;
+  max-width: 420px;
+  display: block;
+}
+  </style>
 </head>
 <body data-page="voice">
   <header class="site-header">
@@ -210,42 +217,41 @@
     <p class="page-subtitle">Запишите своё произношение и сравните с эталоном</p>
 
     <section class="voice" id="voice" data-endpoint="/api/voice/phrase">
-      <!-- Эталонная фраза -->
-      <div class="voice__reference">
+      <!-- Эталон -->
+      <div>
         <h3>Эталонная фраза</h3>
-        <p class="voice__phrase" id="voice-phrase">Bonjour, comment allez-vous ?</p>
-        <p class="voice__translation" id="voice-translation">Здравствуйте, как у вас дела?</p>
-        <button class="btn btn--small" id="btn-voice-reference-play">▶ Прослушать эталон</button>
+        <p class="voice__phrase" id="voice-phrase">…</p>
+        <p class="voice__translation" id="voice-translation">…</p>
+        <div class="voice__controls">
+          <button class="btn btn--ghost" id="btn-voice-play" type="button">▶ Прослушать эталон</button>
+        </div>
       </div>
 
       <!-- Запись -->
-      <div class="voice__recorder">
+      <div>
         <h3>Ваша запись</h3>
         <div class="voice__controls">
-          <button class="btn btn--record" id="btn-voice-record">🎤 Записать</button>
-          <button class="btn btn--ghost" id="btn-voice-stop" disabled>⏹ Остановить</button>
-          <button class="btn btn--primary" id="btn-voice-submit" disabled>Проверить</button>
+          <button class="btn btn--record" id="btn-voice-record" type="button">🎤 Записать</button>
+          <button class="btn btn--ghost" id="btn-voice-stop" type="button" disabled>■ Остановить</button>
+          <button class="btn btn--primary" id="btn-voice-check" type="button" disabled>Проверить</button>
         </div>
         <p class="voice__timer" id="voice-timer">00:00</p>
         <audio id="voice-playback" controls hidden></audio>
       </div>
 
-      <!-- Обратная связь -->
+      <!-- Результат проверки -->
       <div class="voice__feedback" id="voice-feedback" hidden>
-        <h3>Результат сравнения</h3>
         <div class="voice__score">
-          <span class="voice__score-value" id="voice-score-value">0%</span>
-          <span class="voice__score-label">сходство с эталоном</span>
+          <span class="voice__score-value" id="voice-score-value">0</span>
+          <span class="voice__score-label">из 100</span>
         </div>
-        <ul class="voice__breakdown" id="voice-breakdown">
-          <!-- JS: пословный разбор -->
-        </ul>
+        <ul class="voice__breakdown" id="voice-breakdown"></ul>
         <p class="voice__advice" id="voice-advice"></p>
       </div>
 
-      <!-- Выбор другой фразы -->
+      <!-- Другая фраза -->
       <div class="voice__picker">
-        <button class="btn btn--ghost" id="btn-voice-new-phrase">Другая фраза</button>
+        <button class="btn btn--ghost" id="btn-voice-new" type="button">Другая фраза</button>
       </div>
     </section>
   </main>
@@ -254,8 +260,8 @@
     <p>© 2024 Français — учим французский вместе</p>
   </footer>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/main.js"></script>
-  <script src="/js/voice.js"></script>
+  <script src="/js/api.js?v=1797893292"></script>
+  <script src="/js/main.js?v=1797893292"></script>
+  <script src="/js/voice.js?v=1797893292"></script>
 </body>
 </html>

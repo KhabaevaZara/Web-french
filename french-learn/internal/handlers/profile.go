@@ -20,9 +20,10 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 	var name, email, level string
 	var progress int
 	var joined sql.NullString
+	var avatar string
 
-	err := DB.QueryRow(`SELECT name, email, level, level_progress, joined_at FROM users WHERE id = ?`, uid).
-		Scan(&name, &email, &level, &progress, &joined)
+	err := DB.QueryRow(`SELECT name, email, COALESCE(avatar,''), level, level_progress, joined_at FROM users WHERE id = ?`, uid).
+		Scan(&name, &email, &avatar, &level, &progress, &joined)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -78,13 +79,10 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	var avatar sql.NullString
-	_ = DB.QueryRow(`SELECT avatar FROM users WHERE id = ?`, uid).Scan(&avatar)
-
 	writeJSON(w, 200, map[string]interface{}{
 		"name":           name,
 		"email":          email,
-		"avatar":         avatar.String,
+		"avatar":         avatar,
 		"joined":         shortDate(joined.String),
 		"level":          level,
 		"level_progress": progress,
@@ -236,15 +234,13 @@ func isPrevDay(day, prev string) bool {
 	return diff == 24*time.Hour || diff == 0
 }
 
-// ProfileAvatar — загрузка аватара пользователя.
-// Принимает multipart/form-data, поле "avatar".
 func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {
 		return
 	}
 
-	if err := r.ParseMultipartForm(10 << 20); err != nil { // 10 MB
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
 		writeError(w, 400, "form parse error")
 		return
 	}
@@ -256,7 +252,6 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 	}
 	defer file.Close()
 
-	// Проверяем расширение
 	ext := strings.ToLower(filepath.Ext(header.Filename))
 	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true}
 	if !allowed[ext] {
@@ -264,14 +259,12 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Папка для аватаров
 	dir := "public/media/avatars"
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}
 
-	// Имя файла: user_<id>.<ext> (перезаписывается при каждой загрузке)
 	filename := fmt.Sprintf("user_%d%s", uid, ext)
 	fullPath := filepath.Join(dir, filename)
 
@@ -288,7 +281,6 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 	}
 
 	urlPath := "/media/avatars/" + filename
-
 	if _, err := DB.Exec(`UPDATE users SET avatar = ? WHERE id = ?`, urlPath, uid); err != nil {
 		writeError(w, 500, err.Error())
 		return
