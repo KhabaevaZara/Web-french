@@ -1,9 +1,4 @@
-(function () {
 
-    if (!state.topics.length) {
-      grid.innerHTML = '<p class="empty">Темы пока не добавлены.</p>';
-      return;
-    }
 
     state.topics.forEach((t) => {
       const imgSrc = TOPIC_IMAGES[Number(t.id)] || TOPIC_FALLBACK;
