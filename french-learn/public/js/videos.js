@@ -169,17 +169,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('btn-video-back')?.addEventListener('click', () => {
-      document.getElementById('video-list').hidden = true;
-      document.getElementById('video-topics').hidden = false;
-    });
-
-    document.getElementById('btn-video-player-back')?.addEventListener('click', () => {
-      document.getElementById('video-player').hidden = true;
-      document.getElementById('video-list').hidden = false;
-      const videoEl = document.getElementById('video-element');
-      if (videoEl) videoEl.pause();
-    });
+    document.getElementById('btn-vid
 
     loadTopics();
   });
