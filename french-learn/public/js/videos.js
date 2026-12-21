@@ -10,9 +10,7 @@
   };
 
   const TOPIC_IMAGES = {
-    1: '/media/videos/topics/society.png',
-    2: '/media/videos/topics/people.png',ng',vel.png',
-  const TOPIC_FALLBACK = '/media/tools/tests.png';
+    1: '/media/videos/topics/society.png',ts.png';
 
   async function loadTopics() {
     try {
