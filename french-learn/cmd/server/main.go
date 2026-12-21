@@ -15,6 +15,7 @@ var publicPages = map[string]bool{
 	"/index.html":    true,
 	"/login.html":    true,
 	"/register.html": true,
+	"/alphabet.html": true,
 }
 
 // Префиксы статики, доступные без входа
@@ -139,4 +140,9 @@ func registerAPIRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/profile/tests", handlers.ProfileTests)
 	mux.HandleFunc("GET /api/profile/dashboard", handlers.ProfileDashboard)
 	mux.HandleFunc("GET /api/profile/vocabulary", handlers.ProfileVocabulary)
+
+	// Алфавит
+	mux.HandleFunc("GET /api/alphabet", handlers.ListAlphabet)
+	mux.HandleFunc("POST /api/alphabet/progress", handlers.SaveAlphabetProgress)
+	mux.HandleFunc("GET /api/alphabet/progress", handlers.AlphabetProgress)
 }

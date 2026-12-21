@@ -1456,3 +1456,94 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .is-locked:hover {
   opacity: 1;
 }
+
+/* ===================== АЛФАВИТ ===================== */
+.alphabet-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin-bottom: 24px;
+}
+.alphabet-progress { max-width: 560px; margin: 0 auto 28px; text-align: center; }
+
+.alphabet-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.alphabet-card {
+  position: relative;
+  aspect-ratio: 1 / 1.15;
+  perspective: 1000px;
+  cursor: pointer;
+  user-select: none;
+}
+.alphabet-card__front,
+.alphabet-card__back {
+  position: absolute; inset: 0;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,.85);
+  box-shadow: var(--glass-shadow);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform .55s ease;
+}
+.alphabet-card__front { transform: rotateY(0); }
+.alphabet-card__back  { transform: rotateY(180deg); background: var(--color-pink); }
+.alphabet-card.is-flipped .alphabet-card__front { transform: rotateY(-180deg); }
+.alphabet-card.is-flipped .alphabet-card__back  { transform: rotateY(0); }
+
+.alphabet-card__letter {
+  font-family: var(--font-heading);
+  font-size: 44px; font-weight: 700;
+  color: var(--color-green-accent);
+  line-height: 1;
+}
+.alphabet-card__ipa {
+  font-family: monospace; font-size: 14px;
+  color: var(--color-dark-green); margin-top: 6px;
+}
+.alphabet-card__name {
+  font-size: 12.5px; color: var(--light-text); margin-top: 4px;
+}
+.alphabet-card__pron {
+  font-size: 14px; font-weight: 600; color: var(--primary-text);
+  margin-bottom: 8px;
+}
+.alphabet-card__example { font-size: 12.5px; color: var(--light-text); line-height: 1.45; }
+.alphabet-card__example .ex-word { font-weight: 700; color: var(--primary-text); display: block; }
+.alphabet-card__example .ex-ipa  { font-family: monospace; color: var(--color-dark-green); display: block; }
+.alphabet-card__example .ex-trans { display: block; }
+
+.alphabet-card__speak {
+  position: absolute; top: 10px; right: 10px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--color-pink); color: var(--color-green-accent);
+  border: 1px solid var(--glass-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; z-index: 3; transition: .2s;
+}
+.alphabet-card__speak:hover { background: var(--color-light-green); transform: scale(1.08); }
+
+.alphabet-card__badge {
+  position: absolute; top: 10px; left: 10px;
+  width: 14px; height: 14px; border-radius: 50%;
+  z-index: 3;
+}
+.alphabet-card__badge.is-known    { background: var(--success); }
+.alphabet-card__badge.is-error    { background: var(--error); }
+.alphabet-card__badge.is-learning { background: var(--color-border-strong); opacity: .4; }
+
+.alphabet-card.is-accent .alphabet-card__letter { color: var(--error); }
+
+/* Тест алфавита */
+.alphabet-quiz { max-width: 640px; margin: 0 auto; }
+.alphabet-quiz__letter {
+  font-family: var(--font-heading);
+  font-size: 72px; font-weight: 700;
+  color: var(--color-green-accent);
+  text-align: center; margin: 12px 0 18px;
+}

@@ -18,6 +18,7 @@
     speakers: '/native-speakers.html',
     videos: '/video-lessons.html',
     profile: '/profile.html',
+    alphabet: '/alphabet.html',
   };
 
   function highlightActive() {

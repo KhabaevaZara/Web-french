@@ -224,3 +224,27 @@ CREATE TABLE IF NOT EXISTS user_vocab (
     UNIQUE(user_id, word)
 );
 CREATE INDEX IF NOT EXISTS idx_vocab_user_status ON user_vocab(user_id, status);
+
+CREATE TABLE IF NOT EXISTS alphabet_letters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    letter TEXT NOT NULL,
+    name TEXT NOT NULL,           -- название буквы (например, "a", "bé")
+    ipa TEXT NOT NULL,            -- транскрипция [a], [be]
+    pronunciation TEXT,           -- пояснение по-русски
+    example_word TEXT,            -- пример слова
+    example_translation TEXT,     -- перевод примера
+    example_ipa TEXT,             -- транскрипция примера
+    position INTEGER NOT NULL,    -- порядок в алфавите
+    is_letter INTEGER DEFAULT 1   -- 1 = базовая, 0 = с диакритикой
+);
+
+CREATE TABLE IF NOT EXISTS alphabet_progress (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    letter_id INTEGER NOT NULL REFERENCES alphabet_letters(id),
+    correct INTEGER DEFAULT 0,
+    wrong INTEGER DEFAULT 0,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, letter_id)
+);
+CREATE INDEX IF NOT EXISTS idx_alphabet_progress_user ON alphabet_progress(user_id);

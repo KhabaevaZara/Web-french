@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Алфавит и произношение — Français</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body data-page="alphabet">
+  <header class="site-header">
+    <nav class="nav">
+      <a href="/index.html" class="logo">🇫🇷 Français</a>
+      <ul class="nav__list">
+        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/games.html">Игры</a></li>
+        <li><a href="/flashcards.html">Карточки</a></li>
+        <li><a href="/phrase-games.html">Фразы</a></li>
+        <li><a href="/audio.html">Аудио</a></li>
+        <li><a href="/voice-recording.html">Мой голос</a></li>
+        <li><a href="/native-speakers.html">Носители</a></li>
+        <li><a href="/video-lessons.html">Видео</a></li>
+        <li><a href="/alphabet.html">Алфавит</a></li>
+        <li><a href="/profile.html">Кабинет</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Алфавит и произношение</h1>
+    <p class="page-subtitle">Французский алфавит, звуки и диакритические знаки — с озвучкой и тестом</p>
+
+    <!-- Табы -->
+    <div class="alphabet-tabs" data-tabs>
+      <button class="tab-btn is-active" data-tab="all">Все буквы</button>
+      <button class="tab-btn" data-tab="base">Базовые (A–Z)</button>
+      <button class="tab-btn" data-tab="accents">С акцентами</button>
+      <button class="tab-btn" data-tab="quiz">Тест</button>
+    </div>
+
+    <!-- Прогресс -->
+    <div class="alphabet-progress">
+      <div class="progress-bar">
+        <div class="progress-bar__fill" id="alpha-progress-fill" style="width:0%"></div>
+      </div>
+      <p class="progress-text" id="alpha-progress-text">Изучено: 0 / 0</p>
+    </div>
+
+    <!-- Список букв -->
+    <section class="alphabet-list" id="alphabet-list">
+      <!-- JS: карточки букв -->
+    </section>
+
+    <!-- Тест -->
+    <section class="alphabet-quiz" id="alphabet-quiz" hidden>
+      <div class="question-card">
+        <div class="question-progress" id="alpha-quiz-progress">Вопрос 1 / 10</div>
+        <div class="question-text" id="alpha-quiz-question">Как читается эта буква?</div>
+        <div class="alphabet-quiz__letter" id="alpha-quiz-letter">A</div>
+        <div class="options" id="alpha-quiz-options"></div>
+        <div class="quiz-nav">
+          <button class="btn btn--ghost" id="btn-alpha-quiz-restart">Начать заново</button>
+          <button class="btn btn--primary" id="btn-alpha-quiz-next" disabled>Далее</button>
+        </div>
+      </div>
+      <div class="result-box" id="alpha-quiz-result" hidden>
+        <div class="result-score" id="alpha-quiz-score">0</div>
+        <div class="result-label">правильных ответов</div>
+        <button class="btn btn--primary" id="btn-alpha-quiz-again">Пройти ещё раз</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2024 Français — учим французский вместе</p>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/alphabet.js"></script>
+</body>
+</html>
