@@ -196,22 +196,39 @@
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 24px;
     }
-    .tool-card {
-      display: flex; flex-direction: column; overflow: hidden;
-      background: rgba(255, 255, 255, 0.8);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    }
-    .tool-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 16px 36px rgba(132, 162, 130, 0.22);
-      border-color: var(--color-dark-green);
-      background: rgba(255, 255, 255, 0.96);
-    }
-    .tool-cover {
-      position: relative; width: 100%; height: 150px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
+   
+   .tool-cover {
+  position: relative;
+  width: 100%;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tool-illustration {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s ease;
+  flex-shrink: 0;
+}
+
+.tool-illustration img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;   /* ← главное: картинка сохраняет пропорции и не растягивается */
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.tool-card:hover .tool-illustration {
+  transform: scale(1.12);
+}
     .cover-pink  { background: linear-gradient(135deg, #F6E2E9 0%, #FEFAF3 100%); }
     .cover-green { background: linear-gradient(135deg, #B8CFB3 0%, #FEFAF3 100%); }
     .cover-mix   { background: linear-gradient(135deg, #B8CFB3 0%, #F6E2E9 100%); }
@@ -542,16 +559,13 @@
 
       <!-- ВСЕ 9 УЧЕБНЫХ МОДУЛЕЙ -->
       <section class="tools-section">
-        <div class="section-header">
-          <span class="info-subtitle">Инструменты обучения</span>
-          <h2 class="section-title">Выбери модуль для прогресса в своём темпе</h2>
-          <p class="section-sub">От грамматики и словарного запаса до живой речи и аудирования</p>
-        </div>
+               <div class="tools-grid">
 
-        <div class="tools-grid">
           <a href="/tests.html" class="tool-card glass-panel">
             <div class="tool-cover cover-green">
-              <span class="tool-illustration">&#128221;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/tests.png" alt="Тесты" loading="lazy">
+              </div>
               <span class="tool-badge">Грамматика</span>
             </div>
             <div class="tool-body">
@@ -562,7 +576,9 @@
 
           <a href="/quizzes.html" class="tool-card glass-panel">
             <div class="tool-cover cover-pink">
-              <span class="tool-illustration">&#127942;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/quizzes.png" alt="Викторины" loading="lazy">
+              </div>
               <span class="tool-badge">Рейтинг</span>
             </div>
             <div class="tool-body">
@@ -573,7 +589,9 @@
 
           <a href="/games.html" class="tool-card glass-panel">
             <div class="tool-cover cover-mix">
-              <span class="tool-illustration">&#127918;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/games.png" alt="Игры" loading="lazy">
+              </div>
               <span class="tool-badge">Pendu &amp; Wordle</span>
             </div>
             <div class="tool-body">
@@ -584,7 +602,9 @@
 
           <a href="/flashcards.html" class="tool-card glass-panel">
             <div class="tool-cover cover-pink">
-              <span class="tool-illustration">&#128450;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/flashcards.png" alt="Карточки" loading="lazy">
+              </div>
               <span class="tool-badge">Лексика</span>
             </div>
             <div class="tool-body">
@@ -595,7 +615,9 @@
 
           <a href="/phrase-games.html" class="tool-card glass-panel">
             <div class="tool-cover cover-green">
-              <span class="tool-illustration">&#129513;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/phrases.png" alt="Фразы" loading="lazy">
+              </div>
               <span class="tool-badge">Конструктор</span>
             </div>
             <div class="tool-body">
@@ -606,7 +628,9 @@
 
           <a href="/audio.html" class="tool-card glass-panel">
             <div class="tool-cover cover-mix">
-              <span class="tool-illustration">&#127911;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/audio.png" alt="Аудио" loading="lazy">
+              </div>
               <span class="tool-badge">Диалоги</span>
             </div>
             <div class="tool-body">
@@ -617,7 +641,9 @@
 
           <a href="/voice-recording.html" class="tool-card glass-panel">
             <div class="tool-cover cover-green">
-              <span class="tool-illustration">&#127908;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/voice.png" alt="Мой голос" loading="lazy">
+              </div>
               <span class="tool-badge">Фонетика</span>
             </div>
             <div class="tool-body">
@@ -628,7 +654,9 @@
 
           <a href="/native-speakers.html" class="tool-card glass-panel">
             <div class="tool-cover cover-pink">
-              <span class="tool-illustration">&#128172;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/speakers.png" alt="Носители" loading="lazy">
+              </div>
               <span class="tool-badge">Акценты</span>
             </div>
             <div class="tool-body">
@@ -639,7 +667,9 @@
 
           <a href="/video-lessons.html" class="tool-card glass-panel">
             <div class="tool-cover cover-mix">
-              <span class="tool-illustration">&#127916;</span>
+              <div class="tool-illustration">
+                <img src="/media/tools/videos.png" alt="Видеоуроки" loading="lazy">
+              </div>
               <span class="tool-badge">Субтитры</span>
             </div>
             <div class="tool-body">
