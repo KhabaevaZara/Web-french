@@ -137,13 +137,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 func Logout(w http.ResponseWriter, r *http.Request) {
 	if cookie, err := r.Cookie("session"); err == nil && cookie.Value != "" {
-		_, _ = DB.Exec("DELETE FROM sessions WHERE token = ?", cookie.Value)
-	}
-	http.SetCookie(w, &http.Cookie{
-		Name:   "session",
-		Value:  "",
-	log.Println("→ seed user: ivan@example.com / password")
-}
+		_, 
 
 // IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
 func IsAuthenticated(r *http.Request) bool {
