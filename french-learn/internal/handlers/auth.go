@@ -156,12 +156,6 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 	var name, email, level string
 	var progress int
-	var avatar sql.NullString
-	err := DB.QueryRow(`
-		SELECT name, email, level, level_progress, CO
-	return token, err
-}
-
 func setSessionCookie(w http.ResponseWriter, token string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session",
