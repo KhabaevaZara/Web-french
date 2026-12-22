@@ -13,8 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS tests (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
-    category TEXT NOT NULL,   -- grammar | vocabulary | listening
-    level TEXT NOT NULL       -- A1 / A2 / B1 / ...
+    category TEXT NOT NULL,   
+    level TEXT NOT NULL      
 );
 
 CREATE TABLE IF NOT EXISTS test_questions (
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS test_questions (
     test_id INTEGER NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
     position INTEGER NOT NULL,
     text TEXT NOT NULL,
-    options TEXT NOT NULL,    -- JSON array строк
+    options TEXT NOT NULL,   
     correct_index INTEGER NOT NULL
 );
 

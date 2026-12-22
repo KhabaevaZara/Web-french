@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
-	"log"
 	"net/http"
 )
 
@@ -74,39 +73,45 @@ func SaveFlashcardProgress(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	log.Printf("[SaveFlashcardProgress] uid=%d", uid)
 
 	var body struct {
-		DeckID  int `json:"deck_id"`
-		Known   int `json:"known"`
-		Unknown int `json:"unknown"`
-		Words   []struct {
-			Word        string `json:"word"`
-			Translation string `json:"translation"`
-			Known       bool   `json:"known"`
-		} `json:"words"`
+		DeckID       int                `json:"deck_id"`
+		Known        int                `json:"known"`
+		Unknown      int                `json:"unknown"`
+		Words        []vocabWordPayload `json:"words"`
+		KnownWords   []vocabWordPayload `json:"known_words"`
+		UnknownWords []vocabWordPayload `json:"unknown_words"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		log.Printf("[SaveFlashcardProgress] decode error: %v", err)
 		writeError(w, 400, "bad json")
 		return
 	}
-	log.Printf("[SaveFlashcardProgress] deck=%d known=%d unknown=%d words=%d",
-		body.DeckID, body.Known, body.Unknown, len(body.Words))
 
+	// Сохраняем агрегированный прогресс по колоде
 	if _, err := DB.Exec(`
 		INSERT INTO flashcard_progress (user_id, deck_id, known, unknown)
 		VALUES (?, ?, ?, ?)
 	`, uid, body.DeckID, body.Known, body.Unknown); err != nil {
-		log.Printf("[SaveFlashcardProgress] progress insert error: %v", err)
 		writeError(w, 500, err.Error())
 		return
 	}
 
+	// 1. Массив words с полями known / correct / isKnown
 	for _, wd := range body.Words {
-		log.Printf("[SaveFlashcardProgress] word=%q trans=%q known=%v", wd.Word, wd.Translation, wd.Known)
 		if wd.Word != "" {
-			upsertVocab(uid, wd.Word, wd.Translation, wd.Known)
+			upsertVocab(uid, wd.Word, wd.Translation, wd.isKnown())
+		}
+	}
+
+	// 2. Альтернативные массивы known_words / unknown_words
+	for _, wd := range body.KnownWords {
+		if wd.Word != "" {
+			upsertVocab(uid, wd.Word, wd.Translation, true)
+		}
+	}
+	for _, wd := range body.UnknownWords {
+		if wd.Word != "" {
+			upsertVocab(uid, wd.Word, wd.Translation, false)
 		}
 	}
 

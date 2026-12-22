@@ -89,24 +89,45 @@ func CrosswordPuzzle(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// vocabWordPayload — гибкий формат слова из игр/карточек.
+// Фронтенд может прислать known, correct или isKnown.
+type vocabWordPayload struct {
+	Word        string `json:"word"`
+	Translation string `json:"translation"`
+	Known       *bool  `json:"known"`
+	Correct     *bool  `json:"correct"`
+	IsKnown     *bool  `json:"isKnown"`
+}
+
+func (v vocabWordPayload) isKnown() bool {
+	if v.Known != nil {
+		return *v.Known
+	}
+	if v.Correct != nil {
+		return *v.Correct
+	}
+	if v.IsKnown != nil {
+		return *v.IsKnown
+	}
+	return false
+}
+
 func LogGameFinish(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {
 		return
 	}
 	game := r.PathValue("game")
+
 	var body struct {
-		Title       string `json:"title"`
-		Detail      string `json:"detail"`
-		Score       int    `json:"score"`
-		Word        string `json:"word"`
-		Translation string `json:"translation"`
-		Correct     bool   `json:"correct"`
-		Words       []struct {
-			Word        string `json:"word"`
-			Translation string `json:"translation"`
-			Known       bool   `json:"known"`
-		} `json:"words"`
+		Title       string             `json:"title"`
+		Detail      string             `json:"detail"`
+		Score       int                `json:"score"`
+		Word        string             `json:"word"`
+		Translation string             `json:"translation"`
+		Correct     bool               `json:"correct"`
+		Known       *bool              `json:"known"`
+		Words       []vocabWordPayload `json:"words"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, 400, "bad json")
@@ -118,11 +139,15 @@ func LogGameFinish(w http.ResponseWriter, r *http.Request) {
 	logActivity(uid, game, body.Title, body.Detail, body.Score)
 
 	if body.Word != "" {
-		upsertVocab(uid, body.Word, body.Translation, body.Correct)
+		correct := body.Correct
+		if body.Known != nil {
+			correct = *body.Known
+		}
+		upsertVocab(uid, body.Word, body.Translation, correct)
 	}
 	for _, wd := range body.Words {
 		if wd.Word != "" {
-			upsertVocab(uid, wd.Word, wd.Translation, wd.Known)
+			upsertVocab(uid, wd.Word, wd.Translation, wd.isKnown())
 		}
 	}
 

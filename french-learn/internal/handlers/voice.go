@@ -17,13 +17,23 @@ type voiceBreakdownItem struct {
 }
 
 type voiceSpeechMetrics struct {
-	VoicedRatio    float64 `json:"voicedRatio"`
-	SpeechDuration float64 `json:"speechDuration"`
-	SyllablePeaks  int     `json:"syllablePeaks"`
-	SpectralScore  float64 `json:"spectralScore"`
-	RmsAvg         float64 `json:"rmsAvg"`
-	RmsPeak        float64 `json:"rmsPeak"`
-	VoiceDetected  bool    `json:"voiceDetected"`
+	VoicedRatio      float64 `json:"voicedRatio"`
+	SpeechDuration   float64 `json:"speechDuration"`
+	SyllablePeaks    int     `json:"syllablePeaks"`
+	SpectralScore    float64 `json:"spectralScore"`
+	RmsAvg           float64 `json:"rmsAvg"`
+	RmsPeak          float64 `json:"rmsPeak"`
+	VoiceDetected    bool    `json:"voiceDetected"`
+	Silent           bool    `json:"silent"`
+	StressCV         float64 `json:"stressCV"`
+	HfRatio          float64 `json:"hfRatio"`
+	ZcrAvg           float64 `json:"zcrAvg"`
+	RefCompared      bool    `json:"refCompared"`
+	AcousticMatch    float64 `json:"acousticMatch"`
+	RefDuration      float64 `json:"refDuration"`
+	DurationRatio    float64 `json:"durationRatio"`
+	LanguageMismatch bool    `json:"languageMismatch"`
+	MismatchReason   string  `json:"mismatchReason"`
 }
 
 func VoicePhrase(w http.ResponseWriter, r *http.Request) {
@@ -83,22 +93,48 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1. Совсем пустая/короткая запись
-	if len(audioBytes) < 512 || (duration > 0 && duration < 0.45) {
+	// 1. В распознанном тексте кириллица → точно русская речь
+	if hasCyrillic(recognized) {
+		writeJSON(w, 200, map[string]interface{}{
+			"score":      0,
+			"breakdown":  emptyVoiceBreakdown(words),
+			"recognized": recognized,
+			"mode":       "wrong_language",
+			"advice":     "Распознана русская речь. Произнесите эталонную фразу по-французски: «" + phrase + "».",
+		})
+		return
+	}
+
+	// 2. Совсем пустая/короткая запись или тишина
+	if len(audioBytes) < 512 || (duration > 0 && duration < 0.45) || isSilentSpeech(speech) {
+		advice := "Речь не обнаружена или запись слишком тихая. Нажмите «Записать», произнесите фразу громче и остановите запись."
+		if speech.RmsPeak > 0 && speech.RmsPeak < 0.02 {
+			advice = "Слишком тихо (почти тишина). Говорите громче и ближе к микрофону."
+		}
 		writeJSON(w, 200, map[string]interface{}{
 			"score":      0,
 			"breakdown":  emptyVoiceBreakdown(words),
 			"recognized": recognized,
 			"mode":       "silence",
-			"advice":     "Запись пустая или слишком короткая. Произнесите фразу целиком после нажатия «Записать».",
+			"advice":     advice,
 		})
 		return
 	}
 
-	// 2. Если браузер распознал текст — сравниваем слова
+	// 3. Если браузер распознал текст — сравниваем слова
 	if recognized != "" {
 		breakdown, correct := compareVoiceWords(words, recognized)
 		score := correct * 100 / len(words)
+		if correct == 0 {
+			writeJSON(w, 200, map[string]interface{}{
+				"score":      0,
+				"breakdown":  breakdown,
+				"recognized": recognized,
+				"mode":       "wrong_language",
+				"advice":     "Распознанная речь не совпадает с эталонной фразой: «" + phrase + "». Проверьте произношение и язык.",
+			})
+			return
+		}
 		writeJSON(w, 200, map[string]interface{}{
 			"score":      score,
 			"breakdown":  breakdown,
@@ -109,8 +145,18 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Распознавания нет — используем акустические метрики
+	// 4. STT недоступен → акустическое сравнение с эталоном
 	if speechRaw != "" {
+		if isWrongLanguageAcoustic(speech) {
+			writeJSON(w, 200, map[string]interface{}{
+				"score":      0,
+				"breakdown":  emptyVoiceBreakdown(words),
+				"recognized": "",
+				"mode":       "wrong_language",
+				"advice":     "Речь не соответствует французской эталонной фразе — возможно, вы говорите на русском или произносите другую фразу. Попробуйте сказать: «" + phrase + "».",
+			})
+			return
+		}
 		score, breakdown, advice, mode := acousticVoiceCompare(phrase, words, speech)
 		writeJSON(w, 200, map[string]interface{}{
 			"score":      score,
@@ -122,7 +168,6 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 4. Клиент старый и не прислал ни STT, ни акустику
 	writeJSON(w, 200, map[string]interface{}{
 		"score":      0,
 		"breakdown":  emptyVoiceBreakdown(words),
@@ -130,6 +175,57 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		"mode":       "none",
 		"advice":     "Не удалось получить данные о речи. Обновите страницу с очисткой кэша (Ctrl+F5 / Cmd+Shift+R).",
 	})
+}
+
+func hasCyrillic(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Cyrillic, r) {
+			return true
+		}
+	}
+	return false
+}
+
+func isSilentSpeech(m voiceSpeechMetrics) bool {
+	if m.Silent {
+		return true
+	}
+	if m.RmsPeak == 0 && m.VoicedRatio == 0 {
+		// поля не переданы (старый клиент) — не считаем тишиной
+		return false
+	}
+	if !m.VoiceDetected {
+		return true
+	}
+	if m.RmsPeak > 0 && m.RmsPeak < 0.02 {
+		return true
+	}
+	if m.VoicedRatio > 0 && m.VoicedRatio < 0.10 {
+		return true
+	}
+	if m.SpeechDuration > 0 && m.SpeechDuration < 0.30 {
+		return true
+	}
+	return false
+}
+
+func isWrongLanguageAcoustic(m voiceSpeechMetrics) bool {
+	if m.LanguageMismatch {
+		return true
+	}
+	// Сравнение с эталоном MFCC/DTW показало сильное несовпадение
+	if m.RefCompared && m.AcousticMatch < 45 {
+		return true
+	}
+	// Сильные ударения (типично для русского) + явное несовпадение длительности
+	if m.StressCV > 0.58 && (m.DurationRatio > 1.35 || m.DurationRatio < 0.65) && (!m.RefCompared || m.AcousticMatch < 65) {
+		return true
+	}
+	// Много высокочастотных шумов/фрикативов при плохом совпадении
+	if m.HfRatio > 0.22 && m.RefCompared && m.AcousticMatch < 58 {
+		return true
+	}
+	return false
 }
 
 func splitVoiceWords(phrase string) []string {
@@ -311,22 +407,10 @@ func buildVoiceAdvice(score int, breakdown []voiceBreakdownItem) string {
 	return "Обратите внимание на носовые гласные (on, an, in) и связки между словами."
 }
 
-// ---------- Акустический анализ (fallback без STT) ----------
-
 func acousticVoiceCompare(phrase string, words []string, speech voiceSpeechMetrics) (int, []voiceBreakdownItem, string, string) {
-	// Тишина / микрофон не поймал голос
-	if !speech.VoiceDetected || speech.VoicedRatio < 0.12 || speech.RmsPeak < 0.015 {
-		advice := "Речь не обнаружена в записи. Нажмите «Записать», произнесите фразу и остановите запись."
-		if speech.RmsPeak > 0 && speech.RmsPeak < 0.015 {
-			advice = "Слишком тихая запись (почти тишина). Говорите громче и ближе к микрофону."
-		}
-		return 0, emptyVoiceBreakdown(words), advice, "silence"
-	}
-
-	// Спектр похож на шум, а не на голос
-	if speech.SpectralScore > 0 && speech.SpectralScore < 0.35 && speech.VoicedRatio < 0.4 {
+	if isSilentSpeech(speech) {
 		return 0, emptyVoiceBreakdown(words),
-			"В записи преобладает шум, а не голос. Уберите шум и говорите ближе к микрофону.", "noise"
+			"Речь не обнаружена в записи. Нажмите «Записать», произнесите фразу и остановите запись.", "silence"
 	}
 
 	expSyll := estimateFrenchSyllables(phrase)
@@ -421,6 +505,22 @@ func acousticVoiceCompare(phrase string, words []string, speech voiceSpeechMetri
 
 	total := 0.35*syllScore + 0.30*durScore + 0.15*rhythmScore + 0.20*voiceScore
 	score := int(math.Round(total * 100))
+
+	if speech.RefCompared {
+		match := speech.AcousticMatch
+		if match < 0 {
+			match = 0
+		}
+		if match > 100 {
+			match = 100
+		}
+		combined := 0.55*match + 0.45*float64(score)
+		score = int(math.Round(combined))
+		if score > 85 && match < 55 {
+			score = 50
+		}
+	}
+
 	if score < 0 {
 		score = 0
 	}
@@ -430,16 +530,19 @@ func acousticVoiceCompare(phrase string, words []string, speech voiceSpeechMetri
 
 	breakdown := acousticBreakdown(words, score)
 
-	advice := "Выполнена акустическая оценка (распознавание речи браузером недоступно). "
+	advice := "Выполнена акустическая оценка. "
+	if speech.RefCompared {
+		advice += "Сравнение с эталонной записью: " + strconv.Itoa(int(math.Round(speech.AcousticMatch))) + "/100. "
+	}
 	switch {
 	case score >= 85:
 		advice += "Отличный ритм и длительность фразы!"
 	case score >= 65:
-		advice += "Хороший темп, но есть отклонения по слогам или длительности. Попробуйте произнести чуть ровнее."
+		advice += "Хороший темп, но есть отклонения. Попробуйте произнести чуть ровнее."
 	case score >= 40:
-		advice += "Речь слышна, но темп/длительность заметно отличаются от эталона. Говорите спокойнее и чётче."
+		advice += "Речь слышна, но темп/длительность/звучание заметно отличаются от эталона. Говорите спокойнее и чётче."
 	default:
-		advice += "Слишком короткая, тихая или смазанная речь. Произнесите фразу целиком."
+		advice += "Речь плохо совпадает с эталоном. Произнесите фразу целиком и чётче."
 	}
 	return score, breakdown, advice, "acoustic"
 }
@@ -478,7 +581,6 @@ func estimateFrenchSyllables(phrase string) int {
 }
 
 func countWordSyllables(word string) int {
-	// Разбиваем по дефису и апострофу (m'appelle -> m + appelle, allez-vous -> allez + vous)
 	word = strings.ReplaceAll(word, "’", "'")
 	parts := strings.FieldsFunc(word, func(r rune) bool {
 		return r == '-' || r == '\''
@@ -489,7 +591,6 @@ func countWordSyllables(word string) int {
 		if p == "" {
 			continue
 		}
-		// "qu" во французском не образует слог
 		if p == "qu" || p == "q" {
 			continue
 		}
@@ -505,11 +606,9 @@ func countWordSyllables(word string) int {
 		if vowels == 0 {
 			continue
 		}
-		// немое конечное e / es / ent
 		if vowels > 1 && p != "le" && p != "de" && p != "je" && p != "me" &&
 			p != "te" && p != "se" && p != "ce" && p != "ne" && p != "que" &&
 			(strings.HasSuffix(p, "e") || strings.HasSuffix(p, "es") || strings.HasSuffix(p, "ent")) {
-			// не трогаем é/è/ê/ë
 			if !strings.HasSuffix(p, "é") && !strings.HasSuffix(p, "è") &&
 				!strings.HasSuffix(p, "ê") && !strings.HasSuffix(p, "ë") {
 				vowels--

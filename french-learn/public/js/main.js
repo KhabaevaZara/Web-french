@@ -179,7 +179,7 @@
   async function init() {
     highlightActive();
     const me = await fetchMe();
-
+ document.body.classList.toggle('is-authenticated', !!me.authenticated);
     const nav = document.querySelector('.nav');
     if (nav && !nav.querySelector('.auth-block')) {
       const block = document.createElement('div');

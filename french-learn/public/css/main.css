@@ -1512,3 +1512,54 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
   display: block;
 }
 
+/* Скрыть блок «Готовы сказать своё первое «Bonjour»?» для авторизованных */
+body.is-authenticated .footer-cta {
+  display: none !important;
+}
+
+/* ===================== ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ ===================== */
+.header-inner {
+  gap: 8px !important;
+  padding: 12px 18px !important;
+}
+.logo {
+  margin-left: -16px !important;   /* подвинуть логотип-башню влево */
+  margin-right: 4px !important;
+  gap: 6px !important;
+  font-size: 21px !important;
+}
+.logo .eiffel-icon,
+.eiffel-icon {
+  width: 22px !important;
+  height: 27px !important;
+}
+.main-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.main-nav ul {
+  flex-wrap: nowrap !important;
+  gap: 2px !important;
+  font-size: 12.8px !important;
+  justify-content: center;
+}
+.main-nav a {
+  padding: 5px 8px !important;
+  white-space: nowrap !important;
+}
+.header-buttons {
+  margin-left: 4px;
+}
+.header-buttons .btn {
+  padding: 7px 13px !important;
+  font-size: 12.5px !important;
+}
+@media (max-width: 1080px) {
+  .main-nav ul {
+    flex-wrap: wrap !important;
+  }
+  .logo {
+    margin-left: -6px !important;
+  }
+}
+

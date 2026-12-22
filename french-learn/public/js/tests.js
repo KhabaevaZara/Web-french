@@ -25,6 +25,18 @@
     answers: [],
     index: 0,
     submitting: false,
+
+    audio: {
+      isListening: false,
+      src: '',
+      phrases: [],
+      transcriptVisible: false,
+      fileAvailable: false,
+      probing: false,
+      ttsSpeaking: false,
+      pendingFallback: false,
+      probeToken: 0,
+    },
   };
 
   function levelClass(level) {
@@ -51,6 +63,8 @@
     if (test.icon) return `/media/tests/${test.icon}.png`;
     return FALLBACK_IMG;
   }
+
+  // ==================== Список ====================
 
   async function loadTests() {
     const grid = $('tests-grid');
@@ -104,8 +118,13 @@
       const validBest = (t.best_score != null && bestTotal > 0 && t.best_score <= bestTotal);
 
       const bestHtml = validBest
-        ? `<span class="test-card__best"><img class="meta-icon" src="${ICONS.best}" alt=""> Лучший: ${t.best_score} / ${bestTotal}</span>`
+        ? `<span class="test-card__best"><img class="meta-icon" src="${ICONS.best}" alt="" onerror="this.style.display='none'"> Лучший: ${t.best_score} / ${bestTotal}</span>`
         : '';
+
+      let desc = t.description || 'Проверьте знания по теме.';
+      if ((t.category || '').toLowerCase() === 'listening' && /^Диалог:/i.test(desc.trim())) {
+        desc = 'Прослушайте диалог и ответьте на вопросы на понимание.';
+      }
 
       card.innerHTML = `
         <div class="test-card__head">
@@ -120,11 +139,11 @@
           </div>
         </div>
         <h3 class="test-card__title">${escapeHtml(t.title)}</h3>
-        <p class="test-card__desc">${escapeHtml(t.description || 'Проверьте знания по теме.')}</p>
+        <p class="test-card__desc">${escapeHtml(desc)}</p>
         <div class="test-card__meta">
-          <span><img class="meta-icon" src="${ICONS.questions}" alt=""> ${qCount} вопросов</span>
-          <span><img class="meta-icon" src="${ICONS.time}" alt=""> ~${estMinutes(qCount)} мин</span>
-          ${t.attempts_count ? `<span><img class="meta-icon" src="${ICONS.attempts}" alt=""> Попыток: ${t.attempts_count}</span>` : ''}
+          <span><img class="meta-icon" src="${ICONS.questions}" alt="" onerror="this.style.display='none'"> ${qCount} вопросов</span>
+          <span><img class="meta-icon" src="${ICONS.time}" alt="" onerror="this.style.display='none'"> ~${estMinutes(qCount)} мин</span>
+          ${t.attempts_count ? `<span><img class="meta-icon" src="${ICONS.attempts}" alt="" onerror="this.style.display='none'"> Попыток: ${t.attempts_count}</span>` : ''}
           ${bestHtml}
         </div>
         <div class="test-card__footer">
@@ -144,6 +163,282 @@
     });
   }
 
+  // ==================== Аудирование ====================
+
+  function extractDialogPhrases(description) {
+    if (!description) return [];
+    let text = String(description).trim();
+    text = text.replace(/^Диалог:\s*/i, '');
+    text = text.replace(/^[«"']+|[»"']+$/g, '').trim();
+    if (!text) return [];
+
+    const byDash = text.split(/\s*[—–]\s+/).map((s) => s.trim()).filter(Boolean);
+    if (byDash.length > 1) return byDash;
+
+    const bySentence = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+    return bySentence.length ? bySentence : [text];
+  }
+
+  function hideNativeAudio() {
+    const audioEl = $('runner-audio-el');
+    if (!audioEl) return;
+    try { audioEl.pause(); } catch (_) {}
+    audioEl.hidden = true;
+    audioEl.removeAttribute('src');
+    try { audioEl.load(); } catch (_) {}
+  }
+
+  function updateAudioHint() {
+    const hint = $('runner-audio-hint');
+    if (!hint) return;
+
+    if (!state.audio.isListening) {
+      hint.hidden = true;
+      return;
+    }
+
+    if (state.audio.probing) {
+      hint.hidden = false;
+      hint.textContent = 'Проверка аудиофайла…';
+      return;
+    }
+
+    if (state.audio.fileAvailable) {
+      hint.hidden = true;
+      hint.textContent = '';
+      return;
+    }
+
+    if (!('speechSynthesis' in window)) {
+      hint.hidden = false;
+      hint.textContent = 'Аудиофайл недоступен, а синтез речи не поддерживается браузером.';
+    } else if (state.audio.phrases.length) {
+      hint.hidden = false;
+      hint.textContent = 'Аудиозапись не найдена — диалог озвучивается синтезом речи (fr-FR).';
+    } else {
+      hint.hidden = false;
+      hint.textContent = 'Нет данных для озвучивания диалога.';
+    }
+  }
+
+  function updateAudioButtons() {
+    const playBtn = $('btn-audio-play');
+    const stopBtn = $('btn-audio-stop');
+    const audioEl = $('runner-audio-el');
+
+    const playingFile = !!(audioEl && !audioEl.hidden && !audioEl.paused && !audioEl.ended);
+    const speaking = state.audio.ttsSpeaking ||
+      ('speechSynthesis' in window && speechSynthesis.speaking);
+
+    const canPlay = state.audio.isListening && (
+      state.audio.fileAvailable || state.audio.phrases.length > 0
+    );
+
+    if (playBtn) {
+      playBtn.disabled = !canPlay || state.audio.probing;
+    }
+    if (stopBtn) {
+      stopBtn.disabled = !(playingFile || speaking);
+    }
+  }
+
+  function stopAudioTest(update = true) {
+    state.audio.pendingFallback = false;
+    state.audio.probeToken++;
+
+    const audioEl = $('runner-audio-el');
+    if (audioEl) {
+      try { audioEl.pause(); } catch (_) {}
+    }
+    if ('speechSynthesis' in window) {
+      try { speechSynthesis.cancel(); } catch (_) {}
+    }
+    state.audio.ttsSpeaking = false;
+
+    if (update) updateAudioButtons();
+  }
+
+  function probeAudioFile(src, token) {
+    return new Promise((resolve) => {
+      const probe = new Audio();
+      probe.preload = 'metadata';
+
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        probe.onloadedmetadata = null;
+        probe.oncanplay = null;
+        probe.onerror = null;
+        try { probe.src = ''; probe.load(); } catch (_) {}
+        resolve(ok);
+      };
+
+      const timer = setTimeout(() => finish(false), 3500);
+
+      probe.onloadedmetadata = () => {
+        if (state.audio.probeToken !== token) return finish(false);
+        finish(true);
+      };
+      probe.oncanplay = () => {
+        if (state.audio.probeToken !== token) return finish(false);
+        finish(true);
+      };
+      probe.onerror = () => finish(false);
+
+      probe.src = src;
+      try { probe.load(); } catch (_) {}
+    });
+  }
+
+  function setupAudioForTest(test) {
+    stopAudioTest(false);
+
+    const wrap = $('runner-audio');
+    if (!wrap) return;
+
+    const isListening = String(test.category || '').toLowerCase() === 'listening';
+    state.audio.isListening = isListening;
+    state.audio.src = String(test.audio_src || '').trim();
+    state.audio.phrases = extractDialogPhrases(test.description || '');
+    state.audio.transcriptVisible = false;
+    state.audio.fileAvailable = false;
+    state.audio.probing = false;
+    state.audio.ttsSpeaking = false;
+
+    if (!isListening) {
+      wrap.hidden = true;
+      hideNativeAudio();
+      return;
+    }
+
+    wrap.hidden = false;
+    hideNativeAudio();
+
+    const transcript = $('runner-audio-transcript');
+    if (transcript) {
+      transcript.hidden = true;
+      transcript.innerHTML = '';
+      if (state.audio.phrases.length) {
+        state.audio.phrases.forEach((line) => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          transcript.appendChild(p);
+        });
+      } else if (test.description) {
+        const p = document.createElement('p');
+        p.textContent = test.description;
+        transcript.appendChild(p);
+      }
+    }
+
+    const btnTranscript = $('btn-audio-transcript');
+    if (btnTranscript) {
+      btnTranscript.textContent = 'Показать текст';
+      btnTranscript.disabled = !(transcript && transcript.innerHTML.trim());
+    }
+
+    if (!state.audio.src) {
+      updateAudioHint();
+      updateAudioButtons();
+      return;
+    }
+
+    // Асинхронно проверяем доступность mp3
+    const token = ++state.audio.probeToken;
+    state.audio.probing = true;
+    updateAudioHint();
+    updateAudioButtons();
+
+    probeAudioFile(state.audio.src, token).then((ok) => {
+      if (state.audio.probeToken !== token) return;
+      state.audio.probing = false;
+
+      if (ok && state.audio.isListening) {
+        state.audio.fileAvailable = true;
+        const audioEl = $('runner-audio-el');
+        if (audioEl) {
+          audioEl.src = state.audio.src;
+          audioEl.hidden = false;
+        }
+      } else {
+        state.audio.fileAvailable = false;
+        hideNativeAudio();
+      }
+
+      updateAudioHint();
+      updateAudioButtons();
+    });
+  }
+
+  function speakPhrasesTest() {
+    if (!('speechSynthesis' in window)) {
+      alert('Синтез речи не поддерживается браузером.');
+      return;
+    }
+    const phrases = state.audio.phrases.length ? state.audio.phrases : [];
+    if (!phrases.length) return;
+
+    try { speechSynthesis.cancel(); } catch (_) {}
+    state.audio.ttsSpeaking = true;
+    updateAudioButtons();
+
+    let i = 0;
+    const speakNext = () => {
+      if (i >= phrases.length) {
+        state.audio.ttsSpeaking = false;
+        updateAudioButtons();
+        return;
+      }
+      const text = phrases[i++];
+      if (!text) { speakNext(); return; }
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'fr-FR';
+      u.rate = 0.82;
+      u.onend = () => setTimeout(speakNext, 220);
+      u.onerror = () => setTimeout(speakNext, 220);
+      speechSynthesis.speak(u);
+    };
+
+    speakNext();
+  }
+
+  function playAudioTest() {
+    if (!state.audio.isListening || state.audio.probing) return;
+
+    stopAudioTest(false);
+
+    const audioEl = $('runner-audio-el');
+
+    if (state.audio.fileAvailable && audioEl) {
+      state.audio.pendingFallback = true;
+      try { audioEl.currentTime = 0; } catch (_) {}
+
+      const p = audioEl.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          state.audio.pendingFallback = false;
+          updateAudioButtons();
+        }).catch(() => {
+          state.audio.pendingFallback = false;
+          state.audio.fileAvailable = false;
+          hideNativeAudio();
+          updateAudioHint();
+          speakPhrasesTest();
+        });
+      } else {
+        updateAudioButtons();
+      }
+      return;
+    }
+
+    speakPhrasesTest();
+  }
+
+  // ==================== Прохождение ====================
+
   async function startTest(id) {
     try {
       const test = await API.get('/api/tests/' + id);
@@ -155,6 +450,7 @@
       state.answers = new Array(test.questions.length).fill(null);
       state.index = 0;
 
+      setupAudioForTest(test);
       showRunner();
       renderQuestion();
     } catch (e) {
@@ -178,6 +474,7 @@
   }
 
   function showList() {
+    stopAudioTest(false);
     $('test-runner-wrap').hidden = true;
     $('test-result-wrap').hidden = true;
     $('tests-grid').hidden = false;
@@ -185,6 +482,9 @@
     state.currentTest = null;
     state.answers = [];
     state.index = 0;
+    const audioWrap = $('runner-audio');
+    if (audioWrap) audioWrap.hidden = true;
+    hideNativeAudio();
   }
 
   function renderQuestion() {
@@ -228,6 +528,8 @@
     const isLast = state.index === total - 1;
     nextBtn.textContent = isLast ? 'Завершить тест' : 'Далее →';
     nextBtn.disabled = state.answers[state.index] == null;
+
+    updateAudioButtons();
   }
 
   function selectOption(idx) {
@@ -254,6 +556,7 @@
   }
 
   async function finishTest() {
+    stopAudioTest(false);
     const test = state.currentTest;
     if (!test || state.submitting) return;
     state.submitting = true;
@@ -348,6 +651,8 @@
     reviewWrap.hidden = false;
   }
 
+  // ==================== События ====================
+
   function bindEvents() {
     document.querySelectorAll('#test-tabs .tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -373,6 +678,39 @@
     $('btn-result-retry').addEventListener('click', () => {
       if (state.currentTest) startTest(state.currentTest.id);
     });
+
+    const audioEl = $('runner-audio-el');
+    if (audioEl) {
+      audioEl.addEventListener('ended', updateAudioButtons);
+      audioEl.addEventListener('pause', updateAudioButtons);
+      audioEl.addEventListener('play', updateAudioButtons);
+      audioEl.addEventListener('error', () => {
+        const wasPending = state.audio.pendingFallback;
+        state.audio.pendingFallback = false;
+        state.audio.fileAvailable = false;
+        hideNativeAudio();
+        updateAudioHint();
+        updateAudioButtons();
+        if (wasPending) speakPhrasesTest();
+      });
+    }
+
+    const btnPlay = $('btn-audio-play');
+    if (btnPlay) btnPlay.addEventListener('click', playAudioTest);
+
+    const btnStop = $('btn-audio-stop');
+    if (btnStop) btnStop.addEventListener('click', () => stopAudioTest(true));
+
+    const btnTr = $('btn-audio-transcript');
+    if (btnTr) {
+      btnTr.addEventListener('click', () => {
+        const tr = $('runner-audio-transcript');
+        if (!tr) return;
+        state.audio.transcriptVisible = !state.audio.transcriptVisible;
+        tr.hidden = !state.audio.transcriptVisible;
+        btnTr.textContent = state.audio.transcriptVisible ? 'Скрыть текст' : 'Показать текст';
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
       if ($('test-runner-wrap').hidden) return;

@@ -33,6 +33,7 @@ type testDetail struct {
 	Level       string         `json:"level"`
 	Icon        string         `json:"icon"`
 	Description string         `json:"description"`
+	AudioSrc    string         `json:"audio_src"`
 	Total       int            `json:"total"`
 	Questions   []testQuestion `json:"questions"`
 }
@@ -93,9 +94,10 @@ func GetTest(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	var t testDetail
 	err := DB.QueryRow(`
-		SELECT id, title, category, level, COALESCE(icon,''), COALESCE(description,'')
+		SELECT id, title, category, level,
+		       COALESCE(icon,''), COALESCE(description,''), COALESCE(audio_src,'')
 		FROM tests WHERE id = ?
-	`, id).Scan(&t.ID, &t.Title, &t.Category, &t.Level, &t.Icon, &t.Description)
+	`, id).Scan(&t.ID, &t.Title, &t.Category, &t.Level, &t.Icon, &t.Description, &t.AudioSrc)
 	if err == sql.ErrNoRows {
 		writeError(w, 404, "test not found")
 		return

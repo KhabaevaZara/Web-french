@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Тесты — Français</title>
-  <link rel="stylesheet" href="/css/main.css?v=1797893292">
+  <link rel="stylesheet" href="/css/main.css?v=1797893295">
 
   <style>
 /* ===================== ЕДИНАЯ ШАПКА ===================== */
@@ -102,6 +102,59 @@
 .test-runner__header { display:flex; justify-content:space-between; font-size:13px; color:var(--light-text); margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--glass-border); font-weight:600; gap:10px; flex-wrap:wrap; }
 .test-question__num { display:inline-flex; align-items:center; justify-content:center; padding:4px 12px; border-radius:999px; background:rgba(184,207,179,.35); border:1px solid var(--glass-border); font-size:12px; font-weight:700; color:var(--color-green-accent); margin-bottom:10px; }
 .test-question__text { font-family:var(--font-heading); font-size:23px; margin-bottom:20px; line-height:1.35; color:var(--primary-text); }
+
+/* Аудирование в тесте */
+.test-audio {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(184, 207, 179, .18);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.test-audio__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.test-audio__label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+  color: var(--color-green-accent);
+}
+.test-audio__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.test-audio__actions .btn {
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+.test-audio audio {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+.test-audio__transcript {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .7);
+  border-left: 4px solid var(--color-dark-green);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--light-text);
+}
+.test-audio__transcript p { margin: 0 0 6px; }
+.test-audio__transcript p:last-child { margin-bottom: 0; }
+.test-audio__hint { font-size: 12.5px; color: var(--light-text); }
+
 .test-options { display:flex; flex-direction:column; gap:11px; margin-bottom:22px; list-style:none; padding:0; }
 .test-options li { display:flex; align-items:center; gap:14px; padding:14px 18px; border-radius:18px; background:rgba(255,255,255,.75); border:1.5px solid var(--glass-border); font-size:15.5px; text-align:left; cursor:pointer; transition:.18s ease; list-style:none; color:var(--primary-text); }
 .test-options li:hover { background:var(--color-pink); border-color:var(--color-dark-green); transform:translateX(3px); }
@@ -232,6 +285,22 @@
             <span id="runner-counter">Вопрос 1 из 5</span>
             <span id="runner-title-small"></span>
           </div>
+
+          <!-- Блок аудирования (показывается только для category=listening) -->
+          <div class="test-audio" id="runner-audio" hidden>
+            <div class="test-audio__head">
+              <span class="test-audio__label">Аудирование</span>
+              <div class="test-audio__actions">
+                <button class="btn btn--primary" id="btn-audio-play" type="button">▶ Прослушать</button>
+                <button class="btn btn--ghost" id="btn-audio-stop" type="button" disabled>■ Стоп</button>
+                <button class="btn btn--ghost" id="btn-audio-transcript" type="button">Показать текст</button>
+              </div>
+            </div>
+            <audio id="runner-audio-el" controls preload="none" hidden></audio>
+            <div class="test-audio__transcript" id="runner-audio-transcript" hidden></div>
+            <div class="test-audio__hint" id="runner-audio-hint" hidden></div>
+          </div>
+
           <div class="test-question">
             <div class="test-question__num" id="runner-qnum">Вопрос 1</div>
             <div class="test-question__text" id="runner-question">…</div>
@@ -277,8 +346,8 @@
     <p>© 2024 Français — учим французский вместе</p>
   </footer>
 
-  <script src="/js/api.js?v=1797893292"></script>
-  <script src="/js/main.js?v=1797893292"></script>
-  <script src="/js/tests.js?v=1797893292"></script>
+  <script src="/js/api.js?v=1797893295"></script>
+  <script src="/js/main.js?v=1797893295"></script>
+  <script src="/js/tests.js?v=1797893295"></script>
 </body>
 </html>

@@ -33,9 +33,10 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 
 	var testsCount, wordsCount, pointsCount, streak int
 	_ = DB.QueryRow("SELECT COUNT(*) FROM test_attempts WHERE user_id = ?", uid).Scan(&testsCount)
-	_ = DB.QueryRow("SELECT COALESCE(SUM(known),0) FROM flashcard_progress WHERE user_id = ?", uid).Scan(&wordsCount)
+	_ = DB.QueryRow("SELECT COUNT(*) FROM user_vocab WHERE user_id = ? AND status = 'known'", uid).Scan(&wordsCount)
 	_ = DB.QueryRow("SELECT COALESCE(SUM(points),0) FROM quiz_attempts WHERE user_id = ?", uid).Scan(&pointsCount)
 
+	// Серия: количество последних дней подряд, когда была активность
 	rows, _ := DB.Query(`
 		SELECT DISTINCT date(created_at) FROM activity_log
 		WHERE user_id = ? ORDER BY date(created_at) DESC LIMIT 30
@@ -69,7 +70,7 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 		Title string `json:"title"`
 	}
 	var achievements []achievement
-	achRows, err := DB.Query(`SELECT COALESCE(icon,'🏅'), title FROM achievements WHERE user_id = ?`, uid)
+	achRows, err := DB.Query(`SELECT COALESCE(icon,''), title FROM achievements WHERE user_id = ?`, uid)
 	if err == nil {
 		defer achRows.Close()
 		for achRows.Next() {

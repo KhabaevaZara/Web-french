@@ -117,7 +117,7 @@
       setText('stat-streak', stats.streak ?? 0);
       setText('stat-points', stats.points ?? 0);
 
-      // Аватар: /api/profile -> fallback на /api/auth/me -> default
+      // Аватар: из /api/profile, иначе fallback на /api/auth/me
       let avatarPath = avatarString(p.avatar);
       if (!avatarPath) {
         try {
@@ -233,8 +233,7 @@
       }
     } catch (e) {
       console.error('vocabulary:', e);
-      const lists = document.querySelectorAll('.vocab-list');
-      lists.forEach((list) => {
+      document.querySelectorAll('.vocab-list').forEach((list) => {
         list.innerHTML = '<div class="vocab-empty">Не удалось загрузить словарь.</div>';
       });
     }
@@ -313,7 +312,6 @@
       const fd = new FormData();
       fd.append('avatar', file);
 
-      // Меняем только текст подписи, не трогая <img id="profile-avatar">
       const labelSpan =
         btn.querySelector('.profile-avatar-btn__label span:last-child') ||
         btn.querySelector('.profile-avatar-btn__label') ||
@@ -352,8 +350,9 @@
     if (!(await checkAuth())) return;
 
     initAvatarUpload();
+    bindVocabTabs();
 
-    // Мобильное меню, если main.js не успел/отсутствует
+    // Мобильное меню на случай, если main.js не отработал
     const navToggle = $('navToggle');
     const mainNav = $('mainNav');
     if (navToggle && mainNav && !navToggle.dataset.bound) {
@@ -363,10 +362,21 @@
       });
     }
 
-    await Promise.all([
-      loadProfile(),
-      loadDashboard(),
-      loadVocabulary(),
-    ]);
+    await Promise.all([loadProfile(), loadDashboard(), loadVocabulary()]);
+
+    // Автообновление при возврате на страницу (вкладка/назад/Alt+Tab)
+    let lastRefresh = 0;
+    async function refreshAll() {
+      const now = Date.now();
+      if (now - lastRefresh < 800) return;
+      lastRefresh = now;
+      await Promise.all([loadProfile(), loadDashboard(), loadVocabulary()]);
+    }
+
+    window.addEventListener('focus', refreshAll);
+    window.addEventListener('pageshow', refreshAll);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshAll();
+    });
   });
 })();
