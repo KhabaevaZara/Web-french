@@ -144,13 +144,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		Value:  "",
 		Path:   "/",
 		MaxAge: -1,
-	})
-	writeJSON(w, 200, 
-	}
-	if hash.Valid && hash.String != "" {
-		return
-	}
-	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
+	})bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
 	if err != nil {
 		log.Printf("seed password: %v", err)
 		return
