@@ -156,13 +156,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 	var name, email, level string
 	var progress int
-func setSessionCookie(w http.ResponseWriter, token string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
-		Value:    token,
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
+func setSessionCookie(w http.Re: http.SameSiteLaxMode,
 		MaxAge:   30 * 24 * 3600,
 	})
 }
