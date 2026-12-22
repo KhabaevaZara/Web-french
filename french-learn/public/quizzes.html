@@ -7,148 +7,190 @@
   <link rel="stylesheet" href="/css/main.css?v=1797893292">
 
   <style>
-/* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
-.header-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 32px;
-  gap: 16px;
-  max-width: 1320px;
-  margin: 0 auto;
+/* ===================== ЕДИНАЯ ШАПКА ===================== */
+.header-inner { display:flex; justify-content:space-between; align-items:center; padding:14px 32px; gap:16px; max-width:1320px; margin:0 auto; }
+.logo { display:flex; align-items:center; font-family:var(--font-heading); font-size:24px; font-weight:700; gap:10px; color:var(--color-green-accent); flex-shrink:0; text-decoration:none; }
+.eiffel-icon { width:26px; height:32px; color:var(--color-green-accent); filter:drop-shadow(0 2px 4px rgba(132,162,130,.3)); flex-shrink:0; }
+.nav-toggle { display:none; background:var(--color-pink); border:1px solid var(--color-pink-deep); color:var(--primary-text); padding:8px 14px; border-radius:10px; font-size:18px; cursor:pointer; }
+.main-nav ul { display:flex; flex-wrap:wrap; gap:6px; font-size:13.5px; font-weight:500; }
+.main-nav a { display:inline-block; padding:6px 12px; border-radius:999px; color:var(--light-text); transition:.2s; text-decoration:none; }
+.main-nav a:hover { background:var(--color-pink); color:var(--primary-text); }
+.main-nav a.is-active, .main-nav a.active, .main-nav li.active a { background:rgba(184,207,179,.45); border:1px solid var(--color-dark-green); color:var(--primary-text); font-weight:600; }
+.header-buttons { display:flex; gap:8px; flex-shrink:0; align-items:center; }
+.header-buttons .btn { padding:8px 16px; font-size:13px; border-radius:999px; text-decoration:none; }
+@media (max-width:920px) {
+  .nav-toggle { display:inline-flex; }
+  .header-buttons { display:none; }
+  .main-nav { position:absolute; top:100%; left:0; right:0; background:var(--color-cream); border-bottom:1px solid var(--glass-border); max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .main-nav.open { max-height:520px; }
+  .main-nav ul { flex-direction:column; padding:16px 32px; }
 }
-.logo {
-  display: flex;
-  align-items: center;
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 700;
-  gap: 10px;
-  color: var(--color-green-accent);
-  flex-shrink: 0;
-  text-decoration: none;
+/* Аватар */
+.auth-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; display:inline-block; vertical-align:middle; border:2px solid var(--color-pink-deep); background:#fff; margin-right:6px; }
+.auth-avatar-link { display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:50%; text-decoration:none; background:transparent; }
+.auth-avatar-link.btn { padding:4px; border:1.5px solid var(--color-dark-green); background:rgba(255,255,255,.55); }
+.auth-avatar-link .auth-avatar { margin-right:0; }
+.auth-link--name { display:inline-flex; align-items:center; gap:6px; }
+.btn.auth-btn-with-avatar { display:inline-flex; align-items:center; gap:6px; padding-left:6px; }
+.profile-hero__avatar img { width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid var(--color-pink-deep); background:#fff; display:block; }
+.profile-hero__avatar .btn { position:static; margin-top:8px; }
+.profile-hero__avatar { display:flex; flex-direction:column; align-items:center; gap:8px; position:relative; }
+
+/* ===================== ВИКТОРИНЫ ===================== */
+.quizzes-section { max-width:1120px; margin:0 auto; }
+.category-tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:28px; }
+.category-tabs .tab-btn {
+  padding:8px 16px; border-radius:999px;
+  background:rgba(255,255,255,.7); border:1.5px solid var(--glass-border);
+  color:var(--light-text); font-weight:600; font-size:13.5px;
+  transition:.2s; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
 }
-.eiffel-icon {
-  width: 26px;
-  height: 32px;
-  color: var(--color-green-accent);
-  filter: drop-shadow(0 2px 4px rgba(132, 162, 130, .3));
-  flex-shrink: 0;
+.category-tabs .tab-btn:hover { background:var(--color-pink); color:var(--primary-text); border-color:var(--color-dark-green); }
+.category-tabs .tab-btn.is-active { background:var(--color-light-green); border-color:var(--color-dark-green); color:var(--primary-text); box-shadow:0 4px 12px rgba(132,162,130,.25); }
+.tab-count { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 6px; border-radius:999px; background:rgba(255,255,255,.75); font-size:11.5px; font-weight:700; color:var(--color-green-accent); }
+.tab-btn.is-active .tab-count { background:#fff; color:var(--color-dark-green); }
+
+.quizzes-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:22px; }
+
+/* Переопределяем старые .quiz-card из main.css */
+.quiz-card {
+  position:relative;
+  display:flex; flex-direction:column; align-items:stretch;
+  text-align:left;
+  background:rgba(255,255,255,.88);
+  border:1px solid var(--glass-border);
+  border-radius:24px;
+  padding:22px 24px 24px;
+  gap:12px;
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  cursor:pointer;
+  overflow:hidden;
+  box-shadow:0 10px 26px rgba(132,162,130,.1);
 }
-.nav-toggle {
-  display: none;
-  background: var(--color-pink);
-  border: 1px solid var(--color-pink-deep);
-  color: var(--primary-text);
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 18px;
-  cursor: pointer;
+.quiz-card::before {
+  content:""; position:absolute; top:0; left:0; right:0; height:5px;
+  background:linear-gradient(90deg, #EAC2CF, #B8CFB3);
+  opacity:.9;
 }
-.main-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.main-nav a {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--light-text);
-  transition: .2s;
-  text-decoration: none;
-}
-.main-nav a:hover { background: var(--color-pink); color: var(--primary-text); }
-.main-nav a.is-active,
-.main-nav a.active,
-.main-nav li.active a {
-  background: rgba(184, 207, 179, .45);
-  border: 1px solid var(--color-dark-green);
-  color: var(--primary-text);
-  font-weight: 600;
-}
-.header-buttons {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  align-items: center;
-}
-.header-buttons .btn {
-  padding: 8px 16px;
-  font-size: 13px;
-  border-radius: 999px;
-  text-decoration: none;
+.quiz-card[data-category="culture"]::before { background:linear-gradient(90deg, #84A282, #B8CFB3); }
+.quiz-card[data-category="history"]::before { background:linear-gradient(90deg, #E8A838, #EAC2CF); }
+.quiz-card[data-category="geography"]::before { background:linear-gradient(90deg, #5A8053, #84A282); }
+.quiz-card[data-category="cuisine"]::before,
+.quiz-card[data-category="etiquette"]::before,
+.quiz-card[data-category="sport"]::before { background:linear-gradient(90deg, #EAC2CF, #F6E2E9); }
+.quiz-card:hover {
+  transform:translateY(-5px);
+  box-shadow:0 18px 38px rgba(132,162,130,.22);
+  border-color:var(--color-dark-green);
+  background:rgba(255,255,255,.98);
 }
 
-@media (max-width: 920px) {
-  .nav-toggle { display: inline-flex; }
-  .header-buttons { display: none; }
-  .main-nav {
-    position: absolute;
-    top: 100%; left: 0; right: 0;
-    background: var(--color-cream);
-    border-bottom: 1px solid var(--glass-border);
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height .35s ease;
-  }
-  .main-nav.open { max-height: 520px; }
-  .main-nav ul { flex-direction: column; padding: 16px 32px; }
+.quiz-card__head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-top:4px; }
+
+/* Место под картинку: пустое, с пунктирной рамкой */
+.quiz-card__thumb {
+  width:64px; height:64px;
+  border-radius:16px;
+  background:#fff;
+  border:1px solid var(--glass-border);
+  overflow:hidden;
+  flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 10px rgba(132,162,130,.16);
+}
+.quiz-card__img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; user-select:none; }
+.quiz-card__thumb.is-empty {
+  background:rgba(184,207,179,.12);
+  border:1.5px dashed var(--glass-border);
+  box-shadow:none;
+}
+.quiz-card__thumb.is-empty::after {
+  content:"img";
+  font-size:11px; font-weight:700;
+  color:var(--light-text); opacity:.55; letter-spacing:.5px;
 }
 
-/* ===================== АВАТАР В ШАПКЕ ===================== */
-.auth-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: inline-block;
-  vertical-align: middle;
-  border: 2px solid var(--color-pink-deep);
-  background: #fff;
-  margin-right: 6px;
-}
+.quiz-card__badges { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
+.badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.3px; }
+.badge--cat { background:rgba(255,255,255,.75); border:1px solid var(--glass-border); color:var(--light-text); }
+.badge--time { border:1px solid var(--color-dark-green); background:rgba(184,207,179,.35); color:var(--color-green-accent); }
 
-.auth-link--name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
+.quiz-card__title { font-family:var(--font-heading); font-size:20px; font-weight:700; color:var(--primary-text); line-height:1.25; }
+.quiz-card__desc { font-size:13.5px; color:var(--light-text); line-height:1.5; flex:1; }
+.quiz-card__meta { display:flex; flex-wrap:wrap; gap:8px 14px; font-size:12.5px; color:var(--light-text); padding-top:10px; border-top:1px dashed var(--glass-border); }
+.quiz-card__meta span { display:inline-flex; align-items:center; gap:5px; }
+.meta-icon { width:15px; height:15px; object-fit:contain; display:inline-block; vertical-align:-2px; flex-shrink:0; }
+.quiz-card__best { color:var(--color-green-accent); font-weight:700; }
 
-.btn.auth-btn-with-avatar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 6px;
-}
+.quiz-card__footer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px; }
+.quiz-card__btn { width:100%; padding:11px 20px; font-size:14px; border-radius:999px; justify-content:center; }
+.quiz-card__btn .arrow { font-size:15px; transition:transform .2s; }
+.quiz-card:hover .quiz-card__btn .arrow { transform:translateX(3px); }
 
-/* Аватар в профиле */
-.profile-hero__avatar img {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid var(--color-pink-deep);
-  background: #fff;
-  display: block;
-}
+/* Runner */
+.quiz-runner { max-width:760px; margin:0 auto; padding:28px 30px; background:rgba(255,255,255,.9); border-radius:28px; border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); }
+.quiz-runner__top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.runner-back { font-size:13px; font-weight:600; color:var(--color-green-accent); background:none; border:none; cursor:pointer; padding:6px 10px; border-radius:999px; transition:.2s; }
+.runner-back:hover { background:var(--color-pink); color:var(--primary-text); }
+.quiz-runner__header { display:flex; justify-content:space-between; font-size:13px; color:var(--light-text); margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--glass-border); font-weight:600; gap:10px; flex-wrap:wrap; }
+.quiz-timer { font-family:monospace; color:var(--error); font-size:15px; font-weight:700; }
+.quiz-timer.is-warning { animation:pulse .8s infinite; }
+.quiz-points { color:var(--color-green-accent); font-size:15px; font-weight:700; }
+@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
 
-.profile-hero__avatar .btn {
-  position: static;
-  margin-top: 8px;
-}
+.quiz-progress { height:8px; border-radius:999px; background:rgba(184,207,179,.35); overflow:hidden; margin-bottom:16px; }
+.quiz-progress__fill { height:100%; border-radius:999px; background:var(--btn-gradient); transition:width .3s ease; }
 
-.profile-hero__avatar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  position: relative;
+.quiz-question__num { display:inline-flex; align-items:center; justify-content:center; padding:4px 12px; border-radius:999px; background:rgba(184,207,179,.35); border:1px solid var(--glass-border); font-size:12px; font-weight:700; color:var(--color-green-accent); margin-bottom:10px; }
+.quiz-question__text { font-family:var(--font-heading); font-size:23px; margin-bottom:20px; line-height:1.35; color:var(--primary-text); }
+.quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin-bottom:22px; }
+.quiz-options button {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px; border-radius:16px;
+  background:rgba(255,255,255,.75);
+  border:1.5px solid var(--glass-border);
+  font-size:14.5px; text-align:left; cursor:pointer;
+  transition:.18s ease; font-weight:500; color:var(--primary-text);
 }
+.quiz-options button:hover:not(:disabled) { background:var(--color-pink); border-color:var(--color-dark-green); }
+.quiz-options button:disabled { cursor:default; }
+.quiz-options button .opt-key { width:28px; height:28px; border-radius:50%; background:var(--color-light-green); color:var(--primary-text); font-weight:700; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.quiz-options button.is-correct { background:rgba(184,207,179,.75); border-color:var(--success); color:var(--success); font-weight:600; }
+.quiz-options button.is-correct .opt-key { background:var(--success); color:#fff; }
+.quiz-options button.is-wrong { background:rgba(209,73,91,.15); border-color:var(--error); color:var(--error); }
+.quiz-options button.is-wrong .opt-key { background:var(--error); color:#fff; }
 
-</style>
+/* Result */
+.quiz-result { max-width:760px; margin:0 auto; padding:36px 32px; text-align:center; background:rgba(255,255,255,.92); border-radius:28px; border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); display:block; }
+.quiz-result__label { font-size:12px; text-transform:uppercase; letter-spacing:1.5px; font-weight:700; color:var(--color-green-accent); margin-bottom:8px; }
+.quiz-result__score { font-family:var(--font-heading); font-size:56px; font-weight:700; color:var(--color-green-accent); line-height:1.1; margin:8px 0; }
+.quiz-result__sub { font-size:14px; color:var(--light-text); margin-bottom:16px; }
+.quiz-result__bar { max-width:420px; margin:0 auto 20px; }
+.quiz-result__verdict { font-size:15px; font-weight:600; color:var(--primary-text); margin-bottom:22px; }
+.quiz-result__actions { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:26px; }
+
+.quiz-review { text-align:left; border-top:1px dashed var(--glass-border); padding-top:20px; }
+.quiz-review h3 { font-family:var(--font-heading); font-size:18px; margin-bottom:12px; text-align:center; }
+.quiz-review__list { display:flex; flex-direction:column; gap:10px; }
+.quiz-review__item { padding:12px 16px; border-radius:14px; border:1px solid var(--glass-border); background:rgba(255,255,255,.75); font-size:14px; line-height:1.45; }
+.quiz-review__item.is-ok { border-left:4px solid var(--success); background:rgba(184,207,179,.22); }
+.quiz-review__item.is-bad { border-left:4px solid var(--error); background:rgba(209,73,91,.08); }
+.quiz-review__q { font-weight:600; margin-bottom:4px; }
+.quiz-review__ans { font-size:13px; color:var(--light-text); }
+.quiz-review__ans .wrong { color:var(--error); text-decoration:line-through; }
+.quiz-review__ans .right { color:var(--success); font-weight:700; }
+
+.quizzes-empty { grid-column:1 / -1; text-align:center; padding:40px 20px; color:var(--light-text); background:rgba(255,255,255,.7); border:1px dashed var(--glass-border); border-radius:20px; }
+
+@media (max-width:700px) {
+  .quizzes-grid { grid-template-columns:1fr; }
+  .quiz-options { grid-template-columns:1fr; }
+  .quiz-runner { padding:20px 16px; }
+  .quiz-question__text { font-size:19px; }
+  .quiz-result { padding:24px 16px; }
+  .quiz-result__score { font-size:44px; }
+}
+  </style>
 </head>
 <body data-page="quizzes">
   <header class="site-header">
@@ -185,7 +227,7 @@
       <ul>
         <li><a href="/index.html">Главная</a></li>
         <li><a href="/tests.html">Тесты</a></li>
-        <li><a href="/quizzes.html">Викторины</a></li>
+        <li><a href="/quizzes.html" class="is-active">Викторины</a></li>
         <li><a href="/games.html">Игры</a></li>
         <li><a href="/flashcards.html">Карточки</a></li>
         <li><a href="/phrase-games.html">Фразы</a></li>
@@ -209,59 +251,61 @@
     <h1 class="page-title">Викторины</h1>
     <p class="page-subtitle">Игровые формы проверки знаний с подсчётом баллов</p>
 
-    <section class="quiz-hub">
-      <div class="quiz-list" id="quiz-list" data-endpoint="/api/quizzes">
-        <article class="quiz-card" data-quiz-id="1">
-          <div class="quiz-card__icon">🏛️</div>
-          <h3 class="quiz-card__title">Культура Франции</h3>
-          <p class="quiz-card__meta">15 вопросов · 3 попытки</p>
-          <p class="quiz-card__best">Лучший результат: —</p>
-          <button class="btn btn--primary" data-start-quiz="1">Играть</button>
-        </article>
-
-        <article class="quiz-card" data-quiz-id="2">
-          <div class="quiz-card__icon">🍽️</div>
-          <h3 class="quiz-card__title">Французская кухня</h3>
-          <p class="quiz-card__meta">12 вопросов · 3 попытки</p>
-          <p class="quiz-card__best">Лучший результат: —</p>
-          <button class="btn btn--primary" data-start-quiz="2">Играть</button>
-        </article>
-
-        <article class="quiz-card" data-quiz-id="3">
-          <div class="quiz-card__icon">🗼</div>
-          <h3 class="quiz-card__title">Париж и его районы</h3>
-          <p class="quiz-card__meta">10 вопросов · 3 попытки</p>
-          <p class="quiz-card__best">Лучший результат: —</p>
-          <button class="btn btn--primary" data-start-quiz="3">Играть</button>
-        </article>
-      </div>
-    </section>
-
-    <!-- Активная викторина -->
-    <section class="quiz-runner" id="quiz-runner" hidden>
-      <div class="quiz-runner__top">
-        <div class="quiz-timer" id="quiz-timer">⏱ 00:30</div>
-        <div class="quiz-points" id="quiz-points">Баллы: 0</div>
-        <div class="quiz-progress" id="quiz-progress">Вопрос 1 / 10</div>
+    <section class="quizzes-section">
+      <div class="category-tabs" id="quiz-tabs">
+        <button class="tab-btn is-active" data-cat="all">Все <span class="tab-count" data-count="all">0</span></button>
+        <button class="tab-btn" data-cat="culture">Культура и искусство <span class="tab-count" data-count="culture">0</span></button>
+        <button class="tab-btn" data-cat="history">История и общество <span class="tab-count" data-count="history">0</span></button>
+        <button class="tab-btn" data-cat="geography">География и города <span class="tab-count" data-count="geography">0</span></button>
+        <button class="tab-btn" data-cat="everyday">Повседневная жизнь <span class="tab-count" data-count="everyday">0</span></button>
       </div>
 
-      <div class="quiz-question" id="quiz-question">
-        <p class="quiz-question__text" data-quiz-question-text></p>
-        <div class="quiz-options" data-quiz-options></div>
+      <div class="quizzes-grid" id="quizzes-grid"></div>
+
+      <div id="quiz-runner-wrap" hidden>
+        <div class="quiz-runner">
+          <div class="quiz-runner__top">
+            <button class="runner-back" id="btn-quiz-back" type="button">← К списку викторин</button>
+            <div id="quiz-runner-title" style="font-family:var(--font-heading);font-size:16px;font-weight:700;"></div>
+          </div>
+          <div class="quiz-progress">
+            <div class="quiz-progress__fill" id="quiz-progress-fill" style="width:0%"></div>
+          </div>
+          <div class="quiz-runner__header">
+            <span id="quiz-counter">Вопрос 1 из 5</span>
+            <span class="quiz-timer" id="quiz-timer">00:30</span>
+            <span class="quiz-points" id="quiz-points">Очки: 0</span>
+          </div>
+          <div class="quiz-question">
+            <div class="quiz-question__num" id="quiz-qnum">Вопрос 1</div>
+            <div class="quiz-question__text" id="quiz-question">…</div>
+            <div class="quiz-options" id="quiz-options"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="quiz-runner__footer">
-        
+      <div id="quiz-result-wrap" hidden>
+        <div class="quiz-result">
+          <div class="quiz-result__label">Результат викторины</div>
+          <h2 id="quiz-result-title" style="font-family:var(--font-heading);font-size:22px;margin-bottom:4px;"></h2>
+          <div class="quiz-result__score" id="quiz-result-score">0</div>
+          <div class="quiz-result__sub" id="quiz-result-sub">из 0 очков</div>
+          <div class="quiz-result__bar">
+            <div class="quiz-progress">
+              <div class="quiz-progress__fill" id="quiz-result-bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="quiz-result__verdict" id="quiz-result-verdict"></div>
+          <div class="quiz-result__actions">
+            <button class="btn btn--primary" id="btn-quiz-retry" type="button">Играть ещё раз</button>
+            <button class="btn btn--ghost" id="btn-quiz-result-back" type="button">К списку викторин</button>
+          </div>
+          <div class="quiz-review" id="quiz-review" hidden>
+            <h3>Разбор ответов</h3>
+            <div class="quiz-review__list" id="quiz-review-list"></div>
+          </div>
+        </div>
       </div>
-    </section>
-
-    <!-- Итог -->
-    <section class="quiz-result" id="quiz-result" hidden>
-      <h2>Викторина завершена!</h2>
-      <p class="quiz-result__score" id="quiz-result-score">0 баллов</p>
-      <p class="quiz-result__rank" id="quiz-result-rank"></p>
-      <button class="btn btn--primary" id="btn-quiz-retry">Ещё раз</button>
-      <a class="btn btn--ghost" href="/quizzes.html">К списку викторин</a>
     </section>
   </main>
 
