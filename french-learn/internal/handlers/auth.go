@@ -142,12 +142,6 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:   "session",
 		Value:  "",
-		Path:   "/",
-		MaxAge: -1
-	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
-		log.Printf("seed password: %v", err)
-		return
-	}
 	log.Println("→ seed user: ivan@example.com / password")
 }
 
