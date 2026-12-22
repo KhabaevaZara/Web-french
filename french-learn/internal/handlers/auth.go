@@ -86,7 +86,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		"email": body.Email,
 	})
 }
-
-func Login(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-
