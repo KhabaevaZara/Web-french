@@ -57,13 +57,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
-	}
-
-	res, err := DB.Exec(`
-		INSERT INTO users (name, email, password_hash, level, level_progress)
-		VALUES (?, ?, ?, 'A1', 0)
-	`, body.Name, body.Email, string(hash))
-	if err != nil {
-		if strings.Contains(err.Error(), "UNIQUE") {
-			writeError(w, 400, "email already registered")
-			retur
