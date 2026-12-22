@@ -143,12 +143,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		Name:   "session",
 		Value:  "",
 		Path:   "/",
-		MaxAge: -1,
-	})bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
-	if err != nil {
-		log.Printf("seed password: %v", err)
-		return
-	}
+		MaxAge: -1
 	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
 		log.Printf("seed password: %v", err)
 		return
