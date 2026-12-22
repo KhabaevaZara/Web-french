@@ -131,7 +131,7 @@
       gap: 16px;
       padding: 56px 40px 56px 56px;
       position: relative;
-      min-height: 560px;
+      min-height: 660px;
       border-radius: 36px;
       overflow: hidden;
       margin-top: 24px;
@@ -177,14 +177,14 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      padding-right: 140px;
+      padding-right: 20px;
     }
 
     /* Надпись в пустом пространстве между текстом и башней */
     .cursive-note {
       position: absolute;
-      right: 520px;
-      bottom: 96px;
+      right: 440px;
+      bottom: 110px;
       font-family: var(--font-cursive);
       font-size: 26px;
       color: var(--color-green-accent);
@@ -195,12 +195,12 @@
       pointer-events: none;
     }
 
-    /* Правая колонка: 3D Эйфелева башня (увеличена) */
+    /* Правая колонка: вытянутая по вертикали 3D Эйфелева башня */
     .hero-visual {
       position: relative;
       z-index: 2;
-      width: 480px;
-      height: 520px;
+      width: 420px;
+      height: 660px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -501,8 +501,8 @@
 
     /* ================= RESPONSIVE ================= */
     @media (max-width: 1200px) {
-      .hero-visual { width: 400px; height: 440px; }
-      .cursive-note { right: 420px; bottom: 90px; font-size: 22px; }
+      .hero-visual { width: 360px; height: 560px; }
+      .cursive-note { right: 390px; bottom: 100px; font-size: 22px; }
     }
 
     @media (max-width: 1100px) {
@@ -513,12 +513,13 @@
         text-align: center;
         padding: 44px 28px;
         gap: 24px;
+        min-height: 0;
       }
       .hero-content { max-width: 100%; flex: 1 1 auto; }
       .hero-desc { margin-inline: auto; }
       .hero-cta { justify-content: center; padding-right: 0; }
       .hero-title .cursive { left: 50%; transform: translateX(-50%) rotate(-5deg); }
-      .hero-visual { width: 320px; height: 380px; margin-left: 0; }
+      .hero-visual { width: 300px; height: 465px; margin-left: 0; }
 
       .cursive-note {
         position: static;
@@ -548,11 +549,11 @@
       .container, .header-inner { padding-inline: 18px; }
       .flashcards-area { width: 100%; transform: scale(0.88); }
       .quote-card { width: 100%; }
-      .hero-visual { width: 260px; height: 310px; }
+      .hero-visual { width: 240px; height: 372px; }
       .cursive-note { font-size: 18px; }
       .eiffel-caption { font-size: 16px; bottom: 0; }
     }
-  
+
 /* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
 .header-inner {
   display: flex;
@@ -780,7 +781,7 @@
 
         <div class="hero-visual" aria-hidden="true">
           <div class="eiffel-stage">
-            <canvas id="realisticEiffel" width="680" height="860"></canvas>
+            <canvas id="realisticEiffel" width="620" height="960"></canvas>
             <span class="eiffel-caption">Paris t'attend</span>
           </div>
         </div>
@@ -1056,6 +1057,7 @@
 
     // ======================================================
     // Реалистичная 3D-Эйфелева башня (вращение 360°)
+    // Вытянута по вертикали (scaleX < scaleY)
     // ======================================================
     (function () {
       const canvas = document.getElementById('realisticEiffel');
@@ -1106,8 +1108,13 @@
 
         const fov = 950;
         const scale = fov / (fov + rz + 260);
-        const screenX = W / 2 + rx * scale * 2.15;
-        const screenY = H * 0.91 - y * scale * 2.15;
+
+        // Горизонтальный масштаб уже, вертикальный — заметно выше
+        const scaleX = 2.0;
+        const scaleY = 2.85;
+
+        const screenX = W / 2 + rx * scale * scaleX;
+        const screenY = H * 0.94 - y * scale * scaleY;
         return { x: screenX, y: screenY, z: rz, scale };
       }
 
