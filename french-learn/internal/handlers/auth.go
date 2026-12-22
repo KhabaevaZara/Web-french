@@ -125,12 +125,5 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
-	}
-	setSessionCookie(w, token)
-
-	writeJSON(w, 200, map[string]interface{}{
-		"id":    id,
-// IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
-func IsAuthenticated(r *http.Request) bool {
-	return getCurrentUserID(r) > 0
+	}eturn getCurrentUserID(r) > 0
 }
