@@ -89,41 +89,4 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 func Login(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Email    string `json:"email"`
-		Password string `json:"password"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		writeError(w, 400, "bad json")
-		return
-	}
-	body.Email = strings.ToLower(strings.TrimSpace(body.Email))
 
-	var id int
-	var name string
-	var hash sql.NullString
-	err := DB.QueryRow(`
-		SELECT id, name, password_hash FROM users WHERE email = ?
-	`, body.Email).Scan(&id, &name, &hash)
-	if err == sql.ErrNoRows {
-		writeError(w, 401, "invalid credentials")
-		return
-	}
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
-	}
-	if !hash.Valid || hash.String == "" {
-		writeError(w, 401, "invalid credentials")
-		return
-	}
-	if err := bcrypt.CompareHashAndPassword([]byte(hash.String), []byte(body.Password)); err != nil {
-		writeError(w, 401, "invalid credentials")
-		return
-	}
-
-	token, err := createSession(id)
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
-	}eturn getCurrentUserID(r) > 0
-}
