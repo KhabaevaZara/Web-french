@@ -30,7 +30,3 @@ func AuthMiddleware(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
-
-func Register(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Name     string
