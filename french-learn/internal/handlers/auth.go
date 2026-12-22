@@ -121,8 +121,4 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := createSession(id)
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
-	}
+	
