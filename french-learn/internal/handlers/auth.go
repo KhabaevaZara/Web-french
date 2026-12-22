@@ -72,7 +72,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, _ := res.LastInsertId()
-
-	token, err := createSession(int(id))
-	if err != nil {
-		writeError(w, 500, err.Error())
