@@ -187,8 +187,3 @@ func createSession(userID int) (string, error) {
 	`, token, userID)
 	return token, err
 }
-
-func setSessionCookie(w http.ResponseWriter, token string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
-		Valu
