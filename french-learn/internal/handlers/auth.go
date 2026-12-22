@@ -174,9 +174,3 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		"level_progress": progress,
 	})
 }
-
-func createSession(userID int) (string, error) {
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
