@@ -166,12 +166,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]interface{}{
 		"authenticated":  true,
-		"id":             uid,nt) (string, error) {
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	token := hex.EncodeToString(b)
+		"id":             uid,nt) (strioString(b)
 	_, err := DB.Exec(`
 		INSERT INTO sessions (token, user_id, expires_at)
 		VALUES (?, ?, datetime('now', '+30 days'))
