@@ -146,20 +146,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge: -1,
 	})
 	writeJSON(w, 200, map[string]bool{"ok": true})
-}
 
-func Me(w http.ResponseWriter, r *http.Request) {
-	uid := getCurrentUserID(r)
-	if uid == 0 {
-		writeJSON(w, 200, map[string]interface{}{"authenticated": false})
-		return
-	}
-	var name, email, level string
-	var progress int
-func setSessionCookie(w http.Re: http.SameSiteLaxMode,
-		MaxAge:   30 * 24 * 3600,
-	})
-}
 
 // EnsureSeedPassword — если у пользователя id=1 нет пароля (старая БД),
 // ставит пароль "password". Вызывается из main при старте.
