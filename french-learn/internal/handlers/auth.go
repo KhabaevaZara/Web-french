@@ -52,8 +52,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "password must be at least 6 characters")
 		return
 	}
-
-	hash, err := bcrypt.GenerateFromPassword([]byte(body.Password), bcrypt.DefaultCost)
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
