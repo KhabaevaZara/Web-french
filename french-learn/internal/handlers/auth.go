@@ -154,7 +154,3 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]interface{}{"authenticated": false})
 		return
 	}
-	var name, email, level string
-	var progress int
-	var avatar sql.NullString
-	err := DB.QueryRow(`
