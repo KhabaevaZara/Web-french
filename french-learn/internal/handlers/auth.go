@@ -213,13 +213,7 @@ func EnsureSeedPassword() {
 	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
 	if err != nil {
 		log.Printf("seed password: %v", err)
-		return
-	}
-	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
-		log.Printf("seed password: %v", err)
-		return
-	}
-	log.Println("→ seed user: ivan@example.com / password")
+		returnample.com / password")
 }
 
 // IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
