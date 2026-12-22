@@ -16,6 +16,7 @@ type testSummary struct {
 	Description   string `json:"description"`
 	QuestionCount int    `json:"question_count"`
 	BestScore     *int   `json:"best_score"`
+	BestTotal     int    `json:"best_total"`
 	AttemptsCount int    `json:"attempts_count"`
 }
 
@@ -30,6 +31,7 @@ type testDetail struct {
 	Title       string         `json:"title"`
 	Category    string         `json:"category"`
 	Level       string         `json:"level"`
+	Icon        string         `json:"icon"`
 	Description string         `json:"description"`
 	Total       int            `json:"total"`
 	Questions   []testQuestion `json:"questions"`
@@ -41,18 +43,25 @@ func ListTests(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := DB.Query(`
 		SELECT t.id, t.title, t.category, t.level,
-		       COALESCE(t.icon,'📝'), COALESCE(t.description,''),
+		       COALESCE(t.icon,''), COALESCE(t.description,''),
 		       COUNT(q.id) AS qc,
-		       COALESCE((SELECT MAX(a.score) FROM test_attempts a
-		                 WHERE a.test_id = t.id AND a.user_id = ?), -1) AS best,
+		       COALESCE((SELECT a.score FROM test_attempts a
+		                 WHERE a.test_id = t.id AND a.user_id = ?
+		                   AND a.total = (SELECT COUNT(*) FROM test_questions q2 WHERE q2.test_id = t.id)
+		                 ORDER BY a.score DESC, a.created_at DESC LIMIT 1), -1) AS best_score,
+		       COALESCE((SELECT a.total FROM test_attempts a
+		                 WHERE a.test_id = t.id AND a.user_id = ?
+		                   AND a.total = (SELECT COUNT(*) FROM test_questions q2 WHERE q2.test_id = t.id)
+		                 ORDER BY a.score DESC, a.created_at DESC LIMIT 1), 0) AS best_total,
 		       COALESCE((SELECT COUNT(*) FROM test_attempts a
-		                 WHERE a.test_id = t.id AND a.user_id = ?), 0) AS attempts
+		                 WHERE a.test_id = t.id AND a.user_id = ?
+		                   AND a.total = (SELECT COUNT(*) FROM test_questions q2 WHERE q2.test_id = t.id)), 0) AS attempts
 		FROM tests t
 		LEFT JOIN test_questions q ON q.test_id = t.id
 		WHERE (? = '' OR t.category = ?)
 		GROUP BY t.id
 		ORDER BY t.id
-	`, uid, uid, category, category)
+	`, uid, uid, uid, category, category)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -65,7 +74,8 @@ func ListTests(w http.ResponseWriter, r *http.Request) {
 		var best int
 		if err := rows.Scan(
 			&t.ID, &t.Title, &t.Category, &t.Level,
-			&t.Icon, &t.Description, &t.QuestionCount, &best, &t.AttemptsCount,
+			&t.Icon, &t.Description, &t.QuestionCount,
+			&best, &t.BestTotal, &t.AttemptsCount,
 		); err != nil {
 			writeError(w, 500, err.Error())
 			return
@@ -83,9 +93,9 @@ func GetTest(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	var t testDetail
 	err := DB.QueryRow(`
-		SELECT id, title, category, level, COALESCE(description,'')
+		SELECT id, title, category, level, COALESCE(icon,''), COALESCE(description,'')
 		FROM tests WHERE id = ?
-	`, id).Scan(&t.ID, &t.Title, &t.Category, &t.Level, &t.Description)
+	`, id).Scan(&t.ID, &t.Title, &t.Category, &t.Level, &t.Icon, &t.Description)
 	if err == sql.ErrNoRows {
 		writeError(w, 404, "test not found")
 		return

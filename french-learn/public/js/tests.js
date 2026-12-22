@@ -10,6 +10,14 @@
     listening: 'Аудирование',
   };
 
+  const FALLBACK_IMG = '/media/tools/tests.png';
+  const ICONS = {
+    questions: '/media/tests/meta-questions.png',
+    time: '/media/tests/meta-time.png',
+    attempts: '/media/tests/meta-attempts.png',
+    best: '/media/tests/meta-best.png',
+  };
+
   const state = {
     tests: [],
     category: 'all',
@@ -30,7 +38,19 @@
     return Math.max(1, Math.ceil((count || 1) * 0.6));
   }
 
-  // ==================== Список ====================
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function imageUrl(test) {
+    if (test.icon && /^(\/|https?:)/.test(test.icon)) return test.icon;
+    if (test.icon) return `/media/tests/${test.icon}.png`;
+    return FALLBACK_IMG;
+  }
 
   async function loadTests() {
     const grid = $('tests-grid');
@@ -78,24 +98,33 @@
       card.dataset.category = t.category || '';
       card.dataset.id = String(t.id);
 
-      const bestHtml = (t.best_score != null && t.question_count > 0)
-        ? `<span class="test-card__best">🏆 Лучший: ${t.best_score} / ${t.question_count}</span>`
+      const img = imageUrl(t);
+      const qCount = t.question_count || 0;
+      const bestTotal = (t.best_total && t.best_total > 0) ? t.best_total : qCount;
+      const validBest = (t.best_score != null && bestTotal > 0 && t.best_score <= bestTotal);
+
+      const bestHtml = validBest
+        ? `<span class="test-card__best"><img class="meta-icon" src="${ICONS.best}" alt=""> Лучший: ${t.best_score} / ${bestTotal}</span>`
         : '';
 
       card.innerHTML = `
         <div class="test-card__head">
-          <div class="test-card__icon">${t.icon || '📝'}</div>
+          <div class="test-card__thumb">
+            <img class="test-card__img" src="${escapeHtml(img)}" alt=""
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='${FALLBACK_IMG}';">
+          </div>
           <div class="test-card__badges">
-            <span class="badge badge--level ${levelClass(t.level)}">${t.level || 'A1'}</span>
-            <span class="badge badge--cat">${CAT_LABEL[t.category] || t.category || 'Тест'}</span>
+            <span class="badge badge--level ${levelClass(t.level)}">${escapeHtml(t.level || 'A1')}</span>
+            <span class="badge badge--cat">${escapeHtml(CAT_LABEL[t.category] || t.category || 'Тест')}</span>
           </div>
         </div>
         <h3 class="test-card__title">${escapeHtml(t.title)}</h3>
         <p class="test-card__desc">${escapeHtml(t.description || 'Проверьте знания по теме.')}</p>
         <div class="test-card__meta">
-          <span>📋 ${t.question_count} вопросов</span>
-          <span>⏱ ~${estMinutes(t.question_count)} мин</span>
-          ${t.attempts_count ? `<span>🔄 Попыток: ${t.attempts_count}</span>` : ''}
+          <span><img class="meta-icon" src="${ICONS.questions}" alt=""> ${qCount} вопросов</span>
+          <span><img class="meta-icon" src="${ICONS.time}" alt=""> ~${estMinutes(qCount)} мин</span>
+          ${t.attempts_count ? `<span><img class="meta-icon" src="${ICONS.attempts}" alt=""> Попыток: ${t.attempts_count}</span>` : ''}
           ${bestHtml}
         </div>
         <div class="test-card__footer">
@@ -114,16 +143,6 @@
       grid.appendChild(card);
     });
   }
-
-  function escapeHtml(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  // ==================== Прохождение ====================
 
   async function startTest(id) {
     try {
@@ -153,8 +172,8 @@
     const test = state.currentTest;
     $('runner-title-small').textContent = test.title || '';
     $('runner-badges').innerHTML = `
-      <span class="badge badge--level ${levelClass(test.level)}">${test.level || 'A1'}</span>
-      <span class="badge badge--cat">${CAT_LABEL[test.category] || test.category || 'Тест'}</span>
+      <span class="badge badge--level ${levelClass(test.level)}">${escapeHtml(test.level || 'A1')}</span>
+      <span class="badge badge--cat">${escapeHtml(CAT_LABEL[test.category] || test.category || 'Тест')}</span>
     `;
   }
 
@@ -179,7 +198,7 @@
     $('runner-qnum').textContent = `Вопрос ${state.index + 1}`;
     $('runner-question').textContent = q.text;
 
-    const pct = Math.round(((state.index) / total) * 100);
+    const pct = Math.round((state.index / total) * 100);
     $('runner-progress-fill').style.width = pct + '%';
 
     const ul = $('runner-options');
@@ -203,8 +222,7 @@
       ul.appendChild(li);
     });
 
-    const prevBtn = $('btn-runner-prev');
-    prevBtn.disabled = state.index === 0;
+    $('btn-runner-prev').disabled = state.index === 0;
 
     const nextBtn = $('btn-runner-next');
     const isLast = state.index === total - 1;
@@ -227,7 +245,6 @@
   function goNext() {
     const total = state.currentTest.questions.length;
     if (state.answers[state.index] == null) return;
-
     if (state.index < total - 1) {
       state.index++;
       renderQuestion();
@@ -235,8 +252,6 @@
       finishTest();
     }
   }
-
-  // ==================== Результат ====================
 
   async function finishTest() {
     const test = state.currentTest;
@@ -259,7 +274,6 @@
       await API.post(`/api/tests/${test.id}/submit`, { score, total });
     } catch (e) {
       console.error('submit:', e);
-      // даже если не сохранилось, покажем результат локально
     } finally {
       state.submitting = false;
       if (nextBtn) {
@@ -268,17 +282,17 @@
       }
     }
 
-    // Обновим лучший результат в списке локально и перезагрузим с сервера
-    const cardItem = state.tests.find((t) => t.id === test.id);
-    if (cardItem) {
-      cardItem.attempts_count = (cardItem.attempts_count || 0) + 1;
-      if (cardItem.best_score == null || score > cardItem.best_score) {
-        cardItem.best_score = score;
+    const item = state.tests.find((t) => t.id === test.id);
+    if (item) {
+      item.attempts_count = (item.attempts_count || 0) + 1;
+      if (item.best_score == null || score > item.best_score) {
+        item.best_score = score;
+        item.best_total = total;
       }
     }
 
     renderResult(test, score, total);
-    // Фоновое обновление списка, чтобы подтянуть актуальные данные с сервера
+
     API.get('/api/tests').then((data) => {
       if (data && data.tests) {
         state.tests = data.tests;
@@ -305,7 +319,6 @@
     else verdict = 'Есть над чем поработать. Повторите тему и пройдите тест ещё раз.';
     $('result-verdict').textContent = verdict;
 
-    // Разбор ответов
     const reviewWrap = $('result-review');
     const reviewList = $('result-review-list');
     reviewList.innerHTML = '';
@@ -335,8 +348,6 @@
     reviewWrap.hidden = false;
   }
 
-  // ==================== События ====================
-
   function bindEvents() {
     document.querySelectorAll('#test-tabs .tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -351,9 +362,7 @@
     $('btn-runner-next').addEventListener('click', goNext);
 
     $('btn-runner-back').addEventListener('click', () => {
-      if (confirm('Прервать тест? Результат не будет сохранён.')) {
-        showList();
-      }
+      if (confirm('Прервать тест? Результат не будет сохранён.')) showList();
     });
 
     $('btn-result-back').addEventListener('click', () => {
@@ -362,12 +371,9 @@
     });
 
     $('btn-result-retry').addEventListener('click', () => {
-      if (state.currentTest) {
-        startTest(state.currentTest.id);
-      }
+      if (state.currentTest) startTest(state.currentTest.id);
     });
 
-    // Клавиатура: 1..4 выбор варианта, Enter — далее
     document.addEventListener('keydown', (e) => {
       if ($('test-runner-wrap').hidden) return;
       const test = state.currentTest;
@@ -377,9 +383,7 @@
 
       if (/^[1-9]$/.test(e.key)) {
         const idx = parseInt(e.key, 10) - 1;
-        if (idx >= 0 && idx < (q.options || []).length) {
-          selectOption(idx);
-        }
+        if (idx >= 0 && idx < (q.options || []).length) selectOption(idx);
       } else if (e.key === 'Enter') {
         if (state.answers[state.index] != null) goNext();
       } else if (e.key === 'ArrowLeft') {
