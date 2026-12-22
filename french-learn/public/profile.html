@@ -7,148 +7,264 @@
   <link rel="stylesheet" href="/css/main.css?v=1797893292">
 
   <style>
-/* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
-/* ===================== АВАТАР В ШАПКЕ ===================== */
-.auth-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: inline-block;
-  vertical-align: middle;
-  border: 2px solid var(--color-pink-deep);
-  background: #fff;
-  margin-right: 6px;
+/* ===================== ЕДИНАЯ ШАПКА ===================== */
+.header-inner { display:flex; justify-content:space-between; align-items:center; padding:14px 32px; gap:16px; max-width:1320px; margin:0 auto; }
+.logo { display:flex; align-items:center; font-family:var(--font-heading); font-size:24px; font-weight:700; gap:10px; color:var(--color-green-accent); flex-shrink:0; text-decoration:none; }
+.eiffel-icon { width:26px; height:32px; color:var(--color-green-accent); filter:drop-shadow(0 2px 4px rgba(132,162,130,.3)); flex-shrink:0; }
+.nav-toggle { display:none; background:var(--color-pink); border:1px solid var(--color-pink-deep); color:var(--primary-text); padding:8px 14px; border-radius:10px; font-size:18px; cursor:pointer; }
+.main-nav ul { display:flex; flex-wrap:wrap; gap:6px; font-size:13.5px; font-weight:500; }
+.main-nav a { display:inline-block; padding:6px 12px; border-radius:999px; color:var(--light-text); transition:.2s; text-decoration:none; }
+.main-nav a:hover { background:var(--color-pink); color:var(--primary-text); }
+.main-nav a.is-active, .main-nav a.active, .main-nav li.active a { background:rgba(184,207,179,.45); border:1px solid var(--color-dark-green); color:var(--primary-text); font-weight:600; }
+.header-buttons { display:flex; gap:8px; flex-shrink:0; align-items:center; }
+.header-buttons .btn { padding:8px 16px; font-size:13px; border-radius:999px; text-decoration:none; }
+@media (max-width:920px) {
+  .nav-toggle { display:inline-flex; }
+  .header-buttons { display:none; }
+  .main-nav { position:absolute; top:100%; left:0; right:0; background:var(--color-cream); border-bottom:1px solid var(--glass-border); max-height:0; overflow:hidden; transition:max-height .35s ease; }
+  .main-nav.open { max-height:520px; }
+  .main-nav ul { flex-direction:column; padding:16px 32px; }
 }
 
-.auth-link--name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* ===================== АВАТАР В ШАПКЕ (без лишней обводки) ===================== */
+.auth-avatar-link, .auth-avatar-link.btn, .auth-avatar-link.btn-outline,
+.header-buttons .auth-avatar-link, .header-buttons .auth-avatar-link.btn, .header-buttons .auth-avatar-link.btn-outline {
+  padding:0 !important; margin:0 !important; border:none !important; outline:none !important;
+  background:transparent !important; box-shadow:none !important; border-radius:50% !important;
+  width:auto !important; height:auto !important; min-width:0 !important; min-height:0 !important;
+  line-height:0 !important; display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  transition:transform .2s ease;
+}
+.auth-avatar-link:hover { transform:scale(1.06); border:none !important; box-shadow:none !important; }
+.auth-avatar-link .auth-avatar, .auth-avatar-link.btn .auth-avatar {
+  margin:0 !important; width:28px !important; height:28px !important; border-radius:50% !important;
+  border:2px solid var(--color-pink-deep) !important; background:#fff; object-fit:cover; display:block;
 }
 
-.btn.auth-btn-with-avatar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 6px;
-}
+/* ===================== ПРОФИЛЬ ===================== */
+.profile-page { max-width:1120px; margin:0 auto; }
 
-/* Аватар в профиле */
-.profile-hero__avatar img {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid var(--color-pink-deep);
-  background: #fff;
-  display: block;
+.profile-hero {
+  display:grid;
+  grid-template-columns:auto minmax(0, 1fr) auto;
+  gap:28px;
+  align-items:center;
+  background:rgba(255,255,255,.88);
+  padding:28px 32px;
+  border-radius:28px;
+  box-shadow:var(--glass-shadow);
+  border:1px solid var(--glass-border);
+  margin-bottom:24px;
 }
-
-.profile-hero__avatar .btn {
-  position: static;
-  margin-top: 8px;
-}
-
 .profile-hero__avatar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  position: relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  position:relative;
+  flex-shrink:0;
 }
-.header-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 32px;
-  gap: 16px;
-  max-width: 1320px;
-  margin: 0 auto;
+.profile-hero__avatar img {
+  width:96px; height:96px; border-radius:50%; object-fit:cover;
+  border:3px solid var(--color-pink-deep); background:#fff; display:block;
+  box-shadow:0 6px 18px rgba(132,162,130,.18);
 }
-.logo {
-  display: flex;
-  align-items: center;
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 700;
-  gap: 10px;
-  color: var(--color-green-accent);
-  flex-shrink: 0;
-  text-decoration: none;
+/* Кнопка «Изменить» — статично под аватаром, без вылета и лишней обводки */
+.profile-hero__avatar .btn,
+.profile-edit-btn {
+  position:static !important;
+  left:auto !important;
+  bottom:auto !important;
+  transform:none !important;
+  margin:0 !important;
+  padding:7px 14px !important;
+  font-size:12.5px !important;
+  border-radius:999px !important;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  line-height:1.2;
+  white-space:nowrap;
+  background:rgba(255,255,255,.75) !important;
+  border:1.5px solid var(--color-dark-green) !important;
+  color:var(--color-green-accent) !important;
+  box-shadow:none !important;
 }
-.eiffel-icon {
-  width: 26px;
-  height: 32px;
-  color: var(--color-green-accent);
-  filter: drop-shadow(0 2px 4px rgba(132, 162, 130, .3));
-  flex-shrink: 0;
+.profile-edit-btn:hover { background:var(--color-pink) !important; color:var(--primary-text) !important; }
+.btn__icon { width:16px; height:16px; object-fit:contain; display:inline-block; flex-shrink:0; }
+
+.profile-hero__info h2 { font-family:var(--font-heading); font-size:26px; margin-bottom:4px; color:var(--primary-text); }
+.profile-hero__email { color:var(--light-text); font-size:14px; margin-bottom:4px; }
+.profile-hero__joined { color:var(--light-text); font-size:12.5px; }
+
+.profile-hero__level { min-width:230px; text-align:right; }
+.level-label { color:var(--light-text); font-size:12px; text-transform:uppercase; letter-spacing:1.2px; font-weight:700; }
+.level-value { font-family:var(--font-heading); font-size:44px; font-weight:700; color:var(--color-green-accent); line-height:1; margin:4px 0 6px; }
+.level-progress-text { font-size:13px; color:var(--light-text); margin-bottom:8px; }
+.profile-hero__level .progress-bar { height:9px; border-radius:999px; background:rgba(184,207,179,.35); overflow:hidden; }
+.profile-hero__level .progress-bar__fill { display:block; height:100%; border-radius:999px; background:var(--btn-gradient); transition:width .4s ease; }
+
+.profile-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:18px; margin-bottom:24px; }
+.stat-card {
+  background:rgba(255,255,255,.86); border:1px solid var(--glass-border); border-radius:24px;
+  padding:20px 16px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;
+  transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease; box-shadow:var(--glass-shadow);
 }
-.nav-toggle {
-  display: none;
-  background: var(--color-pink);
-  border: 1px solid var(--color-pink-deep);
-  color: var(--primary-text);
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 18px;
-  cursor: pointer;
+.stat-card:hover { transform:translateY(-3px); border-color:var(--color-dark-green); box-shadow:0 14px 30px rgba(132,162,130,.18); }
+.stat-card__icon { width:48px; height:48px; display:flex; align-items:center; justify-content:center; }
+.stat-card__icon img { width:44px; height:44px; object-fit:contain; display:block; }
+.stat-card__value { font-family:var(--font-heading); font-size:32px; font-weight:700; color:var(--color-green-accent); line-height:1; }
+.stat-card__label { color:var(--light-text); font-size:12.5px; font-weight:600; }
+
+.profile-activity, .profile-vocabulary, .profile-achievements {
+  background:rgba(255,255,255,.88); padding:26px 28px; border-radius:28px;
+  box-shadow:var(--glass-shadow); border:1px solid var(--glass-border); margin-bottom:24px;
 }
-.main-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.main-nav a {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 999px;
-  color: var(--light-text);
-  transition: .2s;
-  text-decoration: none;
-}
-.main-nav a:hover { background: var(--color-pink); color: var(--primary-text); }
-.main-nav a.is-active,
-.main-nav a.active,
-.main-nav li.active a {
-  background: rgba(184, 207, 179, .45);
-  border: 1px solid var(--color-dark-green);
-  color: var(--primary-text);
-  font-weight: 600;
-}
-.header-buttons {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  align-items: center;
-}
-.header-buttons .btn {
-  padding: 8px 16px;
-  font-size: 13px;
-  border-radius: 999px;
-  text-decoration: none;
+.profile-activity h2, .profile-vocabulary h2, .profile-achievements h2 {
+  font-family:var(--font-heading); font-size:22px; margin-bottom:16px; color:var(--primary-text);
 }
 
-@media (max-width: 920px) {
-  .nav-toggle { display: inline-flex; }
-  .header-buttons { display: none; }
-  .main-nav {
-    position: absolute;
-    top: 100%; left: 0; right: 0;
-    background: var(--color-cream);
-    border-bottom: 1px solid var(--glass-border);
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height .35s ease;
-  }
-  .main-nav.open { max-height: 520px; }
-  .main-nav ul { flex-direction: column; padding: 16px 32px; }
+.activity-list { display:flex; flex-direction:column; gap:10px; }
+.activity-item {
+  display:grid;
+  grid-template-columns:150px minmax(140px, 1.2fr) minmax(130px, 1fr) 60px 104px;
+  gap:12px; align-items:center;
+  padding:12px 16px; border-radius:16px;
+  background:rgba(184,207,179,.14); border:1px solid var(--glass-border);
+  border-left:4px solid var(--color-dark-green); font-size:14px;
 }
-</style>
+.activity-kind { display:inline-flex; align-items:center; gap:8px; font-weight:700; color:var(--color-green-accent); min-width:0; }
+.activity-icon { width:24px; height:24px; object-fit:contain; flex-shrink:0; display:block; }
+.activity-kind__label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.activity-title { font-weight:600; color:var(--primary-text); overflow:hidden; text-overflow:ellipsis; }
+.activity-detail { color:var(--light-text); font-size:13px; overflow:hidden; text-overflow:ellipsis; }
+.activity-score { color:var(--color-green-accent); font-weight:700; text-align:right; white-space:nowrap; }
+.activity-date { color:var(--light-text); font-size:12px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+.activity-empty, .vocab-empty {
+  padding:20px 16px; text-align:center; color:var(--light-text);
+  background:rgba(255,255,255,.65); border:1px dashed var(--glass-border);
+  border-radius:14px; font-size:13.5px;
+}
+
+.profile-section-desc { font-size:13.5px; color:var(--light-text); margin-bottom:16px; }
+
+.vocab-tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.vocab-tab {
+  padding:8px 16px; border-radius:999px; background:rgba(255,255,255,.7);
+  border:1px solid var(--glass-border); font-weight:600; font-size:13px;
+  color:var(--light-text); cursor:pointer; transition:.2s;
+}
+.vocab-tab:hover { background:var(--color-pink); color:var(--primary-text); }
+.vocab-tab.is-active { background:var(--color-light-green); border-color:var(--color-dark-green); color:var(--primary-text); }
+.vocab-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:10px; }
+.vocab-item {
+  display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:14px;
+  background:rgba(255,255,255,.75); border:1px solid var(--glass-border); font-size:14px;
+}
+.vocab-word { font-family:var(--font-heading); font-weight:700; color:var(--color-green-accent); min-width:88px; }
+.vocab-trans { flex:1; color:var(--light-text); }
+.vocab-stat { font-size:12px; color:var(--light-text); font-weight:600; white-space:nowrap; }
+
+.achievements-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; list-style:none; padding:0; margin:0; }
+.achievement {
+  padding:12px 14px; background:rgba(246,226,233,.5); border-radius:14px;
+  border:1px solid var(--glass-border); border-left:3px solid var(--warning);
+  display:flex; align-items:center; gap:12px; font-weight:600; font-size:13.5px;
+}
+.achievement__icon { width:28px; height:28px; object-fit:contain; flex-shrink:0; display:block; }
+
+@media (max-width:900px) {
+  .profile-hero { grid-template-columns:1fr; text-align:center; gap:18px; }
+  .profile-hero__avatar { justify-self:center; }
+  .profile-hero__level { text-align:center; min-width:0; }
+  .activity-item { grid-template-columns:1fr auto; gap:6px 12px; }
+  .activity-kind { grid-column:1 / -1; }
+  .activity-detail { grid-column:1 / 2; }
+  .activity-score { grid-column:2 / 3; grid-row:2 / 3; }
+  .activity-date { grid-column:1 / -1; text-align:left; }
+}
+@media (max-width:600px) {
+  .profile-hero, .profile-activity, .profile-vocabulary, .profile-achievements { padding:18px 16px; }
+  .vocab-list { grid-template-columns:1fr; }
+}
+
+/* ===================== АВАТАР + КНОПКА «ИЗМЕНИТЬ» В ОДНОМ ЭЛЕМЕНТЕ ===================== */
+.profile-hero__avatar.profile-avatar-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px;
+  padding: 8px 18px 8px 8px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  border: 1.5px solid var(--color-dark-green) !important;
+  background: rgba(255, 255, 255, .82) !important;
+  box-shadow: 0 6px 18px rgba(132, 162, 130, .14) !important;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+  line-height: 1.2;
+  text-align: left;
+  flex-shrink: 0;
+}
+.profile-hero__avatar.profile-avatar-btn:hover {
+  background: var(--color-pink) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(132, 162, 130, .22) !important;
+}
+.profile-hero__avatar.profile-avatar-btn:disabled {
+  opacity: .7;
+  cursor: wait;
+  transform: none !important;
+}
+
+/* Аватар внутри кнопки */
+#profile-avatar {
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+  border: 3px solid var(--color-pink-deep) !important;
+  background: #fff;
+  display: block !important;
+  flex-shrink: 0;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Подпись + маленькая иконка камеры */
+.profile-avatar-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--color-green-accent);
+  white-space: nowrap;
+}
+.profile-avatar-btn__label .btn__icon {
+  width: 20px !important;
+  height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  object-fit: cover;
+  border-radius: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .profile-hero__avatar.profile-avatar-btn {
+    justify-self: center;
+  }
+}
+  </style>
 </head>
 <body data-page="profile">
+
   <header class="site-header">
   <div class="container header-inner">
     <a href="/index.html" class="logo">
@@ -192,6 +308,7 @@
         <li><a href="/native-speakers.html">Носители</a></li>
         <li><a href="/video-lessons.html">Видео</a></li>
         <li><a href="/alphabet.html">Алфавит</a></li>
+        <li><a href="/profile.html" class="is-active">Кабинет</a></li>
       </ul>
     </nav>
 
@@ -205,86 +322,98 @@
   <main class="container">
     <h1 class="page-title">Личный кабинет</h1>
 
-    <section class="profile-hero" id="profile-hero" data-endpoint="/api/profile">
-            <div class="profile-hero__avatar">
-        <img src="/media/avatar-default.png" alt="Avatar" id="profile-avatar">
-        <button class="btn btn--small btn--ghost" id="btn-profile-edit">Изменить</button>
-      </div>
-      <div class="profile-hero__info">
-        <h2 id="profile-name">Загрузка…</h2>
-        <p class="profile-hero__email" id="profile-email"></p>
-        <p class="profile-hero__joined">С нами с: <span id="profile-joined">—</span></p>
-      </div>
-      <div class="profile-hero__level">
-        <p class="level-label">Текущий уровень</p>
-        <p class="level-value" id="profile-level">—</p>
-        <p class="level-progress-text"><span id="profile-level-progress">0</span>% до следующего</p>
-        <div class="progress-bar">
-          <div class="progress-bar__fill" id="profile-level-fill" style="width:0%"></div>
+    <div class="profile-page">
+      <!-- Карточка профиля -->
+      <section class="profile-hero">
+       <button type="button" id="btn-profile-edit" class="profile-hero__avatar profile-avatar-btn" aria-label="Изменить аватар" title="Изменить аватар">
+  <img id="profile-avatar" src="/media/avatar-default.png" alt="Аватар пользователя">
+  <span class="profile-avatar-btn__label">
+    <img class="btn__icon" src="/media/profile/icon-edit.png" alt="" onerror="this.style.display='none'">
+    <span>Изменить</span>
+  </span>
+</button>
+
+        <div class="profile-hero__info">
+          <h2 id="profile-name">Загрузка…</h2>
+          <p class="profile-hero__email" id="profile-email"></p>
+          <p class="profile-hero__joined">С нами с: <span id="profile-joined">—</span></p>
         </div>
-      </div>
-    </section>
 
-    <section class="profile-stats">
-      <div class="stat-card">
-        <span class="stat-card__icon">📝</span>
-        <span class="stat-card__value" id="stat-tests">0</span>
-        <span class="stat-card__label">Пройдено тестов</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-card__icon">🧠</span>
-        <span class="stat-card__value" id="stat-words">0</span>
-        <span class="stat-card__label">Изучено слов</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-card__icon">🔥</span>
-        <span class="stat-card__value" id="stat-streak">0</span>
-        <span class="stat-card__label">Дней подряд</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-card__icon">⭐</span>
-        <span class="stat-card__value" id="stat-points">0</span>
-        <span class="stat-card__label">Баллов</span>
-      </div>
-    </section>
+        <div class="profile-hero__level">
+          <div class="level-label">Текущий уровень</div>
+          <div class="level-value" id="profile-level">—</div>
+          <div class="level-progress-text"><span id="profile-level-progress">0</span>% до следующего</div>
+          <div class="progress-bar">
+            <span class="progress-bar__fill" id="profile-level-fill" style="width: 0%;"></span>
+          </div>
+        </div>
+      </section>
 
-    <section class="profile-activity">
-      <h2>История активности</h2>
-      <div class="activity-list" id="activity-list"></div>
-    </section>
+      <!-- Статистика -->
+      <section class="profile-stats">
+        <div class="stat-card">
+          <div class="stat-card__icon">
+            <img src="/media/profile/stat-tests.png" alt="Тесты"
+                 onerror="this.onerror=null;this.src='/media/tools/tests.png';">
+          </div>
+          <div class="stat-card__value" id="stat-tests">0</div>
+          <div class="stat-card__label">Пройдено тестов</div>
+        </div>
 
-    <section class="profile-vocabulary">
-      <h2>Словарь</h2>
-      <p class="page-subtitle" style="text-align:left;margin-bottom:16px;">Слова, которые вы уже знаете, и над которыми ещё нужно поработать</p>
-      <div class="vocab-tabs" id="vocab-tabs">
-        <button class="vocab-tab is-active" data-tab="known" data-label="Знаю">Знаю</button>
-        <button class="vocab-tab" data-tab="errors" data-label="Ошибки">Ошибки</button>
-        <button class="vocab-tab" data-tab="learning" data-label="В процессе">В процессе</button>
-      </div>
-      <div class="vocab-list" data-tab="known"></div>
-      <div class="vocab-list" data-tab="errors" hidden></div>
-      <div class="vocab-list" data-tab="learning" hidden></div>
-    </section>
+        <div class="stat-card">
+          <div class="stat-card__icon">
+            <img src="/media/profile/stat-words.png" alt="Слова"
+                 onerror="this.onerror=null;this.src='/media/tools/flashcards.png';">
+          </div>
+          <div class="stat-card__value" id="stat-words">0</div>
+          <div class="stat-card__label">Изучено слов</div>
+        </div>
 
-    <section class="profile-tests">
-      <h2>Пройденные тесты</h2>
-      <table class="profile-table" id="profile-tests-table">
-        <thead>
-          <tr>
-            <th>Название</th>
-            <th>Категория</th>
-            <th>Результат</th>
-            <th>Дата</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </section>
+        <div class="stat-card">
+          <div class="stat-card__icon">
+            <img src="/media/profile/stat-streak.png" alt="Дней подряд"
+                 onerror="this.onerror=null;this.src='/media/tools/quezzes.png';">
+          </div>
+          <div class="stat-card__value" id="stat-streak">0</div>
+          <div class="stat-card__label">Дней подряд</div>
+        </div>
 
-    <section class="profile-achievements">
-      <h2>Достижения</h2>
-      <ul class="achievements-list" id="profile-achievements-list"></ul>
-    </section>
+        <div class="stat-card">
+          <div class="stat-card__icon">
+            <img src="/media/profile/stat-points.png" alt="Баллы"
+                 onerror="this.onerror=null;this.src='/media/tools/games.png';">
+          </div>
+          <div class="stat-card__value" id="stat-points">0</div>
+          <div class="stat-card__label">Баллов</div>
+        </div>
+      </section>
+
+      <!-- История активности -->
+      <section class="profile-activity">
+        <h2>История активности</h2>
+        <div class="activity-list" id="activity-list"></div>
+      </section>
+
+      <!-- Словарь -->
+      <section class="profile-vocabulary">
+        <h2>Словарь</h2>
+        <p class="profile-section-desc">Слова, которые вы уже знаете, и над которыми ещё нужно поработать</p>
+        <div class="vocab-tabs" id="vocab-tabs">
+          <button type="button" class="vocab-tab is-active" data-tab="known" data-label="Знаю">Знаю (0)</button>
+          <button type="button" class="vocab-tab" data-tab="errors" data-label="Ошибки">Ошибки (0)</button>
+          <button type="button" class="vocab-tab" data-tab="learning" data-label="В процессе">В процессе (0)</button>
+        </div>
+        <div class="vocab-list" data-tab="known"></div>
+        <div class="vocab-list" data-tab="errors" hidden></div>
+        <div class="vocab-list" data-tab="learning" hidden></div>
+      </section>
+
+      <!-- Достижения -->
+      <section class="profile-achievements" id="profile-achievements-wrap" hidden>
+        <h2>Достижения</h2>
+        <ul class="achievements-list" id="profile-achievements-list"></ul>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">

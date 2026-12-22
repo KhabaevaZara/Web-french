@@ -56,7 +56,7 @@
   function makeAvatarLink(me, extraClass) {
     const a = document.createElement('a');
     a.href = '/profile.html';
-    a.className = 'auth-avatar-link ' + (extraClass || '');
+    a.className = 'auth-avatar-link';
     a.title = me.name || 'Профиль';
 
     const img = document.createElement('img');
@@ -99,7 +99,7 @@
   function fillHeaderButtons(container, me) {
     container.innerHTML = '';
     if (me.authenticated) {
-      container.appendChild(makeAvatarLink(me, 'btn btn-outline'));
+      container.appendChild(makeAvatarLink(me));
       if (isProfilePage()) {
         const logout = document.createElement('button');
         logout.className = 'btn btn-primary';

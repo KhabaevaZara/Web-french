@@ -1,6 +1,48 @@
 (function () {
   'use strict';
 
+  const $ = (id) => document.getElementById(id);
+
+  const KIND_META = {
+    test:              { label: 'Тест',      icon: '/media/profile/act-test.png' },
+    quiz:              { label: 'Викторина', icon: '/media/profile/act-quiz.png' },
+    hangman:           { label: 'Виселица',  icon: '/media/profile/act-hangman.png' },
+    wordle:            { label: 'Wordle',    icon: '/media/profile/act-wordle.png' },
+    crossword:         { label: 'Кроссворд', icon: '/media/profile/act-crossword.png' },
+    flashcards:        { label: 'Карточки',  icon: '/media/profile/act-flashcards.png' },
+    'phrase-game':     { label: 'Фразы',     icon: '/media/profile/act-phrase-game.png' },
+    'phrase-dragdrop': { label: 'Фразы',     icon: '/media/profile/act-phrase-game.png' },
+    'phrase-matching': { label: 'Фразы',     icon: '/media/profile/act-phrase-game.png' },
+    'phrase-puzzle':   { label: 'Фразы',     icon: '/media/profile/act-phrase-game.png' },
+  };
+
+  const state = {
+    profile: null,
+    vocab: { known: [], errors: [], learning: [] },
+    vocabBound: false,
+  };
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function kindMeta(kind) {
+    return KIND_META[kind] || { label: kind || 'Активность', icon: '/media/profile/act-default.png' };
+  }
+
+  function achIcon(a) {
+    if (a && a.icon && /^(\/|https?:)/.test(a.icon)) return a.icon;
+    const t = ((a && a.title) || '').toLowerCase();
+    if (t.includes('тест')) return '/media/profile/ach-test.png';
+    if (t.includes('слов')) return '/media/profile/ach-words.png';
+    if (t.includes('дн') || t.includes('подряд')) return '/media/profile/ach-streak.png';
+    return '/media/profile/ach-default.png';
+  }
+
   async function checkAuth() {
     try {
       const me = await API.get('/api/auth/me');
@@ -11,173 +53,247 @@
       }
       return true;
     } catch (e) {
-      console.error(e);
+      console.error('auth:', e);
+      window.location.href = `/login.html?next=${encodeURIComponent('/profile.html')}`;
       return false;
     }
   }
 
-  const KIND_LABEL = {
-    test: '📝 Тест', quiz: '🧠 Викторина', hangman: '🪢 Виселица',
-    wordle: '🟩 Wordle', crossword: '🧩 Кроссворд', flashcards: '🃏 Карточки',
-    'phrase-game': '🔗 Фразы',
-  };
-  const CATEGORY_LABEL = { grammar: 'Грамматика', vocabulary: 'Лексика', listening: 'Аудирование' };
-
   async function loadProfile() {
     try {
       const p = await API.get('/api/profile');
-      document.getElementById('profile-name').textContent = p.name || 'Гость';
-      document.getElementById('profile-email').textContent = p.email || '';
-      document.getElementById('profile-joined').textContent = p.joined || '—';
-      document.getElementById('profile-level').textContent = p.level || '—';
-      document.getElementById('profile-level-progress').textContent = p.level_progress ?? 0;
-      document.getElementById('profile-level-fill').style.width = `${p.level_progress || 0}%`;
+      state.profile = p;
+
+      const setText = (id, val) => {
+        const el = $(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('profile-name', p.name || 'Гость');
+      setText('profile-email', p.email || '');
+      setText('profile-joined', p.joined || '—');
+      setText('profile-level', p.level || '—');
+      setText('profile-level-progress', p.level_progress ?? 0);
+
+      const fill = $('profile-level-fill');
+      if (fill) fill.style.width = `${Math.max(0, Math.min(100, p.level_progress || 0))}%`;
 
       const stats = p.stats || {};
-      document.getElementById('stat-tests').textContent = stats.tests ?? 0;
-      document.getElementById('stat-words').textContent = stats.words ?? 0;
-      document.getElementById('stat-streak').textContent = stats.streak ?? 0;
-      document.getElementById('stat-points').textContent = stats.points ?? 0;
+      setText('stat-tests', stats.tests ?? 0);
+      setText('stat-words', stats.words ?? 0);
+      setText('stat-streak', stats.streak ?? 0);
+      setText('stat-points', stats.points ?? 0);
 
-      const img = document.getElementById('profile-avatar');
+      const img = $('profile-avatar');
       if (img) {
-        img.onerror = null;
-        img.style.display = '';
-        if (p.avatar) img.src = p.avatar + '?t=' + Date.now();
-        else img.src = '/media/avatar-default.png';
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = '/media/avatar-default.png';
+        };
+        if (p.avatar) {
+          img.src = p.avatar + (p.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
+        } else {
+          img.src = '/media/avatar-default.png';
+        }
       }
 
-      const ach = document.getElementById('profile-achievements-list');
-      ach.innerHTML = '';
-      (p.achievements || []).forEach((a) => {
-        const li = document.createElement('li');
-        li.className = 'achievement';
-        li.innerHTML = `<span class="achievement__icon">${a.icon || '🏅'}</span>
-          <span class="achievement__title">${a.title}</span>`;
-        ach.appendChild(li);
-      });
-    } catch (e) { console.error(e); }
-  }
-
-  async function loadTests() {
-    const tbody = document.querySelector('#profile-tests-table tbody');
-    if (!tbody) return;
-    try {
-      const data = await API.get('/api/profile/tests');
-      tbody.innerHTML = '';
-      const tests = data.tests || [];
-      if (!tests.length) {
-        tbody.innerHTML = '<tr><td colspan="4" class="empty">Пройденных тестов пока нет.</td></tr>';
-        return;
+      const achWrap = $('profile-achievements-wrap');
+      const ach = $('profile-achievements-list');
+      if (ach) {
+        ach.innerHTML = '';
+        const items = p.achievements || [];
+        if (items.length) {
+          items.forEach((a) => {
+            const li = document.createElement('li');
+            li.className = 'achievement';
+            li.innerHTML = `
+              <img class="achievement__icon" src="${escapeHtml(achIcon(a))}" alt=""
+                   onerror="this.onerror=null;this.src='/media/profile/ach-default.png';">
+              <span class="achievement__title">${escapeHtml(a.title || '')}</span>
+            `;
+            ach.appendChild(li);
+          });
+          if (achWrap) achWrap.hidden = false;
+        } else if (achWrap) {
+          achWrap.hidden = true;
+        }
       }
-      tests.forEach((t) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${t.title}</td><td>${CATEGORY_LABEL[t.category] || t.category}</td><td>${t.result}</td><td>${t.date}</td>`;
-        tbody.appendChild(tr);
-      });
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error('load profile:', e);
+    }
   }
 
   async function loadDashboard() {
-    const box = document.getElementById('activity-list');
+    const box = $('activity-list');
     if (!box) return;
     try {
       const data = await API.get('/api/profile/dashboard');
-      box.innerHTML = '';
       const activities = data.activities || [];
+      box.innerHTML = '';
+
       if (!activities.length) {
-        box.innerHTML = '<p class="empty">Пока нет активности. Начните с теста или игры!</p>';
+        box.innerHTML = '<div class="activity-empty">Пока нет активности. Начните с теста, викторины или игры.</div>';
         return;
       }
+
       activities.forEach((a) => {
+        const meta = kindMeta(a.kind);
         const item = document.createElement('div');
         item.className = 'activity-item';
-        item.innerHTML = `<span class="activity-kind">${KIND_LABEL[a.kind] || a.kind}</span>
-          <span class="activity-title">${a.title}</span>
-          <span class="activity-detail">${a.detail || ''}</span>
-          <span class="activity-score">${a.score ? '+' + a.score : ''}</span>
-          <span class="activity-date">${a.date}</span>`;
+
+        const scoreHtml = (a.score && a.score > 0) ? `+${a.score}` : '';
+
+        item.innerHTML = `
+          <span class="activity-kind">
+            <img class="activity-icon" src="${escapeHtml(meta.icon)}" alt=""
+                 onerror="this.onerror=null;this.src='/media/profile/act-default.png';">
+            <span class="activity-kind__label">${escapeHtml(meta.label)}</span>
+          </span>
+          <span class="activity-title">${escapeHtml(a.title || '')}</span>
+          <span class="activity-detail">${escapeHtml(a.detail || '')}</span>
+          <span class="activity-score">${escapeHtml(scoreHtml)}</span>
+          <span class="activity-date">${escapeHtml(a.date || '')}</span>
+        `;
         box.appendChild(item);
       });
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error('dashboard:', e);
+      box.innerHTML = '<div class="activity-empty">Не удалось загрузить историю активности.</div>';
+    }
   }
 
   async function loadVocabulary() {
-    const box = document.getElementById('vocab-tabs');
-    if (!box) return;
     try {
       const data = await API.get('/api/profile/vocabulary');
-      const known = data.known || [];
-      const learning = data.learning || [];
-      const errors = data.errors || [];
-      const counts = { known: known.length, learning: learning.length, errors: errors.length };
-      const tabBtns = document.querySelectorAll('.vocab-tab');
-      tabBtns.forEach((btn) => {
+      state.vocab.known = data.known || [];
+      state.vocab.errors = data.errors || [];
+      state.vocab.learning = data.learning || [];
+
+      const counts = {
+        known: state.vocab.known.length,
+        errors: state.vocab.errors.length,
+        learning: state.vocab.learning.length,
+      };
+
+      document.querySelectorAll('.vocab-tab').forEach((btn) => {
         const key = btn.dataset.tab;
-        btn.textContent = `${btn.dataset.label} (${counts[key] || 0})`;
+        const label = btn.dataset.label || key;
+        btn.textContent = `${label} (${counts[key] || 0})`;
       });
-      renderVocabList(known, 'known');
-      renderVocabList(errors, 'errors');
-      renderVocabList(learning, 'learning');
-      tabBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          tabBtns.forEach((b) => b.classList.remove('is-active'));
-          btn.classList.add('is-active');
-          document.querySelectorAll('.vocab-list').forEach((list) => {
-            list.hidden = list.dataset.tab !== btn.dataset.tab;
-          });
-        });
+
+      renderVocabList(state.vocab.known, 'known');
+      renderVocabList(state.vocab.errors, 'errors');
+      renderVocabList(state.vocab.learning, 'learning');
+
+      bindVocabTabs();
+
+      const activeBtn = document.querySelector('.vocab-tab.is-active');
+      const activeKey = activeBtn ? activeBtn.dataset.tab : 'known';
+      if (!counts[activeKey]) {
+        const fallback = ['errors', 'learning', 'known'].find((k) => counts[k] > 0);
+        if (fallback) selectVocabTab(fallback);
+      }
+    } catch (e) {
+      console.error('vocabulary:', e);
+    }
+  }
+
+  function bindVocabTabs() {
+    if (state.vocabBound) return;
+    state.vocabBound = true;
+
+    document.querySelectorAll('.vocab-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectVocabTab(btn.dataset.tab);
       });
-    } catch (e) { console.error(e); }
+    });
+  }
+
+  function selectVocabTab(key) {
+    if (!key) return;
+    document.querySelectorAll('.vocab-tab').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tab === key);
+    });
+    document.querySelectorAll('.vocab-list').forEach((list) => {
+      list.hidden = list.dataset.tab !== key;
+    });
   }
 
   function renderVocabList(items, key) {
     const list = document.querySelector(`.vocab-list[data-tab="${key}"]`);
     if (!list) return;
     list.innerHTML = '';
+
     if (!items.length) {
-      list.innerHTML = '<p class="empty">Слов пока нет.</p>';
+      list.innerHTML = '<div class="vocab-empty">Слов пока нет.</div>';
       return;
     }
+
     items.forEach((v) => {
       const row = document.createElement('div');
       row.className = 'vocab-item';
-      row.innerHTML = `<span class="vocab-word">${v.word}</span>
-        <span class="vocab-trans">${v.translation || '—'}</span>
-        <span class="vocab-stat">✓ ${v.correct_count} · ✗ ${v.wrong_count}</span>`;
+      row.innerHTML = `
+        <span class="vocab-word">${escapeHtml(v.word)}</span>
+        <span class="vocab-trans">${escapeHtml(v.translation || '—')}</span>
+        <span class="vocab-stat">Верно: ${v.correct_count} · Ошибок: ${v.wrong_count}</span>
+      `;
       list.appendChild(row);
     });
   }
 
-  function initAvatarUpload() {
-    const btn = document.getElementById('btn-profile-edit');
+
+    function initAvatarUpload() {
+    const btn = $('btn-profile-edit');
     if (!btn) return;
+
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/*';
+    input.accept = 'image/png,image/jpeg,image/webp,image/gif';
     input.style.display = 'none';
     document.body.appendChild(input);
+
     btn.addEventListener('click', () => input.click());
+
     input.addEventListener('change', async () => {
       const file = input.files && input.files[0];
       if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        alert('Файл слишком большой. Максимум 5 МБ.');
+        input.value = '';
+        return;
+      }
+
       const fd = new FormData();
       fd.append('avatar', file);
+
+      const label = btn.querySelector('.profile-avatar-btn__label span:last-child');
+      const oldText = label ? label.textContent : 'Изменить';
+
+      btn.disabled = true;
+      if (label) label.textContent = 'Загрузка…';
+
       try {
         const res = await API.postForm('/api/profile/avatar', fd);
-        const img = document.getElementById('profile-avatar');
+
+        const img = $('profile-avatar');
         if (img) {
-          img.onerror = null;
-          img.style.display = '';
-          img.src = res.avatar + '?t=' + Date.now();
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = '/media/avatar-default.png';
+          };
+          img.src = (res && res.avatar ? res.avatar : '/media/avatar-default.png') + '?t=' + Date.now();
         }
+
         if (typeof window.refreshAuthBlocks === 'function') {
           await window.refreshAuthBlocks();
         }
       } catch (e) {
         console.error('avatar upload:', e);
-        alert('Не удалось загрузить аватар');
+        alert('Не удалось загрузить аватар: ' + (e && e.message ? e.message : e));
       } finally {
+        btn.disabled = false;
+        if (label) label.textContent = oldText || 'Изменить';
         input.value = '';
       }
     });
@@ -186,6 +302,6 @@
   document.addEventListener('DOMContentLoaded', async () => {
     if (!(await checkAuth())) return;
     initAvatarUpload();
-    await Promise.all([loadProfile(), loadTests(), loadDashboard(), loadVocabulary()]);
+    await Promise.all([loadProfile(), loadDashboard(), loadVocabulary()]);
   });
 })();

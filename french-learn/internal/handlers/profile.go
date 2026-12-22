@@ -68,7 +68,8 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 		Title string `json:"title"`
 	}
 	var achievements []achievement
-	achRows, err := DB.Query(`SELECT COALESCE(icon,'🏅'), title FROM achievements WHERE user_id = ?`, uid)
+	achRows, err := DB.Query(`SELECT COALESCE(NULLIF(icon,''),'/media/profile/ach-default.png'), title FROM achievements WHERE user_id = ?`, uid)
+
 	if err == nil {
 		defer achRows.Close()
 		for achRows.Next() {

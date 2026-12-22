@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
 )
 
@@ -134,11 +135,20 @@ func SubmitQuiz(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "invalid points")
 		return
 	}
+
 	if _, err := DB.Exec(`
 		INSERT INTO quiz_attempts (user_id, quiz_id, points) VALUES (?, ?, ?)
 	`, uid, id, body.Points); err != nil {
 		writeError(w, 500, err.Error())
 		return
 	}
+
+	var title string
+	_ = DB.QueryRow("SELECT title FROM quizzes WHERE id = ?", id).Scan(&title)
+	if title == "" {
+		title = "Викторина"
+	}
+	logActivity(uid, "quiz", title, fmt.Sprintf("Очки: %d", body.Points), body.Points)
+
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
