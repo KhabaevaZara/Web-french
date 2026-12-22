@@ -38,11 +38,4 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		writeError(w, 400, "bad json")
-		return
-	}
-	body.Name = strings.TrimSpace(body.Name)
-	body.Email = strings.ToLower(strings.TrimSpace(body.Email))
-
-	if body.Name == "" || body.Email == "" || body.Password == "" {
-		writeError
+		w
