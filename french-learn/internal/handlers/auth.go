@@ -168,9 +168,6 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		"authenticated":  true,
 		"id":             uid,
 		"name":           name,
-		"email":          email,
-		"avatar":         avatar.String,
-		"level":          level,
 		"level_progress": progress,
 	})
 }
