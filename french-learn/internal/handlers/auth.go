@@ -158,19 +158,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	var progress int
 	var avatar sql.NullString
 	err := DB.QueryRow(`
-		SELECT name, email, level, level_progress, COALESCE(avatar,'') FROM users WHERE id = ?
-	`, uid).Scan(&name, &email, &level, &progress, &avatar)
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
-	}
-	writeJSON(w, 200, map[string]interface{}{
-		"authenticated":  true,
-		"id":             uid,nt) (strioString(b)
-	_, err := DB.Exec(`
-		INSERT INTO sessions (token, user_id, expires_at)
-		VALUES (?, ?, datetime('now', '+30 days'))
-	`, token, userID)
+		SELECT name, email, level, level_progress, CO
 	return token, err
 }
 
