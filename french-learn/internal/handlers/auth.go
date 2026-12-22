@@ -166,13 +166,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]interface{}{
 		"authenticated":  true,
-		"id":             uid,
-		"name":           name,
-		"level_progress": progress,
-	})
-}
-
-func createSession(userID int) (string, error) {
+		"id":             uid,nt) (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
