@@ -20,10 +20,12 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 	var name, email, level string
 	var progress int
 	var joined sql.NullString
-	var avatar string
+	var avatar sql.NullString
 
-	err := DB.QueryRow(`SELECT name, email, COALESCE(avatar,''), level, level_progress, joined_at FROM users WHERE id = ?`, uid).
-		Scan(&name, &email, &avatar, &level, &progress, &joined)
+	err := DB.QueryRow(`
+		SELECT name, email, avatar, level, level_progress, joined_at
+		FROM users WHERE id = ?
+	`, uid).Scan(&name, &email, &avatar, &level, &progress, &joined)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -34,7 +36,6 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 	_ = DB.QueryRow("SELECT COALESCE(SUM(known),0) FROM flashcard_progress WHERE user_id = ?", uid).Scan(&wordsCount)
 	_ = DB.QueryRow("SELECT COALESCE(SUM(points),0) FROM quiz_attempts WHERE user_id = ?", uid).Scan(&pointsCount)
 
-	// серия: количество последних дней подряд, когда были действия
 	rows, _ := DB.Query(`
 		SELECT DISTINCT date(created_at) FROM activity_log
 		WHERE user_id = ? ORDER BY date(created_at) DESC LIMIT 30
@@ -68,8 +69,7 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 		Title string `json:"title"`
 	}
 	var achievements []achievement
-	achRows, err := DB.Query(`SELECT COALESCE(NULLIF(icon,''),'/media/profile/ach-default.png'), title FROM achievements WHERE user_id = ?`, uid)
-
+	achRows, err := DB.Query(`SELECT COALESCE(icon,'🏅'), title FROM achievements WHERE user_id = ?`, uid)
 	if err == nil {
 		defer achRows.Close()
 		for achRows.Next() {
@@ -83,7 +83,7 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]interface{}{
 		"name":           name,
 		"email":          email,
-		"avatar":         avatar,
+		"avatar":         avatar.String,
 		"joined":         shortDate(joined.String),
 		"level":          level,
 		"level_progress": progress,
@@ -132,7 +132,6 @@ func ProfileTests(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]interface{}{"tests": tests})
 }
 
-// ProfileDashboard — история всех действий
 func ProfileDashboard(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {
@@ -170,7 +169,6 @@ func ProfileDashboard(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]interface{}{"activities": items})
 }
 
-// ProfileVocabulary — словарь пользователя
 func ProfileVocabulary(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {
@@ -217,24 +215,6 @@ func ProfileVocabulary(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func shortDate(s string) string {
-	if len(s) > 10 {
-		return s[:10]
-	}
-	return s
-}
-
-// isPrevDay проверяет, что day — это ровно следующий день за prev (или тот же самый).
-func isPrevDay(day, prev string) bool {
-	d1, err1 := time.Parse("2006-01-02", day)
-	d2, err2 := time.Parse("2006-01-02", prev)
-	if err1 != nil || err2 != nil {
-		return false
-	}
-	diff := d2.Sub(d1)
-	return diff == 24*time.Hour || diff == 0
-}
-
 func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {
@@ -254,13 +234,15 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 	defer file.Close()
 
 	ext := strings.ToLower(filepath.Ext(header.Filename))
-	allowed := map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true}
+	allowed := map[string]bool{
+		".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true,
+	}
 	if !allowed[ext] {
 		writeError(w, 400, "unsupported image format")
 		return
 	}
 
-	dir := "public/media/avatars"
+	dir := filepath.Join("public", "media", "avatars")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -274,16 +256,22 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, err.Error())
 		return
 	}
-	defer dst.Close()
-
 	if _, err := io.Copy(dst, file); err != nil {
+		dst.Close()
 		writeError(w, 500, err.Error())
 		return
 	}
+	dst.Close()
 
 	urlPath := "/media/avatars/" + filename
-	if _, err := DB.Exec(`UPDATE users SET avatar = ? WHERE id = ?`, urlPath, uid); err != nil {
+
+	res, err := DB.Exec(`UPDATE users SET avatar = ? WHERE id = ?`, urlPath, uid)
+	if err != nil {
 		writeError(w, 500, err.Error())
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		writeError(w, 500, "user not found")
 		return
 	}
 
@@ -291,4 +279,21 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 		"ok":     true,
 		"avatar": urlPath,
 	})
+}
+
+func shortDate(s string) string {
+	if len(s) > 10 {
+		return s[:10]
+	}
+	return s
+}
+
+func isPrevDay(day, prev string) bool {
+	d1, err1 := time.Parse("2006-01-02", day)
+	d2, err2 := time.Parse("2006-01-02", prev)
+	if err1 != nil || err2 != nil {
+		return false
+	}
+	diff := d2.Sub(d1)
+	return diff == 24*time.Hour || diff == 0
 }

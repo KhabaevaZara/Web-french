@@ -43,10 +43,37 @@
     return '/media/profile/ach-default.png';
   }
 
+  function avatarString(v) {
+    if (!v) return '';
+    if (typeof v === 'string') return v;
+    if (typeof v === 'object') {
+      if (typeof v.String === 'string') return v.String;
+      if (typeof v.string === 'string') return v.string;
+    }
+    return '';
+  }
+
+  function setAvatarSrc(path) {
+    const img = $('profile-avatar');
+    if (!img) return;
+
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = '/media/avatar-default.png';
+    };
+
+    const clean = String(path || '').trim();
+    if (!clean) {
+      img.src = '/media/avatar-default.png';
+      return;
+    }
+    img.src = clean + (clean.includes('?') ? '&' : '?') + 't=' + Date.now();
+  }
+
   async function checkAuth() {
     try {
       const me = await API.get('/api/auth/me');
-      if (!me.authenticated) {
+      if (!me || !me.authenticated) {
         const next = encodeURIComponent('/profile.html');
         window.location.href = `/login.html?next=${next}`;
         return false;
@@ -54,10 +81,13 @@
       return true;
     } catch (e) {
       console.error('auth:', e);
-      window.location.href = `/login.html?next=${encodeURIComponent('/profile.html')}`;
+      const next = encodeURIComponent('/profile.html');
+      window.location.href = `/login.html?next=${next}`;
       return false;
     }
   }
+
+  // ==================== Профиль ====================
 
   async function loadProfile() {
     try {
@@ -76,7 +106,10 @@
       setText('profile-level-progress', p.level_progress ?? 0);
 
       const fill = $('profile-level-fill');
-      if (fill) fill.style.width = `${Math.max(0, Math.min(100, p.level_progress || 0))}%`;
+      if (fill) {
+        const pct = Math.max(0, Math.min(100, Number(p.level_progress) || 0));
+        fill.style.width = pct + '%';
+      }
 
       const stats = p.stats || {};
       setText('stat-tests', stats.tests ?? 0);
@@ -84,19 +117,17 @@
       setText('stat-streak', stats.streak ?? 0);
       setText('stat-points', stats.points ?? 0);
 
-      const img = $('profile-avatar');
-      if (img) {
-        img.onerror = () => {
-          img.onerror = null;
-          img.src = '/media/avatar-default.png';
-        };
-        if (p.avatar) {
-          img.src = p.avatar + (p.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
-        } else {
-          img.src = '/media/avatar-default.png';
-        }
+      // Аватар: /api/profile -> fallback на /api/auth/me -> default
+      let avatarPath = avatarString(p.avatar);
+      if (!avatarPath) {
+        try {
+          const me = await API.get('/api/auth/me');
+          if (me && me.authenticated) avatarPath = avatarString(me.avatar);
+        } catch (_) {}
       }
+      setAvatarSrc(avatarPath);
 
+      // Достижения
       const achWrap = $('profile-achievements-wrap');
       const ach = $('profile-achievements-list');
       if (ach) {
@@ -123,9 +154,12 @@
     }
   }
 
+  // ==================== История активности ====================
+
   async function loadDashboard() {
     const box = $('activity-list');
     if (!box) return;
+
     try {
       const data = await API.get('/api/profile/dashboard');
       const activities = data.activities || [];
@@ -141,7 +175,7 @@
         const item = document.createElement('div');
         item.className = 'activity-item';
 
-        const scoreHtml = (a.score && a.score > 0) ? `+${a.score}` : '';
+        const scoreHtml = (a.score && Number(a.score) > 0) ? `+${a.score}` : '';
 
         item.innerHTML = `
           <span class="activity-kind">
@@ -161,6 +195,8 @@
       box.innerHTML = '<div class="activity-empty">Не удалось загрузить историю активности.</div>';
     }
   }
+
+  // ==================== Словарь ====================
 
   async function loadVocabulary() {
     try {
@@ -190,11 +226,17 @@
       const activeBtn = document.querySelector('.vocab-tab.is-active');
       const activeKey = activeBtn ? activeBtn.dataset.tab : 'known';
       if (!counts[activeKey]) {
-        const fallback = ['errors', 'learning', 'known'].find((k) => counts[k] > 0);
+        const fallback = ['known', 'errors', 'learning'].find((k) => counts[k] > 0);
         if (fallback) selectVocabTab(fallback);
+      } else {
+        selectVocabTab(activeKey);
       }
     } catch (e) {
       console.error('vocabulary:', e);
+      const lists = document.querySelectorAll('.vocab-list');
+      lists.forEach((list) => {
+        list.innerHTML = '<div class="vocab-empty">Не удалось загрузить словарь.</div>';
+      });
     }
   }
 
@@ -235,14 +277,15 @@
       row.innerHTML = `
         <span class="vocab-word">${escapeHtml(v.word)}</span>
         <span class="vocab-trans">${escapeHtml(v.translation || '—')}</span>
-        <span class="vocab-stat">Верно: ${v.correct_count} · Ошибок: ${v.wrong_count}</span>
+        <span class="vocab-stat">Верно: ${Number(v.correct_count) || 0} · Ошибок: ${Number(v.wrong_count) || 0}</span>
       `;
       list.appendChild(row);
     });
   }
 
+  // ==================== Загрузка аватара ====================
 
-    function initAvatarUpload() {
+  function initAvatarUpload() {
     const btn = $('btn-profile-edit');
     if (!btn) return;
 
@@ -252,7 +295,10 @@
     input.style.display = 'none';
     document.body.appendChild(input);
 
-    btn.addEventListener('click', () => input.click());
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!btn.disabled) input.click();
+    });
 
     input.addEventListener('change', async () => {
       const file = input.files && input.files[0];
@@ -267,22 +313,23 @@
       const fd = new FormData();
       fd.append('avatar', file);
 
-      const label = btn.querySelector('.profile-avatar-btn__label span:last-child');
-      const oldText = label ? label.textContent : 'Изменить';
+      // Меняем только текст подписи, не трогая <img id="profile-avatar">
+      const labelSpan =
+        btn.querySelector('.profile-avatar-btn__label span:last-child') ||
+        btn.querySelector('.profile-avatar-btn__label') ||
+        null;
+      const oldText = labelSpan ? labelSpan.textContent : 'Изменить';
 
       btn.disabled = true;
-      if (label) label.textContent = 'Загрузка…';
+      if (labelSpan) labelSpan.textContent = 'Загрузка…';
 
       try {
         const res = await API.postForm('/api/profile/avatar', fd);
+        const newPath = avatarString(res && res.avatar);
 
-        const img = $('profile-avatar');
-        if (img) {
-          img.onerror = () => {
-            img.onerror = null;
-            img.src = '/media/avatar-default.png';
-          };
-          img.src = (res && res.avatar ? res.avatar : '/media/avatar-default.png') + '?t=' + Date.now();
+        if (newPath) {
+          if (state.profile) state.profile.avatar = newPath;
+          setAvatarSrc(newPath);
         }
 
         if (typeof window.refreshAuthBlocks === 'function') {
@@ -293,15 +340,33 @@
         alert('Не удалось загрузить аватар: ' + (e && e.message ? e.message : e));
       } finally {
         btn.disabled = false;
-        if (label) label.textContent = oldText || 'Изменить';
+        if (labelSpan) labelSpan.textContent = oldText || 'Изменить';
         input.value = '';
       }
     });
   }
 
+  // ==================== Инициализация ====================
+
   document.addEventListener('DOMContentLoaded', async () => {
     if (!(await checkAuth())) return;
+
     initAvatarUpload();
-    await Promise.all([loadProfile(), loadDashboard(), loadVocabulary()]);
+
+    // Мобильное меню, если main.js не успел/отсутствует
+    const navToggle = $('navToggle');
+    const mainNav = $('mainNav');
+    if (navToggle && mainNav && !navToggle.dataset.bound) {
+      navToggle.dataset.bound = '1';
+      navToggle.addEventListener('click', () => {
+        mainNav.classList.toggle('open');
+      });
+    }
+
+    await Promise.all([
+      loadProfile(),
+      loadDashboard(),
+      loadVocabulary(),
+    ]);
   });
 })();

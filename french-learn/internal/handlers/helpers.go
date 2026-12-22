@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 )
 
 var DB *sql.DB
@@ -52,6 +53,7 @@ func logActivity(uid int, kind, title, detail string, score int) {
 }
 
 func upsertVocab(uid int, word, translation string, correct bool) {
+	word = strings.TrimSpace(word)
 	if uid == 0 || word == "" {
 		log.Printf("[upsertVocab] skip: uid=%d word=%q", uid, word)
 		return
@@ -61,19 +63,23 @@ func upsertVocab(uid int, word, translation string, correct bool) {
 	err := DB.QueryRow(`SELECT id, correct_count, wrong_count FROM user_vocab WHERE user_id=? AND word=?`, uid, word).
 		Scan(&id, &c, &w)
 
+	var transArg interface{} = translation
+	if strings.TrimSpace(translation) == "" {
+		transArg = nil
+	}
+
 	if err != nil {
-		status := "learning"
-		cc, ww := 0, 0
-		if correct {
-			cc = 1
-		} else {
-			ww = 1
+		// Первое появление слова: «Знаю» сразу -> known, «Не знаю» -> error
+		status := "known"
+		cc, ww := 1, 0
+		if !correct {
 			status = "error"
+			cc, ww = 0, 1
 		}
 		_, execErr := DB.Exec(`
 			INSERT INTO user_vocab (user_id, word, translation, status, correct_count, wrong_count)
 			VALUES (?, ?, ?, ?, ?, ?)
-		`, uid, word, translation, status, cc, ww)
+		`, uid, word, transArg, status, cc, ww)
 		if execErr != nil {
 			log.Printf("[upsertVocab] INSERT error: uid=%d word=%q err=%v", uid, word, execErr)
 		} else {
@@ -87,17 +93,22 @@ func upsertVocab(uid int, word, translation string, correct bool) {
 	} else {
 		w++
 	}
+
 	status := "learning"
-	if c >= 2 && c > w*2 {
+	switch {
+	case c >= 1 && w == 0:
 		status = "known"
-	} else if w >= 2 && w >= c {
+	case c >= 2 && c > w*2:
+		status = "known"
+	case w >= 1 && w >= c:
 		status = "error"
 	}
+
 	_, execErr := DB.Exec(`
 		UPDATE user_vocab
 		SET translation=COALESCE(?, translation), status=?, correct_count=?, wrong_count=?, updated_at=CURRENT_TIMESTAMP
 		WHERE id=?
-	`, translation, status, c, w, id)
+	`, transArg, status, c, w, id)
 	if execErr != nil {
 		log.Printf("[upsertVocab] UPDATE error: id=%d err=%v", id, execErr)
 	} else {
