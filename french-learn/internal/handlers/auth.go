@@ -164,13 +164,5 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 500, err.Error())
 		return
 	}
-	writeJSON(w, 200, map[string]interface{}{
-		"authenticated":  true,
-		"id":             uid,
-		"name":           name,
-		"email":          email,
-		"avatar":         avatar.String,
-		"level":          level,
-		"level_progress": progress,
-	})
+	writeJSON(w, 200, map[string]interface{}{})
 }
