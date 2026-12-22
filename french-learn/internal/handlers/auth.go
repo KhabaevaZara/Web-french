@@ -66,7 +66,4 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			writeError(w, 400, "email already registered")
-			return
-		}
-		writeError(w, 500, err.Error())
-		return
+			retur
