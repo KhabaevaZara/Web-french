@@ -121,4 +121,108 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	
+	token, err := createSession(id)
+	if err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+	setSessionCookie(w, token)
+
+	writeJSON(w, 200, map[string]interface{}{
+		"id":    id,
+		"name":  name,
+		"email": body.Email,
+	})
+}
+
+func Logout(w http.ResponseWriter, r *http.Request) {
+	if cookie, err := r.Cookie("session"); err == nil && cookie.Value != "" {
+		_, _ = DB.Exec("DELETE FROM sessions WHERE token = ?", cookie.Value)
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:   "session",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
+	writeJSON(w, 200, map[string]bool{"ok": true})
+}
+
+func Me(w http.ResponseWriter, r *http.Request) {
+	uid := getCurrentUserID(r)
+	if uid == 0 {
+		writeJSON(w, 200, map[string]interface{}{"authenticated": false})
+		return
+	}
+	var name, email, level string
+	var progress int
+	var avatar sql.NullString
+	err := DB.QueryRow(`
+		SELECT name, email, level, level_progress, COALESCE(avatar,'') FROM users WHERE id = ?
+	`, uid).Scan(&name, &email, &level, &progress, &avatar)
+	if err != nil {
+		writeError(w, 500, err.Error())
+		return
+	}
+	writeJSON(w, 200, map[string]interface{}{
+		"authenticated":  true,
+		"id":             uid,
+		"name":           name,
+		"email":          email,
+		"avatar":         avatar.String,
+		"level":          level,
+		"level_progress": progress,
+	})
+}
+
+func createSession(userID int) (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	token := hex.EncodeToString(b)
+	_, err := DB.Exec(`
+		INSERT INTO sessions (token, user_id, expires_at)
+		VALUES (?, ?, datetime('now', '+30 days'))
+	`, token, userID)
+	return token, err
+}
+
+func setSessionCookie(w http.ResponseWriter, token string) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   30 * 24 * 3600,
+	})
+}
+
+// EnsureSeedPassword — если у пользователя id=1 нет пароля (старая БД),
+// ставит пароль "password". Вызывается из main при старте.
+func EnsureSeedPassword() {
+	var hash sql.NullString
+	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
+	if err != nil {
+		return
+	}
+	if hash.Valid && hash.String != "" {
+		return
+	}
+	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
+	if err != nil {
+		log.Printf("seed password: %v", err)
+		return
+	}
+	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
+		log.Printf("seed password: %v", err)
+		return
+	}
+	log.Println("→ seed user: ivan@example.com / password")
+}
+
+// IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
+func IsAuthenticated(r *http.Request) bool {
+	return getCurrentUserID(r) > 0
+}
