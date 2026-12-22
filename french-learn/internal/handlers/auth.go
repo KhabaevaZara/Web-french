@@ -147,11 +147,8 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	})
 	writeJSON(w, 200, map[string]bool{"ok": true})
 
-
-// EnsureSeedPassword — если у пользователя id=1 нет пароля (старая БД),
-// ставит пароль "password". Вызывается из main при старте.
-func EnsureSeedPassword() {
-	var hash sql.NullString
+	// EnsureSeedPassword — если у пользователя id=1 нет пароля (старая БД),
+	// ставит пароль "password".sql.NullString
 	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
 	if err != nil {
 		return
