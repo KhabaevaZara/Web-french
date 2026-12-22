@@ -198,12 +198,3 @@ func setSessionCookie(w http.ResponseWriter, token string) {
 		MaxAge:   30 * 24 * 3600,
 	})
 }
-
-// EnsureSeedPassword — если у пользователя id=1 нет пароля (старая БД),
-// ставит пароль "password". Вызывается из main при старте.
-func EnsureSeedPassword() {
-	var hash sql.NullString
-	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
-	if err != nil {
-		return
-	}
