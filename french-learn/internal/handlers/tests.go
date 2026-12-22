@@ -12,7 +12,11 @@ type testSummary struct {
 	Title         string `json:"title"`
 	Category      string `json:"category"`
 	Level         string `json:"level"`
+	Icon          string `json:"icon"`
+	Description   string `json:"description"`
 	QuestionCount int    `json:"question_count"`
+	BestScore     *int   `json:"best_score"`
+	AttemptsCount int    `json:"attempts_count"`
 }
 
 type testQuestion struct {
@@ -22,22 +26,33 @@ type testQuestion struct {
 }
 
 type testDetail struct {
-	ID        int            `json:"id"`
-	Title     string         `json:"title"`
-	Level     string         `json:"level"`
-	Questions []testQuestion `json:"questions"`
+	ID          int            `json:"id"`
+	Title       string         `json:"title"`
+	Category    string         `json:"category"`
+	Level       string         `json:"level"`
+	Description string         `json:"description"`
+	Total       int            `json:"total"`
+	Questions   []testQuestion `json:"questions"`
 }
 
 func ListTests(w http.ResponseWriter, r *http.Request) {
 	category := r.URL.Query().Get("category")
+	uid := getCurrentUserID(r)
+
 	rows, err := DB.Query(`
-		SELECT t.id, t.title, t.category, t.level, COUNT(q.id)
+		SELECT t.id, t.title, t.category, t.level,
+		       COALESCE(t.icon,'📝'), COALESCE(t.description,''),
+		       COUNT(q.id) AS qc,
+		       COALESCE((SELECT MAX(a.score) FROM test_attempts a
+		                 WHERE a.test_id = t.id AND a.user_id = ?), -1) AS best,
+		       COALESCE((SELECT COUNT(*) FROM test_attempts a
+		                 WHERE a.test_id = t.id AND a.user_id = ?), 0) AS attempts
 		FROM tests t
 		LEFT JOIN test_questions q ON q.test_id = t.id
 		WHERE (? = '' OR t.category = ?)
 		GROUP BY t.id
 		ORDER BY t.id
-	`, category, category)
+	`, uid, uid, category, category)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -47,9 +62,17 @@ func ListTests(w http.ResponseWriter, r *http.Request) {
 	var list []testSummary
 	for rows.Next() {
 		var t testSummary
-		if err := rows.Scan(&t.ID, &t.Title, &t.Category, &t.Level, &t.QuestionCount); err != nil {
+		var best int
+		if err := rows.Scan(
+			&t.ID, &t.Title, &t.Category, &t.Level,
+			&t.Icon, &t.Description, &t.QuestionCount, &best, &t.AttemptsCount,
+		); err != nil {
 			writeError(w, 500, err.Error())
 			return
+		}
+		if best >= 0 {
+			v := best
+			t.BestScore = &v
 		}
 		list = append(list, t)
 	}
@@ -59,8 +82,10 @@ func ListTests(w http.ResponseWriter, r *http.Request) {
 func GetTest(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	var t testDetail
-	err := DB.QueryRow("SELECT id, title, level FROM tests WHERE id = ?", id).
-		Scan(&t.ID, &t.Title, &t.Level)
+	err := DB.QueryRow(`
+		SELECT id, title, category, level, COALESCE(description,'')
+		FROM tests WHERE id = ?
+	`, id).Scan(&t.ID, &t.Title, &t.Category, &t.Level, &t.Description)
 	if err == sql.ErrNoRows {
 		writeError(w, 404, "test not found")
 		return
@@ -90,6 +115,7 @@ func GetTest(w http.ResponseWriter, r *http.Request) {
 		_ = json.Unmarshal([]byte(optsRaw), &q.Options)
 		t.Questions = append(t.Questions, q)
 	}
+	t.Total = len(t.Questions)
 	writeJSON(w, 200, t)
 }
 
@@ -107,8 +133,11 @@ func SubmitTest(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, "bad json")
 		return
 	}
+	if body.Total <= 0 || body.Score < 0 || body.Score > body.Total {
+		writeError(w, 400, "invalid score/total")
+		return
+	}
 
-	// 1. Запись в test_attempts (для таблицы "Пройденные тесты")
 	if _, err := DB.Exec(`
 		INSERT INTO test_attempts (user_id, test_id, score, total) VALUES (?, ?, ?, ?)
 	`, uid, id, body.Score, body.Total); err != nil {
@@ -116,14 +145,12 @@ func SubmitTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2. Получаем название теста для лога активности
 	var title string
 	_ = DB.QueryRow("SELECT title FROM tests WHERE id = ?", id).Scan(&title)
 	if title == "" {
 		title = "Тест"
 	}
 
-	// 3. Пишем в activity_log
 	logActivity(uid, "test", title, fmt.Sprintf("%d / %d", body.Score, body.Total), body.Score)
 
 	writeJSON(w, 200, map[string]bool{"ok": true})

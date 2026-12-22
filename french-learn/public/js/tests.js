@@ -1,170 +1,397 @@
 (function () {
   'use strict';
-  const { $, el } = window.util;
 
-  const state = {
-    category: 'grammar',
-    tests: [],
-    current: null,
-    questionIndex: 0,
-    score: 0,
-    locked: false,
+  const $ = (id) => document.getElementById(id);
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  const CAT_LABEL = {
+    grammar: 'Грамматика',
+    vocabulary: 'Лексика',
+    listening: 'Аудирование',
   };
 
+  const state = {
+    tests: [],
+    category: 'all',
+    currentTest: null,
+    answers: [],
+    index: 0,
+    submitting: false,
+  };
+
+  function levelClass(level) {
+    const l = (level || '').toLowerCase();
+    if (l.startsWith('a1')) return 'is-a1';
+    if (l.startsWith('a2')) return 'is-a2';
+    return 'is-b1';
+  }
+
+  function estMinutes(count) {
+    return Math.max(1, Math.ceil((count || 1) * 0.6));
+  }
+
+  // ==================== Список ====================
+
   async function loadTests() {
+    const grid = $('tests-grid');
     try {
-      const data = await API.get(`/api/tests?category=${encodeURIComponent(state.category)}`);
+      const data = await API.get('/api/tests');
       state.tests = data.tests || [];
+      updateTabCounts();
       renderTests();
     } catch (e) {
       console.error(e);
-      document.getElementById('tests-list').innerHTML =
-        '<p style="color:#dc2626">Не удалось загрузить тесты.</p>';
+      if (grid) {
+        grid.innerHTML = '<div class="tests-empty">Не удалось загрузить тесты. Попробуйте обновить страницу.</div>';
+      }
     }
+  }
+
+  function updateTabCounts() {
+    const counts = { all: state.tests.length, grammar: 0, vocabulary: 0, listening: 0 };
+    state.tests.forEach((t) => {
+      if (counts[t.category] != null) counts[t.category]++;
+    });
+    document.querySelectorAll('.tab-count').forEach((el) => {
+      const key = el.dataset.count;
+      if (counts[key] != null) el.textContent = counts[key];
+    });
   }
 
   function renderTests() {
-    const list = document.getElementById('tests-list');
-    list.innerHTML = '';
-    if (!state.tests.length) {
-      list.innerHTML = '<p style="color:#64748b">Тестов пока нет.</p>';
+    const grid = $('tests-grid');
+    if (!grid) return;
+
+    const list = state.category === 'all'
+      ? state.tests
+      : state.tests.filter((t) => t.category === state.category);
+
+    grid.innerHTML = '';
+    if (!list.length) {
+      grid.innerHTML = '<div class="tests-empty">В этой категории пока нет тестов.</div>';
       return;
     }
-    state.tests.forEach((t) => {
-      list.appendChild(
-        el('article', { class: 'test-card', dataset: { testId: t.id } }, [
-          el('h3', { class: 'test-card__title', text: t.title }),
-          el('p', { class: 'test-card__meta', text: `Уровень ${t.level} · ${t.question_count} вопросов` }),
-          el('button', {
-            class: 'btn btn--primary',
-            text: 'Начать',
-            onclick: () => startTest(t.id),
-          }),
-        ])
-      );
+
+    list.forEach((t) => {
+      const card = document.createElement('article');
+      card.className = 'test-card';
+      card.dataset.category = t.category || '';
+      card.dataset.id = String(t.id);
+
+      const bestHtml = (t.best_score != null && t.question_count > 0)
+        ? `<span class="test-card__best">🏆 Лучший: ${t.best_score} / ${t.question_count}</span>`
+        : '';
+
+      card.innerHTML = `
+        <div class="test-card__head">
+          <div class="test-card__icon">${t.icon || '📝'}</div>
+          <div class="test-card__badges">
+            <span class="badge badge--level ${levelClass(t.level)}">${t.level || 'A1'}</span>
+            <span class="badge badge--cat">${CAT_LABEL[t.category] || t.category || 'Тест'}</span>
+          </div>
+        </div>
+        <h3 class="test-card__title">${escapeHtml(t.title)}</h3>
+        <p class="test-card__desc">${escapeHtml(t.description || 'Проверьте знания по теме.')}</p>
+        <div class="test-card__meta">
+          <span>📋 ${t.question_count} вопросов</span>
+          <span>⏱ ~${estMinutes(t.question_count)} мин</span>
+          ${t.attempts_count ? `<span>🔄 Попыток: ${t.attempts_count}</span>` : ''}
+          ${bestHtml}
+        </div>
+        <div class="test-card__footer">
+          <button class="btn btn--primary test-card__btn" type="button">
+            Начать тест <span class="arrow">→</span>
+          </button>
+        </div>
+      `;
+
+      card.addEventListener('click', (ev) => {
+        if (ev.target.closest('button') || ev.target.closest('.test-card')) {
+          startTest(t.id);
+        }
+      });
+
+      grid.appendChild(card);
     });
   }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==================== Прохождение ====================
 
   async function startTest(id) {
     try {
-      const test = await API.get(`/api/tests/${id}`);
-      state.current = test;
-      state.questionIndex = 0;
-      state.score = 0;
-      state.locked = false;
-      document.getElementById('tests-list').hidden = true;
-      document.querySelector('.category-tabs').hidden = true;
-      document.getElementById('test-result').hidden = true;
-      document.getElementById('test-runner').hidden = false;
+      const test = await API.get('/api/tests/' + id);
+      if (!test || !Array.isArray(test.questions) || !test.questions.length) {
+        alert('В этом тесте пока нет вопросов.');
+        return;
+      }
+      state.currentTest = test;
+      state.answers = new Array(test.questions.length).fill(null);
+      state.index = 0;
+
+      showRunner();
       renderQuestion();
     } catch (e) {
       console.error(e);
-      alert('Не удалось открыть тест');
+      alert('Не удалось открыть тест: ' + (e && e.message ? e.message : e));
     }
+  }
+
+  function showRunner() {
+    $('tests-grid').hidden = true;
+    document.querySelector('.category-tabs').hidden = true;
+    $('test-result-wrap').hidden = true;
+    $('test-runner-wrap').hidden = false;
+
+    const test = state.currentTest;
+    $('runner-title-small').textContent = test.title || '';
+    $('runner-badges').innerHTML = `
+      <span class="badge badge--level ${levelClass(test.level)}">${test.level || 'A1'}</span>
+      <span class="badge badge--cat">${CAT_LABEL[test.category] || test.category || 'Тест'}</span>
+    `;
+  }
+
+  function showList() {
+    $('test-runner-wrap').hidden = true;
+    $('test-result-wrap').hidden = true;
+    $('tests-grid').hidden = false;
+    document.querySelector('.category-tabs').hidden = false;
+    state.currentTest = null;
+    state.answers = [];
+    state.index = 0;
   }
 
   function renderQuestion() {
-    const q = state.current.questions[state.questionIndex];
-    if (!q) return finishTest();
-    state.locked = false;
+    const test = state.currentTest;
+    if (!test) return;
+    const total = test.questions.length;
+    const q = test.questions[state.index];
+    const selected = state.answers[state.index];
 
-    $('#test-progress').textContent =
-      `Вопрос ${state.questionIndex + 1} / ${state.current.questions.length}`;
-    $('#test-score').textContent = `Баллы: ${state.score}`;
-    $('[data-question-text]').textContent = q.text;
+    $('runner-counter').textContent = `Вопрос ${state.index + 1} из ${total}`;
+    $('runner-qnum').textContent = `Вопрос ${state.index + 1}`;
+    $('runner-question').textContent = q.text;
 
-    const opts = $('[data-question-options]');
-    opts.innerHTML = '';
-    q.options.forEach((opt, i) => {
-      const li = el('li', {
-        text: opt,
-        onclick: () => selectOption(i, li, q),
+    const pct = Math.round(((state.index) / total) * 100);
+    $('runner-progress-fill').style.width = pct + '%';
+
+    const ul = $('runner-options');
+    ul.innerHTML = '';
+    (q.options || []).forEach((opt, idx) => {
+      const li = document.createElement('li');
+      li.tabIndex = 0;
+      li.dataset.idx = String(idx);
+      if (selected === idx) li.classList.add('is-selected');
+      li.innerHTML = `
+        <span class="opt-key">${LETTERS[idx] || idx + 1}</span>
+        <span class="opt-text">${escapeHtml(opt)}</span>
+      `;
+      li.addEventListener('click', () => selectOption(idx));
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectOption(idx);
+        }
       });
-      opts.appendChild(li);
+      ul.appendChild(li);
     });
 
-    const nextBtn = document.getElementById('btn-test-next');
-    nextBtn.disabled = true;
-    nextBtn.textContent =
-      state.questionIndex === state.current.questions.length - 1 ? 'Завершить' : 'Далее';
+    const prevBtn = $('btn-runner-prev');
+    prevBtn.disabled = state.index === 0;
+
+    const nextBtn = $('btn-runner-next');
+    const isLast = state.index === total - 1;
+    nextBtn.textContent = isLast ? 'Завершить тест' : 'Далее →';
+    nextBtn.disabled = state.answers[state.index] == null;
   }
 
-  function selectOption(index, li, q) {
-    if (state.locked) return;
-    state.locked = true;
-
-    const all = document.querySelectorAll('[data-question-options] li');
-    all.forEach((opt, i) => {
-      opt.style.cursor = 'default';
-      opt.onclick = null;
-      if (i === q.correct_index) opt.classList.add('is-correct');
-      else if (i === index) opt.classList.add('is-wrong');
-    });
-
-    if (index === q.correct_index) state.score++;
-    $('#test-score').textContent = `Баллы: ${state.score}`;
-    document.getElementById('btn-test-next').disabled = false;
+  function selectOption(idx) {
+    state.answers[state.index] = idx;
+    renderQuestion();
   }
+
+  function goPrev() {
+    if (state.index > 0) {
+      state.index--;
+      renderQuestion();
+    }
+  }
+
+  function goNext() {
+    const total = state.currentTest.questions.length;
+    if (state.answers[state.index] == null) return;
+
+    if (state.index < total - 1) {
+      state.index++;
+      renderQuestion();
+    } else {
+      finishTest();
+    }
+  }
+
+  // ==================== Результат ====================
 
   async function finishTest() {
-    const total = state.current.questions.length;
-    const score = state.score;
-    document.getElementById('test-runner').hidden = true;
-    document.getElementById('test-result').hidden = false;
+    const test = state.currentTest;
+    if (!test || state.submitting) return;
+    state.submitting = true;
 
-    $('#test-result-score').textContent = `Вы набрали ${score} из ${total}`;
-    const pct = total ? Math.round((score / total) * 100) : 0;
-    let label = 'Попробуйте ещё раз.';
-    if (pct >= 90) label = 'Отлично! Уверенный результат.';
-    else if (pct >= 70) label = 'Хорошо!';
-    else if (pct >= 50) label = 'Неплохо, но стоит повторить.';
-    $('#test-result-level').textContent = label;
+    const total = test.questions.length;
+    let score = 0;
+    test.questions.forEach((q, i) => {
+      if (state.answers[i] === q.correct_index) score++;
+    });
+
+    const nextBtn = $('btn-runner-next');
+    if (nextBtn) {
+      nextBtn.disabled = true;
+      nextBtn.textContent = 'Сохранение…';
+    }
 
     try {
-      await API.post(`/api/tests/${state.current.id}/submit`, { score, total });
-      await API.post('/api/games/test/finish', {
-        title: state.current.title,
-        detail: `${score} / ${total}`,
-        score: score,
-      });
+      await API.post(`/api/tests/${test.id}/submit`, { score, total });
     } catch (e) {
-      console.error(e);
+      console.error('submit:', e);
+      // даже если не сохранилось, покажем результат локально
+    } finally {
+      state.submitting = false;
+      if (nextBtn) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = 'Завершить тест';
+      }
     }
+
+    // Обновим лучший результат в списке локально и перезагрузим с сервера
+    const cardItem = state.tests.find((t) => t.id === test.id);
+    if (cardItem) {
+      cardItem.attempts_count = (cardItem.attempts_count || 0) + 1;
+      if (cardItem.best_score == null || score > cardItem.best_score) {
+        cardItem.best_score = score;
+      }
+    }
+
+    renderResult(test, score, total);
+    // Фоновое обновление списка, чтобы подтянуть актуальные данные с сервера
+    API.get('/api/tests').then((data) => {
+      if (data && data.tests) {
+        state.tests = data.tests;
+        updateTabCounts();
+        if (!$('tests-grid').hidden) renderTests();
+      }
+    }).catch(() => {});
+  }
+
+  function renderResult(test, score, total) {
+    $('test-runner-wrap').hidden = true;
+    $('test-result-wrap').hidden = false;
+
+    const pct = total ? Math.round((score / total) * 100) : 0;
+    $('result-title').textContent = test.title || 'Тест';
+    $('result-score').textContent = `${score} / ${total}`;
+    $('result-percent').textContent = `${pct}% правильных ответов`;
+    $('result-bar-fill').style.width = pct + '%';
+
+    let verdict = '';
+    if (pct === 100) verdict = 'Блестяще! Идеальный результат.';
+    else if (pct >= 80) verdict = 'Отличный результат! Вы хорошо усвоили тему.';
+    else if (pct >= 60) verdict = 'Неплохо! Стоит повторить пару правил и попробовать снова.';
+    else verdict = 'Есть над чем поработать. Повторите тему и пройдите тест ещё раз.';
+    $('result-verdict').textContent = verdict;
+
+    // Разбор ответов
+    const reviewWrap = $('result-review');
+    const reviewList = $('result-review-list');
+    reviewList.innerHTML = '';
+
+    test.questions.forEach((q, i) => {
+      const chosen = state.answers[i];
+      const ok = chosen === q.correct_index;
+      const item = document.createElement('div');
+      item.className = 'test-review__item ' + (ok ? 'is-ok' : 'is-bad');
+
+      const chosenText = chosen != null && q.options[chosen] != null
+        ? `${LETTERS[chosen]}) ${q.options[chosen]}`
+        : '— не отвечено —';
+      const correctText = `${LETTERS[q.correct_index] || ''}) ${q.options[q.correct_index] || ''}`;
+
+      item.innerHTML = `
+        <div class="test-review__q">${i + 1}. ${escapeHtml(q.text)}</div>
+        <div class="test-review__ans">
+          ${ok
+            ? `Ваш ответ: <span class="right">${escapeHtml(chosenText)}</span> ✓`
+            : `Ваш ответ: <span class="wrong">${escapeHtml(chosenText)}</span> · Правильно: <span class="right">${escapeHtml(correctText)}</span>`
+          }
+        </div>
+      `;
+      reviewList.appendChild(item);
+    });
+    reviewWrap.hidden = false;
+  }
+
+  // ==================== События ====================
+
+  function bindEvents() {
+    document.querySelectorAll('#test-tabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#test-tabs .tab-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        state.category = btn.dataset.cat || 'all';
+        renderTests();
+      });
+    });
+
+    $('btn-runner-prev').addEventListener('click', goPrev);
+    $('btn-runner-next').addEventListener('click', goNext);
+
+    $('btn-runner-back').addEventListener('click', () => {
+      if (confirm('Прервать тест? Результат не будет сохранён.')) {
+        showList();
+      }
+    });
+
+    $('btn-result-back').addEventListener('click', () => {
+      showList();
+      renderTests();
+    });
+
+    $('btn-result-retry').addEventListener('click', () => {
+      if (state.currentTest) {
+        startTest(state.currentTest.id);
+      }
+    });
+
+    // Клавиатура: 1..4 выбор варианта, Enter — далее
+    document.addEventListener('keydown', (e) => {
+      if ($('test-runner-wrap').hidden) return;
+      const test = state.currentTest;
+      if (!test) return;
+      const q = test.questions[state.index];
+      if (!q) return;
+
+      if (/^[1-9]$/.test(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx >= 0 && idx < (q.options || []).length) {
+          selectOption(idx);
+        }
+      } else if (e.key === 'Enter') {
+        if (state.answers[state.index] != null) goNext();
+      } else if (e.key === 'ArrowLeft') {
+        goPrev();
+      } else if (e.key === 'ArrowRight') {
+        if (state.answers[state.index] != null) goNext();
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-test-categories] .tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-test-categories] .tab-btn').forEach((b) =>
-          b.classList.remove('is-active')
-        );
-        btn.classList.add('is-active');
-        state.category = btn.dataset.category;
-        loadTests();
-      });
-    });
-
-    const next = document.getElementById('btn-test-next');
-    if (next) {
-      next.addEventListener('click', () => {
-        state.questionIndex++;
-        if (state.questionIndex >= state.current.questions.length) finishTest();
-        else renderQuestion();
-      });
-    }
-
-    const exit = document.getElementById('btn-test-exit');
-    if (exit) exit.addEventListener('click', () => {
-      if (confirm('Выйти из теста?')) location.reload();
-    });
-
-    const retry = document.getElementById('btn-test-retry');
-    if (retry) retry.addEventListener('click', () => {
-      document.getElementById('test-result').hidden = true;
-      document.querySelector('.category-tabs').hidden = false;
-      document.getElementById('tests-list').hidden = false;
-    });
-
+    bindEvents();
     loadTests();
   });
 })();

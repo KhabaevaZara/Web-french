@@ -110,21 +110,24 @@
   background: #fff;
   margin-right: 6px;
 }
-
-.auth-link--name {
+.auth-avatar-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  text-decoration: none;
+  background: transparent;
 }
-
-.btn.auth-btn-with-avatar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 6px;
+.auth-avatar-link.btn {
+  padding: 4px;
+  border: 1.5px solid var(--color-dark-green);
+  background: rgba(255, 255, 255, .55);
 }
+.auth-avatar-link .auth-avatar { margin-right: 0; }
+.auth-link--name { display: inline-flex; align-items: center; gap: 6px; }
+.btn.auth-btn-with-avatar { display: inline-flex; align-items: center; gap: 6px; padding-left: 6px; }
 
-/* Аватар в профиле */
 .profile-hero__avatar img {
   width: 96px;
   height: 96px;
@@ -134,21 +137,491 @@
   background: #fff;
   display: block;
 }
+.profile-hero__avatar .btn { position: static; margin-top: 8px; }
+.profile-hero__avatar { display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
 
-.profile-hero__avatar .btn {
-  position: static;
-  margin-top: 8px;
+/* ===================== ТЕСТЫ — УЛУЧШЕННЫЕ СТИЛИ ===================== */
+.tests-section {
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
-.profile-hero__avatar {
+.category-tabs {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.category-tabs .tab-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+  border: 1.5px solid var(--glass-border);
+  color: var(--light-text);
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: .2s;
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  position: relative;
+}
+.category-tabs .tab-btn:hover {
+  background: var(--color-pink);
+  color: var(--primary-text);
+  border-color: var(--color-dark-green);
+}
+.category-tabs .tab-btn.is-active {
+  background: var(--color-light-green);
+  border-color: var(--color-dark-green);
+  color: var(--primary-text);
+  box-shadow: 0 4px 12px rgba(132, 162, 130, .25);
+}
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .75);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-green-accent);
+}
+.tab-btn.is-active .tab-count {
+  background: #fff;
+  color: var(--color-dark-green);
 }
 
-</style>
+.tests-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 22px;
+}
+
+.test-card {
+  position: relative;
+  background: rgba(255, 255, 255, .88);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(132, 162, 130, .1);
+}
+.test-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--btn-gradient);
+  opacity: .9;
+}
+.test-card[data-category="grammar"]::before {
+  background: linear-gradient(90deg, #84A282, #B8CFB3);
+}
+.test-card[data-category="vocabulary"]::before {
+  background: linear-gradient(90deg, #EAC2CF, #F6E2E9);
+}
+.test-card[data-category="listening"]::before {
+  background: linear-gradient(90deg, #5A8053, #E8A838);
+}
+.test-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 38px rgba(132, 162, 130, .22);
+  border-color: var(--color-dark-green);
+  background: rgba(255, 255, 255, .98);
+}
+
+.test-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.test-card__icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--color-pink), rgba(184, 207, 179, .55));
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.test-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+.badge--level {
+  border: 1px solid var(--color-dark-green);
+  background: rgba(184, 207, 179, .35);
+  color: var(--color-green-accent);
+}
+.badge--level.is-a1 { background: rgba(184, 207, 179, .45); color: #3f6b3a; border-color: #84A282; }
+.badge--level.is-a2 { background: rgba(246, 226, 233, .85); color: #9c4a62; border-color: #EAC2CF; }
+.badge--level.is-b1 { background: rgba(232, 168, 56, .18); color: #9a6b12; border-color: rgba(232, 168, 56, .5); }
+
+.badge--cat {
+  background: rgba(255, 255, 255, .75);
+  border: 1px solid var(--glass-border);
+  color: var(--light-text);
+}
+
+.test-card__title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-text);
+  line-height: 1.25;
+}
+
+.test-card__desc {
+  font-size: 13.5px;
+  color: var(--light-text);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.test-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 12.5px;
+  color: var(--light-text);
+  padding-top: 10px;
+  border-top: 1px dashed var(--glass-border);
+}
+.test-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.test-card__best {
+  color: var(--color-green-accent);
+  font-weight: 700;
+}
+
+.test-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+.test-card__btn {
+  width: 100%;
+  padding: 11px 20px;
+  font-size: 14px;
+  border-radius: 999px;
+  justify-content: center;
+}
+.test-card__btn .arrow {
+  font-size: 15px;
+  transition: transform .2s;
+}
+.test-card:hover .test-card__btn .arrow { transform: translateX(3px); }
+
+/* ===================== ЭКРАН ПРОХОЖДЕНИЯ ТЕСТА ===================== */
+.test-runner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 30px;
+  background: rgba(255, 255, 255, .9);
+  border-radius: 28px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.test-runner__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.runner-back {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-green-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 999px;
+  transition: .2s;
+}
+.runner-back:hover { background: var(--color-pink); color: var(--primary-text); }
+
+.test-runner__header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--light-text);
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--glass-border);
+  font-weight: 600;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.test-runner__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.test-runner__title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  color: var(--primary-text);
+}
+.test-question {
+  margin-top: 8px;
+}
+.test-question__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(184, 207, 179, .35);
+  border: 1px solid var(--glass-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-green-accent);
+  margin-bottom: 10px;
+}
+.test-question__text {
+  font-family: var(--font-heading);
+  font-size: 23px;
+  margin-bottom: 20px;
+  line-height: 1.35;
+  color: var(--primary-text);
+}
+
+.test-options {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 22px;
+  list-style: none;
+  padding: 0;
+}
+.test-options li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .75);
+  border: 1.5px solid var(--glass-border);
+  font-size: 15.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: .18s ease;
+  list-style: none;
+  color: var(--primary-text);
+}
+.test-options li:hover {
+  background: var(--color-pink);
+  border-color: var(--color-dark-green);
+  transform: translateX(3px);
+}
+.test-options li.is-selected {
+  background: rgba(184, 207, 179, .55);
+  border-color: var(--color-dark-green);
+  font-weight: 600;
+}
+.test-options li .opt-key {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-light-green);
+  color: var(--primary-text);
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.test-options li.is-selected .opt-key {
+  background: var(--color-dark-green);
+  color: #fff;
+}
+
+.test-runner__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
+}
+.test-runner__footer-left,
+.test-runner__footer-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.test-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(184, 207, 179, .35);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.test-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--btn-gradient);
+  transition: width .3s ease;
+}
+
+/* Результат */
+.test-result {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 32px;
+  text-align: center;
+  background: rgba(255, 255, 255, .92);
+  border-radius: 28px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.test-result__label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--color-green-accent);
+  margin-bottom: 8px;
+}
+.test-result__score {
+  font-family: var(--font-heading);
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--color-green-accent);
+  line-height: 1.1;
+  margin: 8px 0;
+}
+.test-result__sub {
+  font-size: 14px;
+  color: var(--light-text);
+  margin-bottom: 16px;
+}
+.test-result__bar {
+  max-width: 420px;
+  margin: 0 auto 20px;
+}
+.test-result__level {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary-text);
+  margin-bottom: 22px;
+}
+.test-result__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.test-review {
+  text-align: left;
+  border-top: 1px dashed var(--glass-border);
+  padding-top: 20px;
+}
+.test-review h3 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.test-review__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.test-review__item {
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, .75);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.test-review__item.is-ok {
+  border-left: 4px solid var(--success);
+  background: rgba(184, 207, 179, .22);
+}
+.test-review__item.is-bad {
+  border-left: 4px solid var(--error);
+  background: rgba(209, 73, 91, .08);
+}
+.test-review__q {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.test-review__ans {
+  font-size: 13px;
+  color: var(--light-text);
+}
+.test-review__ans strong { color: var(--primary-text); }
+.test-review__ans .wrong { color: var(--error); text-decoration: line-through; }
+.test-review__ans .right { color: var(--success); font-weight: 700; }
+
+.tests-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--light-text);
+  background: rgba(255, 255, 255, .7);
+  border: 1px dashed var(--glass-border);
+  border-radius: 20px;
+}
+
+@media (max-width: 700px) {
+  .tests-list { grid-template-columns: 1fr; }
+  .test-runner { padding: 20px 16px; }
+  .test-question__text { font-size: 19px; }
+  .test-result { padding: 24px 16px; }
+  .test-result__score { font-size: 44px; }
+}
+  </style>
 </head>
 <body data-page="tests">
   <header class="site-header">
@@ -184,7 +657,7 @@
     <nav class="main-nav" id="mainNav">
       <ul>
         <li><a href="/index.html">Главная</a></li>
-        <li><a href="/tests.html">Тесты</a></li>
+        <li><a href="/tests.html" class="is-active">Тесты</a></li>
         <li><a href="/quizzes.html">Викторины</a></li>
         <li><a href="/games.html">Игры</a></li>
         <li><a href="/flashcards.html">Карточки</a></li>
@@ -209,57 +682,70 @@
     <h1 class="page-title">Тесты</h1>
     <p class="page-subtitle">Проверьте свои знания: грамматика, лексика, аудирование</p>
 
-    <!-- Выбор категории -->
-    <section class="category-tabs" data-test-categories>
-      <button class="tab-btn is-active" data-category="grammar">Грамматика</button>
-      <button class="tab-btn" data-category="vocabulary">Лексика</button>
-      <button class="tab-btn" data-category="listening">Аудирование</button>
-    </section>
-
-    <!-- Список тестов -->
-    <section class="tests-list" id="tests-list" data-endpoint="/api/tests">
-      <!-- Рендерится JS из БД -->
-      <article class="test-card" data-test-id="1">
-        <h3 class="test-card__title">Présent de l'indicatif</h3>
-        <p class="test-card__meta">Уровень A1 · 10 вопросов</p>
-        <button class="btn btn--primary" data-start-test="1">Начать</button>
-      </article>
-
-      <article class="test-card" data-test-id="2">
-        <h3 class="test-card__title">Passé composé</h3>
-        <p class="test-card__meta">Уровень A2 · 12 вопросов</p>
-        <button class="btn btn--primary" data-start-test="2">Начать</button>
-      </article>
-    </section>
-
-    <!-- Область прохождения теста -->
-    <section class="test-runner" id="test-runner" hidden>
-      <div class="test-runner__header">
-        <span id="test-progress">Вопрос 1 / 10</span>
-        <span id="test-score">Баллы: 0</span>
+    <section class="tests-section">
+      <!-- Вкладки категорий -->
+      <div class="category-tabs" id="test-tabs">
+        <button class="tab-btn is-active" data-cat="all">Все <span class="tab-count" data-count="all">0</span></button>
+        <button class="tab-btn" data-cat="grammar">📐 Грамматика <span class="tab-count" data-count="grammar">0</span></button>
+        <button class="tab-btn" data-cat="vocabulary">📚 Лексика <span class="tab-count" data-count="vocabulary">0</span></button>
+        <button class="tab-btn" data-cat="listening">🎧 Аудирование <span class="tab-count" data-count="listening">0</span></button>
       </div>
 
-      <div class="test-question" id="test-question">
-        <p class="test-question__text" data-question-text></p>
-        <ul class="test-options" data-question-options>
-          <!-- JS рендерит варианты -->
-        </ul>
+      <!-- Список тестов -->
+      <div class="tests-list" id="tests-grid"></div>
+
+      <!-- Прохождение теста -->
+      <div id="test-runner-wrap" hidden>
+        <div class="test-runner">
+          <div class="test-runner__top">
+            <button class="runner-back" id="btn-runner-back" type="button">← К списку тестов</button>
+            <div id="runner-badges"></div>
+          </div>
+          <div class="test-progress">
+            <div class="test-progress__fill" id="runner-progress-fill" style="width:0%"></div>
+          </div>
+          <div class="test-runner__header">
+            <span id="runner-counter">Вопрос 1 из 5</span>
+            <span id="runner-title-small"></span>
+          </div>
+          <div class="test-question">
+            <div class="test-question__num" id="runner-qnum">Вопрос 1</div>
+            <div class="test-question__text" id="runner-question">…</div>
+            <ul class="test-options" id="runner-options"></ul>
+          </div>
+          <div class="test-runner__footer">
+            <div class="test-runner__footer-left">
+              <button class="btn btn--ghost" id="btn-runner-prev" type="button">Назад</button>
+            </div>
+            <div class="test-runner__footer-right">
+              <button class="btn btn--primary" id="btn-runner-next" type="button">Далее</button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="test-runner__footer">
-        
-        <button class="btn btn--primary" id="btn-test-next" disabled>Далее</button>
-      </div>
-    </section>
-
-    <!-- Результат -->
-    <section class="test-result" id="test-result" hidden>
-      <h2>Результат</h2>
-      <p class="test-result__score" id="test-result-score">Вы набрали 0 из 0</p>
-      <p class="test-result__level" id="test-result-level"></p>
-      <div class="test-result__actions">
-        <button class="btn btn--primary" id="btn-test-retry">Пройти снова</button>
-        <a class="btn btn--ghost" href="/tests.html">К списку тестов</a>
+      <!-- Результат -->
+      <div id="test-result-wrap" hidden>
+        <div class="test-result">
+          <div class="test-result__label">Результат теста</div>
+          <h2 id="result-title" style="font-family: var(--font-heading); font-size: 22px; margin-bottom: 4px;"></h2>
+          <div class="test-result__score" id="result-score">0 / 0</div>
+          <div class="test-result__sub" id="result-percent">0%</div>
+          <div class="test-result__bar">
+            <div class="test-progress">
+              <div class="test-progress__fill" id="result-bar-fill" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="test-result__level" id="result-verdict"></div>
+          <div class="test-result__actions">
+            <button class="btn btn--primary" id="btn-result-retry" type="button">Пройти ещё раз</button>
+            <button class="btn btn--ghost" id="btn-result-back" type="button">К списку тестов</button>
+          </div>
+          <div class="test-review" id="result-review" hidden>
+            <h3>Разбор ответов</h3>
+            <div class="test-review__list" id="result-review-list"></div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

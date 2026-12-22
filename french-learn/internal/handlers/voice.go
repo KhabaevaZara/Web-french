@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"database/sql"
+	"encoding/json"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -12,6 +14,16 @@ import (
 type voiceBreakdownItem struct {
 	Word string `json:"word"`
 	Ok   bool   `json:"ok"`
+}
+
+type voiceSpeechMetrics struct {
+	VoicedRatio    float64 `json:"voicedRatio"`
+	SpeechDuration float64 `json:"speechDuration"`
+	SyllablePeaks  int     `json:"syllablePeaks"`
+	SpectralScore  float64 `json:"spectralScore"`
+	RmsAvg         float64 `json:"rmsAvg"`
+	RmsPeak        float64 `json:"rmsPeak"`
+	VoiceDetected  bool    `json:"voiceDetected"`
 }
 
 func VoicePhrase(w http.ResponseWriter, r *http.Request) {
@@ -46,6 +58,12 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 	recognized := strings.TrimSpace(r.FormValue("recognized"))
 	duration, _ := strconv.ParseFloat(strings.TrimSpace(r.FormValue("duration")), 64)
 
+	speechRaw := strings.TrimSpace(r.FormValue("speech"))
+	var speech voiceSpeechMetrics
+	if speechRaw != "" {
+		_ = json.Unmarshal([]byte(speechRaw), &speech)
+	}
+
 	file, _, err := r.FormFile("audio")
 	if err != nil {
 		writeError(w, 400, "audio file is required")
@@ -65,55 +83,64 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1. Базовая проверка файла записи
-	if len(audioBytes) < 512 {
+	// 1. Совсем пустая/короткая запись
+	if len(audioBytes) < 512 || (duration > 0 && duration < 0.45) {
 		writeJSON(w, 200, map[string]interface{}{
 			"score":      0,
 			"breakdown":  emptyVoiceBreakdown(words),
 			"recognized": recognized,
-			"advice":     "Запись пустая или слишком короткая. Проверьте микрофон и попробуйте снова.",
-		})
-		return
-	}
-	if duration > 0 && duration < 0.45 {
-		writeJSON(w, 200, map[string]interface{}{
-			"score":      0,
-			"breakdown":  emptyVoiceBreakdown(words),
-			"recognized": recognized,
-			"advice":     "Слишком короткая запись (менее 0,5 сек). Произнесите фразу целиком.",
+			"mode":       "silence",
+			"advice":     "Запись пустая или слишком короткая. Произнесите фразу целиком после нажатия «Записать».",
 		})
 		return
 	}
 
-	// 2. Если браузер не передал распознанный текст
-	if recognized == "" {
-		advice := "Не удалось распознать речь. Откройте сайт в Chrome или Edge (там работает распознавание fr-FR) и произнесите фразу чётче."
-		if duration > 0 && float64(len(audioBytes))/duration < 600 {
-			advice = "Похоже, в записи тишина. Проверьте, что микрофон включён и не заглушён."
-		}
+	// 2. Если браузер распознал текст — сравниваем слова
+	if recognized != "" {
+		breakdown, correct := compareVoiceWords(words, recognized)
+		score := correct * 100 / len(words)
 		writeJSON(w, 200, map[string]interface{}{
-			"score":      0,
-			"breakdown":  emptyVoiceBreakdown(words),
+			"score":      score,
+			"breakdown":  breakdown,
+			"recognized": recognized,
+			"mode":       "speech",
+			"advice":     buildVoiceAdvice(score, breakdown),
+		})
+		return
+	}
+
+	// 3. Распознавания нет — используем акустические метрики
+	if speechRaw != "" {
+		score, breakdown, advice, mode := acousticVoiceCompare(phrase, words, speech)
+		writeJSON(w, 200, map[string]interface{}{
+			"score":      score,
+			"breakdown":  breakdown,
 			"recognized": "",
+			"mode":       mode,
 			"advice":     advice,
 		})
 		return
 	}
 
-	// 3. Реальное сравнение эталона с распознанной речью
-	breakdown, correct := compareVoiceWords(words, recognized)
-	score := correct * 100 / len(words)
-
+	// 4. Клиент старый и не прислал ни STT, ни акустику
 	writeJSON(w, 200, map[string]interface{}{
-		"score":      score,
-		"breakdown":  breakdown,
-		"recognized": recognized,
-		"advice":     buildVoiceAdvice(score, breakdown),
+		"score":      0,
+		"breakdown":  emptyVoiceBreakdown(words),
+		"recognized": "",
+		"mode":       "none",
+		"advice":     "Не удалось получить данные о речи. Обновите страницу с очисткой кэша (Ctrl+F5 / Cmd+Shift+R).",
 	})
 }
 
 func splitVoiceWords(phrase string) []string {
-	return strings.Fields(phrase)
+	fields := strings.Fields(phrase)
+	out := make([]string, 0, len(fields))
+	for _, f := range fields {
+		if normalizeVoiceToken(f) != "" {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 func emptyVoiceBreakdown(words []string) []voiceBreakdownItem {
@@ -168,7 +195,6 @@ func compareVoiceWords(targetWords []string, recognized string) ([]voiceBreakdow
 	recTokens := strings.Fields(recNormText)
 	recJoined := strings.ReplaceAll(recNormText, " ", "")
 
-	// Токены + склейки соседних слов (на случай разбиения элизий: "m" + "appelle")
 	var recCombined []string
 	for i := 0; i < len(recTokens); i++ {
 		recCombined = append(recCombined, recTokens[i])
@@ -184,18 +210,15 @@ func compareVoiceWords(targetWords []string, recognized string) ([]voiceBreakdow
 		tw := normalizeVoiceToken(w)
 		ok := false
 		if tw != "" {
-			// 1. Точное совпадение с токеном/склейкой
 			for _, rw := range recCombined {
 				if rw == tw {
 					ok = true
 					break
 				}
 			}
-			// 2. Вхождение в слитную строку (элизии/дефисы)
 			if !ok && len([]rune(tw)) >= 3 && strings.Contains(recJoined, tw) {
 				ok = true
 			}
-			// 3. Нечёткое сравнение по Левенштейну
 			if !ok {
 				bestDist := 1 << 30
 				twRunes := []rune(tw)
@@ -286,4 +309,230 @@ func buildVoiceAdvice(score int, breakdown []voiceBreakdownItem) string {
 			". Обратите внимание на носовые гласные (on, an, in) и связки между словами."
 	}
 	return "Обратите внимание на носовые гласные (on, an, in) и связки между словами."
+}
+
+// ---------- Акустический анализ (fallback без STT) ----------
+
+func acousticVoiceCompare(phrase string, words []string, speech voiceSpeechMetrics) (int, []voiceBreakdownItem, string, string) {
+	// Тишина / микрофон не поймал голос
+	if !speech.VoiceDetected || speech.VoicedRatio < 0.12 || speech.RmsPeak < 0.015 {
+		advice := "Речь не обнаружена в записи. Нажмите «Записать», произнесите фразу и остановите запись."
+		if speech.RmsPeak > 0 && speech.RmsPeak < 0.015 {
+			advice = "Слишком тихая запись (почти тишина). Говорите громче и ближе к микрофону."
+		}
+		return 0, emptyVoiceBreakdown(words), advice, "silence"
+	}
+
+	// Спектр похож на шум, а не на голос
+	if speech.SpectralScore > 0 && speech.SpectralScore < 0.35 && speech.VoicedRatio < 0.4 {
+		return 0, emptyVoiceBreakdown(words),
+			"В записи преобладает шум, а не голос. Уберите шум и говорите ближе к микрофону.", "noise"
+	}
+
+	expSyll := estimateFrenchSyllables(phrase)
+	if expSyll < 1 {
+		expSyll = 1
+	}
+	expDur := float64(expSyll) * 0.33
+	minDur := expDur * 0.55
+	maxDur := expDur * 1.75
+	if minDur < 0.4 {
+		minDur = 0.4
+	}
+	if maxDur < minDur+0.4 {
+		maxDur = minDur + 0.4
+	}
+
+	actualDur := speech.SpeechDuration
+	if actualDur <= 0 {
+		actualDur = expDur
+	}
+
+	durScore := 1.0
+	if actualDur < minDur {
+		durScore = actualDur / minDur
+	} else if actualDur > maxDur {
+		durScore = maxDur / actualDur
+	}
+	if durScore < 0 {
+		durScore = 0
+	}
+	if durScore > 1 {
+		durScore = 1
+	}
+
+	peaks := speech.SyllablePeaks
+	if peaks < 1 && speech.SpeechDuration >= 0.3 {
+		peaks = int(math.Round(speech.SpeechDuration / 0.32))
+		if peaks < 1 {
+			peaks = 1
+		}
+	}
+
+	maxS := expSyll
+	if peaks > maxS {
+		maxS = peaks
+	}
+	if maxS < 1 {
+		maxS = 1
+	}
+	syllScore := 1 - math.Abs(float64(peaks-expSyll))/float64(maxS)
+	if syllScore < 0 {
+		syllScore = 0
+	}
+
+	rate := float64(peaks) / math.Max(actualDur, 0.2)
+	rhythmScore := 1.0
+	if rate < 1.4 {
+		rhythmScore = rate / 1.4
+	} else if rate > 5.8 {
+		rhythmScore = 5.8 / rate
+	}
+	if rhythmScore < 0 {
+		rhythmScore = 0
+	}
+
+	voiceScore := 1.0
+	if speech.VoicedRatio < 0.25 {
+		voiceScore = speech.VoicedRatio / 0.25
+	} else if speech.VoicedRatio > 0.92 {
+		voiceScore = (1.0 - speech.VoicedRatio) / 0.08
+		if voiceScore < 0.2 {
+			voiceScore = 0.2
+		}
+	}
+	spectral := speech.SpectralScore
+	if spectral <= 0 {
+		spectral = 0.7
+	}
+	if spectral > 1 {
+		spectral = 1
+	}
+	voiceScore *= math.Max(0.25, spectral)
+	if speech.RmsPeak < 0.05 {
+		voiceScore *= math.Max(0.3, speech.RmsPeak/0.05)
+	}
+	if voiceScore > 1 {
+		voiceScore = 1
+	}
+	if voiceScore < 0 {
+		voiceScore = 0
+	}
+
+	total := 0.35*syllScore + 0.30*durScore + 0.15*rhythmScore + 0.20*voiceScore
+	score := int(math.Round(total * 100))
+	if score < 0 {
+		score = 0
+	}
+	if score > 100 {
+		score = 100
+	}
+
+	breakdown := acousticBreakdown(words, score)
+
+	advice := "Выполнена акустическая оценка (распознавание речи браузером недоступно). "
+	switch {
+	case score >= 85:
+		advice += "Отличный ритм и длительность фразы!"
+	case score >= 65:
+		advice += "Хороший темп, но есть отклонения по слогам или длительности. Попробуйте произнести чуть ровнее."
+	case score >= 40:
+		advice += "Речь слышна, но темп/длительность заметно отличаются от эталона. Говорите спокойнее и чётче."
+	default:
+		advice += "Слишком короткая, тихая или смазанная речь. Произнесите фразу целиком."
+	}
+	return score, breakdown, advice, "acoustic"
+}
+
+func acousticBreakdown(words []string, score int) []voiceBreakdownItem {
+	items := make([]voiceBreakdownItem, 0, len(words))
+	totalSyll := 0
+	sylls := make([]int, len(words))
+	for i, w := range words {
+		s := countWordSyllables(w)
+		if s < 1 {
+			s = 1
+		}
+		sylls[i] = s
+		totalSyll += s
+	}
+	target := float64(totalSyll) * float64(score) / 100.0
+	remaining := target
+	for i, w := range words {
+		ok := remaining >= float64(sylls[i])*0.55
+		if ok {
+			remaining -= float64(sylls[i])
+		}
+		items = append(items, voiceBreakdownItem{Word: w, Ok: ok})
+	}
+	return items
+}
+
+func estimateFrenchSyllables(phrase string) int {
+	words := splitVoiceWords(phrase)
+	total := 0
+	for _, w := range words {
+		total += countWordSyllables(w)
+	}
+	return total
+}
+
+func countWordSyllables(word string) int {
+	// Разбиваем по дефису и апострофу (m'appelle -> m + appelle, allez-vous -> allez + vous)
+	word = strings.ReplaceAll(word, "’", "'")
+	parts := strings.FieldsFunc(word, func(r rune) bool {
+		return r == '-' || r == '\''
+	})
+	total := 0
+	for _, p := range parts {
+		p = strings.ToLower(strings.TrimSpace(p))
+		if p == "" {
+			continue
+		}
+		// "qu" во французском не образует слог
+		if p == "qu" || p == "q" {
+			continue
+		}
+		vowels := 0
+		prevVowel := false
+		for _, r := range p {
+			isV := unicode.IsLetter(r) && isFrenchVowel(r)
+			if isV && !prevVowel {
+				vowels++
+			}
+			prevVowel = isV
+		}
+		if vowels == 0 {
+			continue
+		}
+		// немое конечное e / es / ent
+		if vowels > 1 && p != "le" && p != "de" && p != "je" && p != "me" &&
+			p != "te" && p != "se" && p != "ce" && p != "ne" && p != "que" &&
+			(strings.HasSuffix(p, "e") || strings.HasSuffix(p, "es") || strings.HasSuffix(p, "ent")) {
+			// не трогаем é/è/ê/ë
+			if !strings.HasSuffix(p, "é") && !strings.HasSuffix(p, "è") &&
+				!strings.HasSuffix(p, "ê") && !strings.HasSuffix(p, "ë") {
+				vowels--
+			}
+		}
+		if vowels < 1 {
+			vowels = 1
+		}
+		total += vowels
+	}
+	return total
+}
+
+func isFrenchVowel(r rune) bool {
+	switch r {
+	case 'a', 'e', 'i', 'o', 'u', 'y',
+		'à', 'â', 'ä', 'á', 'ã', 'å',
+		'é', 'è', 'ê', 'ë',
+		'î', 'ï', 'í', 'ì',
+		'ô', 'ö', 'ó', 'ò', 'õ',
+		'ù', 'û', 'ü', 'ú',
+		'œ', 'æ':
+		return true
+	}
+	return false
 }

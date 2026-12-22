@@ -54,6 +54,14 @@ func Init(path string) error {
 		}
 	}
 
+	// Доп. поля для карточек тестов
+	if err := ensureColumn(db, "tests", "description", "TEXT"); err != nil {
+		return fmt.Errorf("ensure tests.description: %w", err)
+	}
+	if err := ensureColumn(db, "tests", "icon", "TEXT"); err != nil {
+		return fmt.Errorf("ensure tests.icon: %w", err)
+	}
+
 	instance = db
 	return nil
 }
