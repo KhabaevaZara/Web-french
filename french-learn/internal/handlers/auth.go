@@ -207,9 +207,3 @@ func EnsureSeedPassword() {
 	if err != nil {
 		return
 	}
-	if hash.Valid && hash.String != "" {
-		return
-	}
-	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
-	if err != nil {
-}
