@@ -70,5 +70,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		}
 		writeError(w, 500, err.Error())
 		return
-	}
-	id, _ := res.LastInsertId()
