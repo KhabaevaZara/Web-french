@@ -212,11 +212,4 @@ func EnsureSeedPassword() {
 	}
 	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
 	if err != nil {
-		log.Printf("seed password: %v", err)
-		returnample.com / password")
-}
-
-// IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
-func IsAuthenticated(r *http.Request) bool {
-	return getCurrentUserID(r) > 0
 }
