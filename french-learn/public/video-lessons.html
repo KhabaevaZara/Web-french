@@ -255,6 +255,74 @@ footer .container {
   }
 }
 
+/* Превью видео внутри карточки */
+.video-card__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-light-green), var(--color-pink));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-card__preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-card__placeholder {
+  font-size: 46px;
+  line-height: 1;
+  color: var(--primary-text);
+  opacity: 0.75;
+}
+.video-card__play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.video-card__play-overlay::before {
+  content: "";
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 6px 18px rgba(43, 58, 45, .22);
+  position: absolute;
+}
+.video-card__play-overlay::after {
+  content: "";
+  position: relative;
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 10px 0 10px 17px;
+  border-color: transparent transparent transparent var(--primary-text);
+}
+.video-card__level {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+}
+.video-card__missing {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(232, 168, 56, .95);
+  color: #fff;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  z-index: 3;
+}
+
 </style>
 </head>
 <body data-page="videos">

@@ -134,6 +134,7 @@ func registerAPIRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/videos/topics", handlers.VideoTopics)
 	mux.HandleFunc("GET /api/videos", handlers.ListVideos)
 	mux.HandleFunc("GET /api/videos/{id}", handlers.GetVideo)
+	mux.HandleFunc("POST /api/videos/{id}/upload", handlers.UploadVideo)
 
 	// Профиль
 	mux.HandleFunc("GET /api/profile", handlers.GetProfile)
