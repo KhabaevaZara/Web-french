@@ -142,8 +142,3 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:   "session",
 		Value:  "",
-		Path:   "/",
-		MaxAge: -1,
-	})
-	writeJSON(w, 200, map[string]bool{"ok": true})
-}
