@@ -130,11 +130,6 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, 200, map[string]interface{}{
 		"id":    id,
-		"name":  name,
-		"email": body.Email,
-	})
-}
-
 // IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
 func IsAuthenticated(r *http.Request) bool {
 	return getCurrentUserID(r) > 0
