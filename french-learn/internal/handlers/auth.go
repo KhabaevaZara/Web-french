@@ -72,6 +72,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id, _ := res.LastInsertId()
-
-	token, err := createSe
-	writeJSON(w, 200, map[string]inter
