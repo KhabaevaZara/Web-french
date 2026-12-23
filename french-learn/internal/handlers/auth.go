@@ -139,11 +139,3 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	if cookie, err := r.Cookie("session"); err == nil && cookie.Value != "" {
 		_, _ = DB.Exec("DELETE FROM sessions WHERE token = ?", cookie.Value)
 	}
-	http.SetCookie(w, &http.Cookie{
-		Name:   "session",
-		Value:  "",
-		Path:   "/",
-		MaxAge: -1,
-	})
-	writeJSON(w, 200, map[string]bool{"ok": true})
-}
