@@ -116,7 +116,3 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 401, "invalid credentials")
 		return
 	}
-	if err := bcrypt.CompareHashAndPassword([]byte(hash.String), []byte(body.Password)); err != nil {
-		writeError(w, 401, "invalid credentials")
-		return
-	}ё
