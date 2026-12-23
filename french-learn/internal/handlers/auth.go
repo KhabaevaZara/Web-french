@@ -99,8 +99,3 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	body.Email = strings.ToLower(strings.TrimSpace(body.Email))
 
 	var id int
-	var name string
-	var hash sql.NullString
-	err := DB.QueryRow(`
-		SELECT id, name, password_hash FROM users WHERE email = ?
-	`, body.Email).Scan(&id, &name, &hash)
