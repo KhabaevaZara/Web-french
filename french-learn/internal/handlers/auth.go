@@ -146,7 +146,3 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge: -1,
 	})ыывс
 func Me(w http.ResponseWriter, r *http.Request) {
-	uid := getCurrentUserID(r)
-	if uid == 0 {
-		writeJSON(w, 200, map[string]interface{}{"authenticated": false})
-		return
