@@ -162,9 +162,4 @@ func Me(w http.ResponseWriter, r *http.Request) {
 	`, uid).Scan(&name, &email, &level, &progress, &avatar)
 	if err != nil {
 		writeError(w, 500, err.Error())
-		return
-	}
-	writeJSON(w, 200, map[string]interface{}{
-		"authenticated": true,
-	})
-}
+		
