@@ -161,6 +161,4 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		SELECT name, email, level, level_progress, COALESCE(avatar,'') FROM users WHERE id = ?
 	`, uid).Scan(&name, &email, &level, &progress, &avatar)
 	if err != nil {
-		writeError(w, 500, err.Error())
-		return
-	}
+		write
