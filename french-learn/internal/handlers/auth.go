@@ -141,8 +141,3 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	}
 	http.SetCookie(w, &http.Cookie{
 		Name:   "session",
-		Value:  "",
-		Path:   "/",
-		MaxAge: -1,
-	})ыывс
-func Me(w http.ResponseWriter, r *http.Request) {
