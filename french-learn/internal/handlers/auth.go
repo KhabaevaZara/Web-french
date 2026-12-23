@@ -178,7 +178,6 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		Name:     "session",
 	var hash sql.NullStringed password: %v", err)
 		return
-	}
 	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
 		log.Printf("seed password: %v", err)
 		return
