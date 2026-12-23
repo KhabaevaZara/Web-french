@@ -147,8 +147,3 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	})
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
-
-func Me(w http.ResponseWriter, r *http.Request) {
-	uid := getCurrentUserID(r)
-		writeError(w, 500, err.Error())
-		
