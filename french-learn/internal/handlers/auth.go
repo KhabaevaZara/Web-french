@@ -144,10 +144,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		Value:  "",
 		Path:   "/",
 		MaxAge: -1,
-	})
-	writeJSON(w, 200, map[string]bool{"ok": true})
-}
-
+	})ыывс
 func Me(w http.ResponseWriter, r *http.Request) {
 	uid := getCurrentUserID(r)
 	if uid == 0 {
