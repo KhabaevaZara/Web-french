@@ -80,7 +80,4 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 	setSessionCookie(w, token)
 
-	writeJSON(w, 200, map[string]interface{}{
-		"id":    id,
-		"name":  body.Name,
-		"email": body.Email,
+	writeJSON(w, 200, map[string]inter
