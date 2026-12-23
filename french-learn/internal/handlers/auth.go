@@ -120,12 +120,3 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 401, "invalid credentials")
 		return
 	}
-
-	token, err := createSession(id)
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
-	}
-	setSessionCookie(w, token)
-
-	writeJSON(w, 20
