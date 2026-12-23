@@ -124,13 +124,5 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	token, err := createSession(id)
 	if err != nil {
 		writeError(w, 500, err.Error())
-		return
-	}
-	setSessionCookie(w, token)
-
-	writeJSON(w, 200, map[string]interface{}{
-		"id":    id,
-		"name":  name,
-		"email": body.Email,
 	})
 }
