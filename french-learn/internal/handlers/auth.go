@@ -199,14 +199,7 @@ func setSessionCookie(w http.ResponseWriter, token string) {
 	})
 }
 
-func EnsureSeedPassword() {
-	var hash sql.NullString
-	err := DB.QueryRow("SEL && hash.String != "" {
-		return
-	}
-	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
-	if err != nil {
-		log.Printf("seed password: %v", err)
+func EnsureSeedPassrintf("seed password: %v", err)
 		return
 	}
 	if _, err := DB.Exec("UPDATE users SET passom / password")
