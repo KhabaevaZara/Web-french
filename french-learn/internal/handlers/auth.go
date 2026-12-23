@@ -32,10 +32,5 @@ func AuthMiddleware(next http.Handler) http.Handler {
 }
 
 func Register(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Name     string `json:"name"`
-		Email    string `json:"email"`
-		Password string `json:"password"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var body struct {ody).Decode(&body); err != nil {
 		writeError(w, 400, "bad json")
