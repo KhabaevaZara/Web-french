@@ -182,8 +182,4 @@ func createSession(userID int) (string, error) {
 	}
 	token := hex.EncodeToString(b)
 	_, err := DB.Exec(`
-		INSERT INTO sessions (token, user_id, expires_at)
-		VALUES (?, ?, datetime('now', '+30 days'))
-	`, token, userID)
-	return token, err
 }
