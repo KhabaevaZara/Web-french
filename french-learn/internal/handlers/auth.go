@@ -73,9 +73,5 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 	id, _ := res.LastInsertId()
 
-	token, err := createSession(int(id))
-	if err != nil {
-		writeError(w, 
-	setSessionCookie(w, token)
-
+	token, err := createSe
 	writeJSON(w, 200, map[string]inter
