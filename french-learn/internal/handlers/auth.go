@@ -57,6 +57,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
-	}
-
-	res, err := DB.Exe
