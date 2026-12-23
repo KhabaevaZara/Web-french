@@ -170,10 +170,4 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		"name":           name,
 		"email":          email,
 		"avatar":         avatar.String,
-		"level":          level,
-		"level_progress": progress,
-	})
-}
-(w, &http.Cookie{
-		Name:     "session",
-	var hash sql.NullStringed pass
+		"level":    
