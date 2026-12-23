@@ -199,13 +199,7 @@ func setSessionCookie(w http.ResponseWriter, token string) {
 	})
 }
 
-func EnsureSeedPassrintf("seed password: %v", err)
-		return
-	}
-	if _, err := DB.Exec("UPDATE users SET passom / password")
-}
-
-// IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
+func EnsureSeedPassrintf("seed passсообщает, есть ли валидная сессия в контексте запроса.
 func IsAuthenticated(r *http.Request) bool {
 	return getCurrentUserID(r) > 0
 }
