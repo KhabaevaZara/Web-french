@@ -183,15 +183,6 @@ func createSession(userID int) (string, error) {
 func setSessionCookie(w http.ResponseWriter, token string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session",
-		Value:    token,
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-		MaxAge:   30 * 24 * 3600,
-	})
-}
-
-func EnsureSeedPassword() {
 	var hash sql.NullString
 	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
 	if err != nil {
