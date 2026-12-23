@@ -174,14 +174,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		"level_progress": progress,
 	})
 }
-
-func createSession(userID int) (string, error) {
-	b := make([]byte, 32)
-	if _, err := rand.R
-}
-
-func setSessionCookie(w http.ResponseWriter, token string) {
-	http.SetCookie(w, &http.Cookie{
+(w, &http.Cookie{
 		Name:     "session",
 	var hash sql.NullString
 	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
