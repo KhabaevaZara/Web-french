@@ -97,17 +97,3 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body.Email = strings.ToLower(strings.TrimSpace(body.Email))
-
-	var id int
-	var name string
-	var hash sql.NullString
-	err := DB.QueryRow(`
-		SELECT id, name, password_hash FROM users WHERE email = ?
-	`, body.Email).Scan(&id, &name, &hash)
-	if err == sql.ErrNoRows {
-		writeError(w, 401, "invalid credentials")
-		return
-	}
-	if err != nil {
-		writeError(w, 500, err.Error())
-		return
