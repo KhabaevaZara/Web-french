@@ -176,10 +176,4 @@ func Me(w http.ResponseWriter, r *http.Request) {
 }
 (w, &http.Cookie{
 		Name:     "session",
-	var hash sql.NullStringed password: %v", err)
-		return
-	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
-		log.Printf("seed password: %v", err)
-		return
-	return getCurrentUserID(r) > 0
-}
+	var hash sql.NullStringed pass
