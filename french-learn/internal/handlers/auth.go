@@ -16,14 +16,7 @@ import (
 // AuthMiddleware читает cookie session и кладёт user_id в context.
 func AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if cookie, err := r.Cookie("session"); err == nil && cookie.Value != "" {
-			var uid int
-			err := DB.QueryRow(`
-				SELECT user_id FROM sessions
-				WHERE token = ? AND expires_at > datetime('now')
-			`, cookie.Value).Scan(&uid)
-			if err == nil && uid > 0 {
-				ctx := context.WithValue(r.Context(), userIDKey{}, uid)
+		if cookie, err := r.Cookx := context.WithValue(r.Context(), userIDKey{}, uid)
 				r = r.WithContext(ctx)
 			}
 		}
