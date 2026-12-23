@@ -30,7 +30,6 @@ func AuthMiddleware(next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }
-
-func Register(w http.ResponseWriter, r *http.Request) {
+ttp.ResponseWriter, r *http.Request) {
 	var body struct {ody).Decode(&body); err != nil {
 		writeError(w, 400, "bad json")
