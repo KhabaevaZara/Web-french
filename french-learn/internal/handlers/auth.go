@@ -84,18 +84,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		"id":    id,
 		"name":  body.Name,
 		"email": body.Email,
-	})
-}
-
-func Login(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Email    string `json:"email"`
-		Password string `json:"password"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		writeError(w, 400, "bad json")
-		return
-	}
-	body.Email = strings.ToLower(strings.TrimSpace(body.Email))
-
-	var id int
