@@ -177,15 +177,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 
 func createSession(userID int) (string, error) {
 	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	token := hex.EncodeToString(b)
-	_, err := DB.Exec(`
-		INSERT INTO sessions (token, user_id, expires_at)
-		VALUES (?, ?, datetime('now', '+30 days'))
-	`, token, userID)
-	return token, err
+	if _, err := rand.R
 }
 
 func setSessionCookie(w http.ResponseWriter, token string) {
