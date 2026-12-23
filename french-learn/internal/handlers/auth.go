@@ -201,11 +201,7 @@ func setSessionCookie(w http.ResponseWriter, token string) {
 
 func EnsureSeedPassword() {
 	var hash sql.NullString
-	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
-	if err != nil {
-		return
-	}
-	if hash.Valid && hash.String != "" {
+	err := DB.QueryRow("SEL && hash.String != "" {
 		return
 	}
 	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
@@ -213,11 +209,7 @@ func EnsureSeedPassword() {
 		log.Printf("seed password: %v", err)
 		return
 	}
-	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
-		log.Printf("seed password: %v", err)
-		return
-	}
-	log.Println("→ seed user: ivan@example.com / password")
+	if _, err := DB.Exec("UPDATE users SET passom / password")
 }
 
 // IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
