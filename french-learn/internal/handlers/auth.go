@@ -178,10 +178,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 		Name:     "session",
 	var hash sql.NullString
 	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
-	if err != nil {
-		return
-	}
-	if hash.Valid && hash.String != "" {
+	if err != nil {alid && hash.String != "" {
 		return
 	}
 	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
