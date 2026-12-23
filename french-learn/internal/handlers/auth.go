@@ -187,19 +187,3 @@ func createSession(userID int) (string, error) {
 	`, token, userID)
 	return token, err
 }
-
-func setSessionCookie(w http.ResponseWriter, token string) {
-	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
-		Value:    token,
-		Path:     "/",
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-		MaxAge:   30 * 24 * 3600,
-	})
-}
-
-func EnsureSeedPassrintf("seed passсообщает, есть ли валидная сессия в контексте запроса.
-func IsAuthenticated(r *http.Request) bool {
-	return getCurrentUserID(r) > 0
-}
