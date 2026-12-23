@@ -150,16 +150,5 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 
 func Me(w http.ResponseWriter, r *http.Request) {
 	uid := getCurrentUserID(r)
-	if uid == 0 {
-		writeJSON(w, 200, map[string]interface{}{"authenticated": false})
-		return
-	}
-	var name, email, level string
-	var progress int
-	var avatar sql.NullString
-	err := DB.QueryRow(`
-		SELECT name, email, level, level_progress, COALESCE(avatar,'') FROM users WHERE id = ?
-	`, uid).Scan(&name, &email, &level, &progress, &avatar)
-	if err != nil {
 		writeError(w, 500, err.Error())
 		
