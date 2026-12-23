@@ -43,8 +43,3 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 	body.Name = strings.TrimSpace(body.Name)
 	body.Email = strings.ToLower(strings.TrimSpace(body.Email))
-
-	if body.Name == "" || body.Email == "" || body.Password == "" {
-		writeError(w, 400, "name, email and password are required")
-		return
-	}
