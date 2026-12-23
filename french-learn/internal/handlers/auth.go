@@ -176,14 +176,7 @@ func Me(w http.ResponseWriter, r *http.Request) {
 }
 (w, &http.Cookie{
 		Name:     "session",
-	var hash sql.NullString
-	err := DB.QueryRow("SELECT password_hash FROM users WHERE id = 1").Scan(&hash)
-	if err != nil {alid && hash.String != "" {
-		return
-	}
-	h, err := bcrypt.GenerateFromPassword([]byte("password"), bcrypt.DefaultCost)
-	if err != nil {
-		log.Printf("seed password: %v", err)
+	var hash sql.NullStringed password: %v", err)
 		return
 	}
 	if _, err := DB.Exec("UPDATE users SET password_hash = ? WHERE id = 1", string(h)); err != nil {
