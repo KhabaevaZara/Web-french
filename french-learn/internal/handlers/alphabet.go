@@ -18,8 +18,6 @@ type alphabetLetter struct {
 	IsLetter           int    `json:"is_letter"`
 }
 
-// ListAlphabet — возвращает все буквы, отсортированные по position.
-// Публичный эндпоинт: доступен без входа.
 func ListAlphabet(w http.ResponseWriter, r *http.Request) {
 	rows, err := DB.Query(`
 		SELECT id, letter, name, ipa,
@@ -48,8 +46,6 @@ func ListAlphabet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]interface{}{"letters": letters})
 }
 
-// SaveAlphabetProgress — отмечает ответ пользователя по букве.
-// Тело: {"letter_id": 1, "correct": true/false}
 func SaveAlphabetProgress(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {
@@ -105,7 +101,6 @@ func SaveAlphabetProgress(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]bool{"ok": true})
 }
 
-// AlphabetProgress — сводка прогресса по буквам для текущего пользователя.
 func AlphabetProgress(w http.ResponseWriter, r *http.Request) {
 	uid, ok := requireAuth(w, r)
 	if !ok {

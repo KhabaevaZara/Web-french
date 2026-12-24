@@ -4,7 +4,7 @@ import os, re
 ROOT = "public"
 
 CSS = '''
-/* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
+
 .header-inner {
   display: flex;
   justify-content: space-between;
@@ -96,7 +96,7 @@ CSS = '''
 }
 '''
 
-# Маркер, чтобы не добавлять повторно
+
 MARKER = "ЕДИНАЯ ШАПКА (как на главной)"
 
 style_open = re.compile(r'<style\b[^>]*>', re.IGNORECASE)
@@ -117,7 +117,6 @@ for dirpath, _, files in os.walk(ROOT):
             skipped += 1
             continue
 
-        # 1. Если есть <style> ... </style> — вставляем перед </style>
         m = style_close.search(content)
         if m:
             new_content = content[:m.start()] + CSS + "\n" + content[m.start():]
@@ -127,7 +126,6 @@ for dirpath, _, files in os.walk(ROOT):
             print("updated (in <style>):", path)
             continue
 
-        # 2. Если <style> нет — создаём перед </head>
         m = head_close.search(content)
         if m:
             snippet = f"\n  <style>{CSS}</style>\n"

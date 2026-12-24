@@ -128,9 +128,9 @@ CREATE TABLE IF NOT EXISTS phrase_puzzles (
 
 CREATE TABLE IF NOT EXISTS phrase_dragdrop (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    sentence_parts TEXT NOT NULL, -- JSON array: ["Je","___","un","café"]
-    answers TEXT NOT NULL,        -- JSON array: ["voudrais"]
-    bank TEXT,                    -- JSON array: ["veux","peux"]
+    sentence_parts TEXT NOT NULL, 
+    answers TEXT NOT NULL,        
+    bank TEXT,              
     translation TEXT
 );
 
@@ -140,7 +140,7 @@ CREATE TABLE IF NOT EXISTS audio_tracks (
     level TEXT,
     duration TEXT,
     src TEXT NOT NULL,
-    transcript TEXT               -- JSON array строк
+    transcript TEXT              
 );
 
 CREATE TABLE IF NOT EXISTS speaker_regions (
@@ -175,7 +175,7 @@ CREATE TABLE IF NOT EXISTS videos (
     duration TEXT,
     description TEXT,
     src TEXT NOT NULL,
-    transcript TEXT               -- JSON array строк
+    transcript TEXT               
 );
 
 CREATE TABLE IF NOT EXISTS voice_phrases (
@@ -204,7 +204,7 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 CREATE TABLE IF NOT EXISTS activity_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    kind TEXT NOT NULL,       -- test | quiz | hangman | wordle | crossword | flashcards | phrase-game
+    kind TEXT NOT NULL,      
     title TEXT NOT NULL,
     detail TEXT,
     score INTEGER DEFAULT 0,
@@ -217,7 +217,7 @@ CREATE TABLE IF NOT EXISTS user_vocab (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     word TEXT NOT NULL,
     translation TEXT,
-    status TEXT NOT NULL DEFAULT 'learning',  -- known | learning | error
+    status TEXT NOT NULL DEFAULT 'learning', 
     correct_count INTEGER DEFAULT 0,
     wrong_count INTEGER DEFAULT 0,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -228,14 +228,14 @@ CREATE INDEX IF NOT EXISTS idx_vocab_user_status ON user_vocab(user_id, status);
 CREATE TABLE IF NOT EXISTS alphabet_letters (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     letter TEXT NOT NULL,
-    name TEXT NOT NULL,           -- название буквы (например, "a", "bé")
-    ipa TEXT NOT NULL,            -- транскрипция [a], [be]
-    pronunciation TEXT,           -- пояснение по-русски
-    example_word TEXT,            -- пример слова
-    example_translation TEXT,     -- перевод примера
-    example_ipa TEXT,             -- транскрипция примера
-    position INTEGER NOT NULL,    -- порядок в алфавите
-    is_letter INTEGER DEFAULT 1   -- 1 = базовая, 0 = с диакритикой
+    name TEXT NOT NULL,           
+    ipa TEXT NOT NULL,            
+    pronunciation TEXT,          
+    example_word TEXT,            
+    example_translation TEXT,    
+    example_ipa TEXT,             
+    position INTEGER NOT NULL,    
+    is_letter INTEGER DEFAULT 1   
 );
 
 CREATE TABLE IF NOT EXISTS alphabet_progress (

@@ -36,7 +36,6 @@ func GetProfile(w http.ResponseWriter, r *http.Request) {
 	_ = DB.QueryRow("SELECT COUNT(*) FROM user_vocab WHERE user_id = ? AND status = 'known'", uid).Scan(&wordsCount)
 	_ = DB.QueryRow("SELECT COALESCE(SUM(points),0) FROM quiz_attempts WHERE user_id = ?", uid).Scan(&pointsCount)
 
-	// Серия: количество последних дней подряд, когда была активность
 	rows, _ := DB.Query(`
 		SELECT DISTINCT date(created_at) FROM activity_log
 		WHERE user_id = ? ORDER BY date(created_at) DESC LIMIT 30

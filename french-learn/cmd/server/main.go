@@ -9,7 +9,6 @@ import (
 	"french-learn/internal/handlers"
 )
 
-// Страницы, доступные без входа
 var publicPages = map[string]bool{
 	"/":              true,
 	"/index.html":    true,
@@ -18,7 +17,6 @@ var publicPages = map[string]bool{
 	"/alphabet.html": true,
 }
 
-// Префиксы статики, доступные без входа
 var publicPrefixes = []string{
 	"/css/",
 	"/js/",
@@ -39,33 +37,24 @@ func main() {
 
 	fileServer := http.FileServer(http.Dir("public"))
 
-	// Единый обработчик:
-	// - /api/* → AuthMiddleware(apiMux)
-	// - статика → fileServer
-	// - публичные HTML → fileServer
-	// - всё остальное → проверка сессии, редирект на login при отсутствии
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 
-		// 1. API
 		if strings.HasPrefix(path, "/api/") {
 			handlers.AuthMiddleware(apiMux).ServeHTTP(w, r)
 			return
 		}
 
-		// 2. Статика (css/js/media/favicon)
 		if isPublicStatic(path) {
 			fileServer.ServeHTTP(w, r)
 			return
 		}
 
-		// 3. Публичные HTML-страницы
 		if publicPages[path] {
 			fileServer.ServeHTTP(w, r)
 			return
 		}
 
-		// 4. Всё остальное — защищённые HTML
 		handlers.AuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if !handlers.IsAuthenticated(r) {
 				next := r.URL.Path

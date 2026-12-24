@@ -6,7 +6,7 @@ MAIN_CSS = os.path.join(ROOT, "css", "main.css")
 MAIN_JS = os.path.join(ROOT, "js", "main.js")
 
 CSS_FIX = '''
-/* ===================== ФИКС АВАТАРА В ШАПКЕ (без лишней обводки) ===================== */
+
 .auth-avatar-link,
 .auth-avatar-link.btn,
 .auth-avatar-link.btn-outline,
@@ -79,7 +79,7 @@ if os.path.exists(MAIN_JS):
         js = f.read()
     orig = js
 
-    # Убираем передачу 'btn btn-outline' в makeAvatarLink
+
     js = re.sub(
         r"makeAvatarLink\(\s*me\s*,\s*['\"]btn\s+btn-outline['\"]\s*\)",
         "makeAvatarLink(me)",
@@ -91,7 +91,7 @@ if os.path.exists(MAIN_JS):
         js
     )
 
-    # Внутри makeAvatarLink не добавляем extraClass
+
     js = re.sub(
         r"a\.className\s*=\s*['\"]auth-avatar-link\s*['\"]\s*\+\s*\(extraClass\s*\|\|\s*['\"]['\"]\)\s*;",
         "a.className = 'auth-avatar-link';",
@@ -103,8 +103,7 @@ if os.path.exists(MAIN_JS):
         js
     )
 
-    # Если функция makeAvatarLink(me, extraClass) — оставляем совместимость,
-    # но класс всё равно только auth-avatar-link
+
     js = js.replace(
         "a.className = 'auth-avatar-link ' + (extraClass || '');",
         "a.className = 'auth-avatar-link';"

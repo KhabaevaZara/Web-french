@@ -69,7 +69,7 @@ func upsertVocab(uid int, word, translation string, correct bool) {
 	}
 
 	if err != nil {
-		// Первое появление слова: «Знаю» сразу -> known, «Не знаю» -> error
+
 		status := "known"
 		cc, ww := 1, 0
 		if !correct {

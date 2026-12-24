@@ -93,7 +93,6 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1. В распознанном тексте кириллица → точно русская речь
 	if hasCyrillic(recognized) {
 		writeJSON(w, 200, map[string]interface{}{
 			"score":      0,
@@ -105,7 +104,6 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2. Совсем пустая/короткая запись или тишина
 	if len(audioBytes) < 512 || (duration > 0 && duration < 0.45) || isSilentSpeech(speech) {
 		advice := "Речь не обнаружена или запись слишком тихая. Нажмите «Записать», произнесите фразу громче и остановите запись."
 		if speech.RmsPeak > 0 && speech.RmsPeak < 0.02 {
@@ -121,7 +119,6 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 3. Если браузер распознал текст — сравниваем слова
 	if recognized != "" {
 		breakdown, correct := compareVoiceWords(words, recognized)
 		score := correct * 100 / len(words)
@@ -145,7 +142,6 @@ func VoiceCompare(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 4. STT недоступен → акустическое сравнение с эталоном
 	if speechRaw != "" {
 		if isWrongLanguageAcoustic(speech) {
 			writeJSON(w, 200, map[string]interface{}{
@@ -191,7 +187,7 @@ func isSilentSpeech(m voiceSpeechMetrics) bool {
 		return true
 	}
 	if m.RmsPeak == 0 && m.VoicedRatio == 0 {
-		// поля не переданы (старый клиент) — не считаем тишиной
+
 		return false
 	}
 	if !m.VoiceDetected {
@@ -213,15 +209,15 @@ func isWrongLanguageAcoustic(m voiceSpeechMetrics) bool {
 	if m.LanguageMismatch {
 		return true
 	}
-	// Сравнение с эталоном MFCC/DTW показало сильное несовпадение
+
 	if m.RefCompared && m.AcousticMatch < 45 {
 		return true
 	}
-	// Сильные ударения (типично для русского) + явное несовпадение длительности
+
 	if m.StressCV > 0.58 && (m.DurationRatio > 1.35 || m.DurationRatio < 0.65) && (!m.RefCompared || m.AcousticMatch < 65) {
 		return true
 	}
-	// Много высокочастотных шумов/фрикативов при плохом совпадении
+
 	if m.HfRatio > 0.22 && m.RefCompared && m.AcousticMatch < 58 {
 		return true
 	}

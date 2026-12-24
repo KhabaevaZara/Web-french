@@ -1,7 +1,6 @@
 import asyncio
 import edge_tts
 
-# Тексты диалогов (можно взять из описаний тестов в БД)
 DIALOGS = {
     "cafe.mp3": (
         "Bonjour, je voudrais un café, s'il vous plaît. "
@@ -24,7 +23,7 @@ DIALOGS = {
     ),
 }
 
-VOICE = "fr-FR-DeniseNeural"  # женский голос; можно заменить на fr-FR-HenriNeural
+VOICE = "fr-FR-DeniseNeural" 
 
 async def generate():
     for filename, text in DIALOGS.items():

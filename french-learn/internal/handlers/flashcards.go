@@ -87,7 +87,6 @@ func SaveFlashcardProgress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Сохраняем агрегированный прогресс по колоде
 	if _, err := DB.Exec(`
 		INSERT INTO flashcard_progress (user_id, deck_id, known, unknown)
 		VALUES (?, ?, ?, ?)
@@ -96,14 +95,12 @@ func SaveFlashcardProgress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1. Массив words с полями known / correct / isKnown
 	for _, wd := range body.Words {
 		if wd.Word != "" {
 			upsertVocab(uid, wd.Word, wd.Translation, wd.isKnown())
 		}
 	}
 
-	// 2. Альтернативные массивы known_words / unknown_words
 	for _, wd := range body.KnownWords {
 		if wd.Word != "" {
 			upsertVocab(uid, wd.Word, wd.Translation, true)

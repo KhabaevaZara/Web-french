@@ -13,7 +13,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// AuthMiddleware читает cookie session и кладёт user_id в context.
 func AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if cookie, err := r.Cookie("session"); err == nil && cookie.Value != "" {
@@ -220,7 +219,6 @@ func EnsureSeedPassword() {
 	log.Println("→ seed user: ivan@example.com / password")
 }
 
-// IsAuthenticated сообщает, есть ли валидная сессия в контексте запроса.
 func IsAuthenticated(r *http.Request) bool {
 	return getCurrentUserID(r) > 0
 }

@@ -5,9 +5,7 @@ ROOT = "public"
 GO_HANDLERS = "internal/handlers"
 MAIN_GO = "cmd/server/main.go"
 
-# ============================================================
-# 1. main.js
-# ============================================================
+
 MAIN_JS = r'''(function () {
   'use strict';
 

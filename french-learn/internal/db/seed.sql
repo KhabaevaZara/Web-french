@@ -1,9 +1,9 @@
--- Начальные данные. Выполняется один раз (когда tests пуст).
+
 
 INSERT INTO users (id, name, email, level, level_progress, joined_at) VALUES
 (1, 'Иван Иванов', 'ivan@example.com', 'A2', 45, '2024-01-15 09:00:00');
 
--- ===== TESTS =====
+
 INSERT INTO tests (id, title, category, level) VALUES
 (1, 'Présent de l''indicatif', 'grammar', 'A1'),
 (2, 'Passé composé', 'grammar', 'A2'),
@@ -18,7 +18,8 @@ INSERT INTO test_questions (test_id, position, text, options, correct_index) VAL
 (3, 1, '« Bonjour » — это…',            '["пока","привет","здравствуйте","спасибо"]', 2),
 (3, 2, '« Merci » — это…',              '["пожалуйста","спасибо","извините","до свидания"]', 1);
 
--- ===== QUIZZES =====
+
+
 INSERT INTO quizzes (id, title, icon, time_per_question) VALUES
 (1, 'Культура Франции', '🏛️', 30),
 (2, 'Французская кухня', '🍽️', 25);
@@ -29,7 +30,8 @@ INSERT INTO quiz_questions (quiz_id, position, text, options, correct_index) VAL
 (2, 1, 'Какое блюдо НЕ французское?',  '["Рататуй","Круассан","Паэлья","Буйабес"]', 2),
 (2, 2, 'Из чего делают багет?',        '["Мука, вода, дрожжи, соль","Картофель","Рис","Кукуруза"]', 0);
 
--- ===== HANGMAN =====
+
+
 INSERT INTO hangman_words (word, hint, translation) VALUES
 ('BONJOUR',    'Приветствие',  'привет'),
 ('CROISSANT',  'Выпечка',      'круассан'),
@@ -38,7 +40,7 @@ INSERT INTO hangman_words (word, hint, translation) VALUES
 ('FROMAGE',    'Еда',          'сыр'),
 ('CHAMPAGNE',  'Напиток',      'шампанское');
 
--- ===== WORDLE (только 5 букв) =====
+
 INSERT INTO wordle_words (word, hint) VALUES
 ('PARIS',  'Столица Франции'),
 ('CHIEN',  'Собака'),
@@ -47,11 +49,7 @@ INSERT INTO wordle_words (word, hint) VALUES
 ('FLEUR',  'Цветок'),
 ('SOLEIL', 'Солнце');
 
--- ===== CROSSWORD =====
--- Сетка 3×5:
--- P A R I S
--- . M . . .
--- . I L E .
+
 INSERT INTO crosswords (id, title, rows, cols) VALUES
 (1, 'Mini-кроссворд', 3, 5);
 
@@ -60,7 +58,7 @@ INSERT INTO crossword_entries (crossword_id, number, direction, row, col, word, 
 (1, 2, 'down',   0, 1, 'AMI',   'Друг'),
 (1, 3, 'across', 2, 1, 'ILE',   'Остров');
 
--- ===== FLASHCARDS =====
+
 INSERT INTO decks (id, name) VALUES
 (1, 'Базовые слова'),
 (2, 'Еда и напитки'),
@@ -77,7 +75,7 @@ INSERT INTO flashcards (deck_id, word, translation, transcription, example, audi
 (3, 'avion',     'самолёт',    '[a.vjɔ̃]',         'L''avion décolle à midi.',       NULL),
 (3, 'hôtel',     'отель',      '[o.tɛl]',          'Nous avons réservé un hôtel.',   NULL);
 
--- ===== PHRASE GAMES =====
+
 INSERT INTO phrase_pairs (fr, ru) VALUES
 ('Bonjour',         'Здравствуйте'),
 ('Merci',           'Спасибо'),
@@ -96,7 +94,8 @@ INSERT INTO phrase_dragdrop (sentence_parts, answers, bank, translation) VALUES
 ('["Comment","___","tu","t''appelles","?"]',  '["tu"]',       '["il","elle"]',   'Как тебя зовут?'),
 ('["Je","___","à","Paris"]',                  '["vais"]',     '["suis","ai"]',   'Я еду в Париж');
 
--- ===== AUDIO =====
+
+
 INSERT INTO audio_tracks (title, level, duration, src, transcript) VALUES
 ('Диалог в кафе',   'A1', '1:45', '/media/audio/cafe.mp3',
  '["— Bonjour, je voudrais un café, s''il vous plaît.","— Très bien, monsieur. Avec du sucre ?","— Non merci, sans sucre."]'),
@@ -105,7 +104,7 @@ INSERT INTO audio_tracks (title, level, duration, src, transcript) VALUES
 ('Знакомство',      'A1', '1:15', '/media/audio/intro.mp3',
  '["— Comment tu t''appelles ?","— Je m''appelle Marie. Et toi ?","— Moi, c''est Pierre."]');
 
--- ===== SPEAKERS =====
+
 INSERT INTO speaker_regions (id, name) VALUES
 (1, 'Париж'),
 (2, 'Квебек'),
@@ -116,7 +115,7 @@ INSERT INTO speakers (region_id, name, city, country, age, photo, audio_src, tra
 (2, 'Jean',  'Квебек',  'Канада',  41, '/media/speakers/2.jpg', '/media/speakers/jean.mp3',  'Salut, moi c''est Jean. Je viens du Québec.', 12),
 (3, 'Luc',   'Марсель', 'Франция', 29, '/media/speakers/3.jpg', '/media/speakers/luc.mp3',   'Bonjour à tous ! J''habite à Marseille.', 9);
 
--- ===== VIDEOS =====
+
 INSERT INTO video_topics (id, name, icon) VALUES
 (1, 'Общество',     '🏙️'),
 (2, 'Люди',         '👥'),
@@ -132,24 +131,23 @@ INSERT INTO videos (topic_id, title, level, duration, description, src, transcri
 (3, 'Les animaux de compagnie', 'A1', '3:45', 'Домашние животные',      '/media/videos/animals.mp4', '["J''ai un chat."]'),
 (4, 'La cuisine française',     'A2', '6:20', 'Французская кухня',      '/media/videos/food.mp4',    '["Aujourd''hui, on prépare..."]');
 
--- ===== VOICE =====
 INSERT INTO voice_phrases (phrase, translation, audio_src) VALUES
 ('Bonjour, comment allez-vous ?', 'Здравствуйте, как у вас дела?', '/media/audio/voice-bonjour.mp3'),
 ('Je m''appelle Ivan.',           'Меня зовут Иван.',               '/media/audio/voice-ivan.mp3'),
 ('Je voudrais un café, s''il vous plaît.', 'Я хотел бы кофе, пожалуйста.', NULL);
 
--- ===== ACHIEVEMENTS =====
+
 INSERT INTO achievements (user_id, icon, title) VALUES
 (1, '🏅', 'Первый тест'),
 (1, '🎯', '100 слов'),
 (1, '🔥', '7 дней подряд');
 
--- ===== PROFILE HISTORY =====
+
 INSERT INTO test_attempts (user_id, test_id, score, total, created_at) VALUES
 (1, 1, 8,  10, '2024-02-01 10:00:00'),
 (1, 3, 18, 20, '2024-01-28 15:30:00');
 
--- ===== ALPHABET =====
+
 INSERT INTO alphabet_letters
   (letter, name, ipa, pronunciation, example_word, example_translation, example_ipa, position, is_letter)
 VALUES
