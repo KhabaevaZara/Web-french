@@ -3,7 +3,9 @@ package main
 import (
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
+	"time"
 
 	"french-learn/internal/db"
 	"french-learn/internal/handlers"
@@ -35,13 +37,15 @@ func main() {
 	apiMux := http.NewServeMux()
 	registerAPIRoutes(apiMux)
 
+	apiHandler := handlers.AuthMiddleware(apiMux)
+
 	fileServer := http.FileServer(http.Dir("public"))
 
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
 
 		if strings.HasPrefix(path, "/api/") {
-			handlers.AuthMiddleware(apiMux).ServeHTTP(w, r)
+			apiHandler.ServeHTTP(w, r)
 			return
 		}
 
@@ -61,15 +65,28 @@ func main() {
 				if r.URL.RawQuery != "" {
 					next += "?" + r.URL.RawQuery
 				}
-				http.Redirect(w, r, "/login.html?next="+next, http.StatusFound)
+
+				if !strings.HasPrefix(next, "/") || strings.HasPrefix(next, "//") {
+					next = "/"
+				}
+				http.Redirect(w, r, "/login.html?next="+url.QueryEscape(next), http.StatusFound)
 				return
 			}
 			fileServer.ServeHTTP(w, r)
 		})).ServeHTTP(w, r)
 	})
 
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+
 	log.Println("🇫🇷 Français server on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", handler))
+	log.Fatal(srv.ListenAndServe())
 }
 
 func isPublicStatic(p string) bool {
