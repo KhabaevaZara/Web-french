@@ -40,7 +40,7 @@ def draw_base(c1, c2):
     im = Image.new("RGB", (512, 512), c1)
     d = ImageDraw.Draw(im)
     soft_bg(d, c1, c2)
-    
+
     d.ellipse((330, -60, 570, 180), fill=WHITE)
     d.ellipse((-80, 360, 190, 620), fill=WHITE)
     d.ellipse((345, -45, 555, 165), fill=c2)
@@ -54,7 +54,6 @@ def finish(im, name):
     im.save(os.path.join(OUT_DIR, name + ".png"), "PNG")
     print("✓", name + ".png")
 
-# ===================== ИЛЛЮСТРАЦИИ =====================
 
 def draw_clipboard(d, check=False):
     d.rounded_rectangle((140, 90, 372, 430), radius=34, fill=WHITE, outline=GREEN_D, width=14)
