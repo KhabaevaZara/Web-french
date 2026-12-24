@@ -15,7 +15,7 @@ for dirpath, _, files in os.walk(ROOT):
             continue
         path = os.path.join(dirpath, fn)
 
-        # исключаем profile.html (и путь public/profile.html)
+
         if fn in EXCLUDE or path.endswith("/profile.html"):
             skipped += 1
             continue
