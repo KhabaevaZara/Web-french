@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 import os, re
 
 MAIN_JS  = "public/js/main.js"
 MAIN_CSS = "public/css/main.css"
 
-# 1. main.js
 if os.path.exists(MAIN_JS):
     with open(MAIN_JS, "r", encoding="utf-8") as f:
         js = f.read()
@@ -26,7 +24,6 @@ if os.path.exists(MAIN_JS):
 else:
     print("! main.js не найден")
 
-# 2. main.css
 CSS_RULE = """
 /* Скрыть блок «Готовы сказать своё первое «Bonjour»?» для авторизованных */
 body.is-authenticated .footer-cta {

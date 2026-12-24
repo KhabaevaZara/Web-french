@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import os, re, shutil, base64
 
 ROOT = "public"
@@ -212,9 +211,6 @@ with open("public/js/main.js", "w", encoding="utf-8") as f:
     f.write(MAIN_JS)
 print("✓ main.js перезаписан")
 
-# ============================================================
-# 2. profile.js — перезаписываем (убираем старый alert и т.д.)
-# ============================================================
 PROFILE_JS = r'''(function () {
   'use strict';
 
@@ -412,15 +408,11 @@ with open("public/js/profile.js", "w", encoding="utf-8") as f:
     f.write(PROFILE_JS)
 print("✓ profile.js перезаписан")
 
-# ============================================================
-# 3. Go: auth.go — Me возвращает avatar
-# ============================================================
 auth_path = os.path.join(GO_HANDLERS, "auth.go")
 if os.path.exists(auth_path):
     with open(auth_path, encoding="utf-8") as f:
         auth = f.read()
 
-    # Заменяем функцию Me на версию с avatar
     pat_me = re.compile(r'func Me\(w http\.ResponseWriter, r \*http\.Request\)\s*\{.*?\n\}\n', re.S)
     new_me = '''func Me(w http.ResponseWriter, r *http.Request) {
 	uid := getCurrentUserID(r)
@@ -459,41 +451,34 @@ if os.path.exists(auth_path):
 else:
     print("! auth.go не найден")
 
-# ============================================================
-# 4. Go: profile.go — GetProfile + ProfileAvatar
-# ============================================================
+
 prof_path = os.path.join(GO_HANDLERS, "profile.go")
 if os.path.exists(prof_path):
     with open(prof_path, encoding="utf-8") as f:
         prof = f.read()
 
-    # 4a. GetProfile: заменяем запрос и scan, добавляем avatar
     if "COALESCE(avatar" not in prof:
         prof = re.sub(
             r'SELECT name, email, level, level_progress, joined_at FROM users WHERE id = \?',
             'SELECT name, email, COALESCE(avatar,\'\'), level, level_progress, joined_at FROM users WHERE id = ?',
             prof, count=1
         )
-        # и в Scan добавить переменную
         prof = re.sub(
             r'Scan\(&name, &email, &level, &progress, &joined\)',
             'Scan(&name, &email, &avatar, &level, &progress, &joined)',
             prof, count=1
         )
-        # объявить avatar
         prof = prof.replace(
             'var joined sql.NullString',
             'var joined sql.NullString\n\tvar avatar string',
             1
         )
-        # добавить в writeJSON
         prof = prof.replace(
             '"joined":         shortDate(joined.String),',
             '"joined":         shortDate(joined.String),\n\t\t"avatar":         avatar,',
             1
         )
 
-    # 4b. ProfileAvatar — добавляем, если нет
     if "func ProfileAvatar" not in prof:
         prof += '''
 
@@ -548,10 +533,8 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 }
 '''
 
-    # Добавить импорты, если отсутствуют
     for imp in ['"io"', '"os"', '"path/filepath"', '"strings"']:
         if imp not in prof:
-            # добавляем в блок import
             prof = prof.replace(
                 'import (\n',
                 'import (\n\t' + imp + '\n',
@@ -564,9 +547,6 @@ func ProfileAvatar(w http.ResponseWriter, r *http.Request) {
 else:
     print("! profile.go не найден")
 
-# ============================================================
-# 5. main.go — маршрут /api/profile/avatar
-# ============================================================
 if os.path.exists(MAIN_GO):
     with open(MAIN_GO, encoding="utf-8") as f:
         mg = f.read()
@@ -584,9 +564,6 @@ if os.path.exists(MAIN_GO):
 else:
     print("! main.go не найден")
 
-# ============================================================
-# 6. HTML: data-auth + скрипты
-# ============================================================
 updated_html = 0
 for dp, _, files in os.walk(ROOT):
     for fn in files:
@@ -597,15 +574,12 @@ for dp, _, files in os.walk(ROOT):
             c = f.read()
         orig = c
 
-        # 6a. Гарантировать api.js и main.js перед </body>
         if '/js/api.js' not in c:
             c = c.replace('</body>', '<script src="/js/api.js"></script>\n<script src="/js/main.js"></script>\n</body>')
         elif '/js/main.js' not in c:
             c = c.replace('/js/api.js"></script>', '/js/api.js"></script>\n<script src="/js/main.js"></script>')
 
-        # 6b. Если в шапке нет data-auth и нет .nav — добавить data-auth на header-buttons
         if 'data-auth' not in c and 'class="nav' not in c and 'class="auth-block' not in c:
-            # ищем <header ...> ... </header> и добавляем блок с data-auth
             if '<header class="site-header">' in c and 'class="header-inner"' in c:
                 c = c.replace(
                     '</div>\n  </header>',
@@ -624,14 +598,11 @@ for dp, _, files in os.walk(ROOT):
 
 print(f"✓ HTML обновлено: {updated_html}")
 
-# ============================================================
-# 7. Дефолтная картинка аватара + папка
-# ============================================================
+
 os.makedirs("public/media/avatars", exist_ok=True)
 
 default_avatar = "public/media/avatar-default.png"
 if not os.path.exists(default_avatar):
-    # берём любую существующую картинку
     candidates = [
         "public/media/tools/tests.png",
         "public/media/tools/flashcards.png",
@@ -645,7 +616,6 @@ if not os.path.exists(default_avatar):
             print(f"✓ avatar-default.png создан (копия {src})")
             break
     if not copied:
-        # fallback: 1x1 прозрачный PNG
         b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
         with open(default_avatar, "wb") as f:
             f.write(base64.b64decode(b64))

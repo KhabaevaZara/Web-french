@@ -29,8 +29,10 @@ for dirpath, _, files in os.walk(ROOT):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(new)
             updated += 1
+            
             print("updated:", path)
         else:
+
             print("no logout button:", path)
 
 print(f"\nИтого: обновлено {updated}, пропущено {skipped}")

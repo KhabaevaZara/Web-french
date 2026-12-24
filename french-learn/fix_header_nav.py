@@ -6,7 +6,6 @@ MAIN_CSS = os.path.join(ROOT, "css", "main.css")
 MARKER = "ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ"
 
 CSS_FIX = """
-/* ===================== ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ ===================== */
 .header-inner {
   gap: 8px !important;
   padding: 12px 18px !important;
@@ -53,7 +52,6 @@ CSS_FIX = """
 }
 """
 
-# 1. main.css
 if os.path.exists(MAIN_CSS):
     with open(MAIN_CSS, "r", encoding="utf-8") as f:
         css = f.read()
@@ -66,7 +64,6 @@ if os.path.exists(MAIN_CSS):
 else:
     print("! main.css не найден")
 
-# 2. HTML-страницы (перекрываем inline-<style>)
 style_close = re.compile(r'</style>', re.I)
 head_close = re.compile(r'</head>', re.I)
 

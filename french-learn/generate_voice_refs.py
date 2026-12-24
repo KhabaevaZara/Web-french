@@ -5,6 +5,7 @@ OUT_DIR = os.path.join("public", "media", "audio")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 PHRASES = [
+
     ("voice-bonjour", "Bonjour, comment allez-vous ?", "Bonjour%"),
     ("voice-ivan",    "Je m'appelle Ivan.",            "Je m''appelle%"),
     ("voice-cafe",    "Je voudrais un café, s'il vous plaît.", "Je voudrais%"),
@@ -78,6 +79,7 @@ if os.path.exists("app.db"):
     conn = sqlite3.connect("app.db")
     cur = conn.cursor()
     for slug, _, like_pattern in PHRASES:
+        
         src = generated.get(slug)
         if not src:
             continue

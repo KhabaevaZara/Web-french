@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-import os, re
+import os
+import re
+import sys
 
 ROOT = "public"
 
-CSS = '''
+MARKER = "/* HEADER-CSS-V1: ЕДИНАЯ ШАПКА (как на главной) */"
+
+CSS = MARKER + '''
 
 .header-inner {
   display: flex;
@@ -96,47 +100,98 @@ CSS = '''
 }
 '''
 
+style_open_re = re.compile(r'<style\b[^>]*>', re.IGNORECASE)
+style_close_re = re.compile(r'</style\s*>', re.IGNORECASE)
+head_close_re = re.compile(r'</head\s*>', re.IGNORECASE)
 
-MARKER = "ЕДИНАЯ ШАПКА (как на главной)"
 
-style_open = re.compile(r'<style\b[^>]*>', re.IGNORECASE)
-style_close = re.compile(r'</style>', re.IGNORECASE)
-head_close = re.compile(r'</head>', re.IGNORECASE)
+def add_to_existing_style(content: str):
+    last_end = None
+    pos = 0
+    while True:
+        m = style_close_re.search(content, pos)
+        if not m:
+            break
+        
+        if style_open_re.search(content, pos, m.start()):
+            last_end = m
+        pos = m.end()
 
-updated, skipped = 0, 0
+    if last_end is None:
+        return content, False
 
-for dirpath, _, files in os.walk(ROOT):
-    for fn in files:
-        if not fn.endswith(".html"):
-            continue
-        path = os.path.join(dirpath, fn)
-        with open(path, "r", encoding="utf-8") as f:
-            content = f.read()
+    insert_at = last_end.start()
 
-        if MARKER in content:
-            skipped += 1
-            continue
+    prefix = "\n" if insert_at > 0 and content[insert_at - 1] != "\n" else ""
+    new_content = (
+        content[:insert_at]
+        + prefix
+        + CSS
+        + "\n"
+        + content[insert_at:]
+    )
+    return new_content, True
 
-        m = style_close.search(content)
-        if m:
-            new_content = content[:m.start()] + CSS + "\n" + content[m.start():]
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(new_content)
+
+def add_new_style_before_head(content: str):
+    """Вставить новый <style> перед </head>. Возвращает (new_content, ok)."""
+    m = head_close_re.search(content)
+    if not m:
+        return content, False
+    snippet = "\n  <style>\n" + CSS + "\n  </style>\n"
+    new_content = content[:m.start()] + snippet + content[m.start():]
+    return new_content, True
+
+
+def main():
+    if not os.path.isdir(ROOT):
+        print(f"Ошибка: папка {ROOT!r} не найдена", file=sys.stderr)
+        sys.exit(1)
+
+    updated = skipped = failed = 0
+
+    for dirpath, _, files in os.walk(ROOT):
+        for fn in sorted(files):
+            if not fn.endswith(".html"):
+                continue
+            path = os.path.join(dirpath, fn)
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    content = f.read()
+            except (OSError, UnicodeDecodeError) as e:
+                print(f"не прочитан: {path}: {e}")
+                failed += 1
+                continue
+
+            if MARKER in content:
+                skipped += 1
+                continue
+
+            new_content, ok = add_to_existing_style(content)
+            if ok:
+                msg = "updated (in <style>)"
+            else:
+                new_content, ok = add_new_style_before_head(content)
+                msg = "updated (new <style>)"
+
+            if not ok:
+                print(f"skipped (no </head>): {path}")
+                skipped += 1
+                continue
+
+            try:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new_content)
+            except OSError as e:
+                print(f"не записан: {path}: {e}")
+                failed += 1
+                continue
+
             updated += 1
-            print("updated (in <style>):", path)
-            continue
+            print(f"{msg}: {path}")
 
-        m = head_close.search(content)
-        if m:
-            snippet = f"\n  <style>{CSS}</style>\n"
-            new_content = content[:m.start()] + snippet + content[m.start():]
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(new_content)
-            updated += 1
-            print("updated (new <style>):", path)
-            continue
+    print(f"\nИтого: обновлено {updated}, пропущено {skipped}, ошибок {failed}")
 
-        print("skipped (no </head>):", path)
-        skipped += 1
 
-print(f"\nИтого: обновлено {updated}, пропущено {skipped}")
+if __name__ == "__main__":
+    main()
