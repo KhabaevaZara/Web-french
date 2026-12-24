@@ -6,7 +6,6 @@ THUMB_DIR = os.path.join(VID_DIR, "thumbs")
 os.makedirs(THUMB_DIR, exist_ok=True)
 
 VIDEOS = [
-    # slug, title, topic, duration, description
     ("society", "La société française",      "Общество",    "5:30", "Французское общество"),
     ("cities",  "Les villes de France",      "Общество",    "4:15", "Города Франции"),
     ("people",  "Les gens et les émotions",  "Люди",        "4:15", "Люди и эмоции"),
@@ -14,7 +13,6 @@ VIDEOS = [
     ("food",    "La cuisine française",      "Еда",         "6:20", "Французская кухня"),
 ]
 
-# README
 readme = os.path.join(VID_DIR, "README.txt")
 with open(readme, "w", encoding="utf-8") as f:
     f.write(
@@ -31,12 +29,10 @@ with open(readme, "w", encoding="utf-8") as f:
     )
 print("✓ README:", readme)
 
-# Обновляем БД
 if os.path.exists("app.db"):
     conn = sqlite3.connect("app.db")
     cur = conn.cursor()
 
-    # Убрать эмодзи из иконок тем (если есть) — ставим PNG-заглушку
     cur.execute("SELECT id, icon FROM video_topics")
     for tid, icon in cur.fetchall():
         if icon and not str(icon).startswith("/"):
@@ -49,7 +45,7 @@ if os.path.exists("app.db"):
         src = f"/media/videos/{slug}.mp4"
         cur.execute("UPDATE videos SET src=? WHERE title=?", (src, title))
         if cur.rowcount == 0:
-            # если такого видео ещё нет — добавим в первую тему по названию
+
             cur.execute("SELECT id FROM video_topics WHERE name=?", (topic,))
             row = cur.fetchone()
             if row:
@@ -65,7 +61,6 @@ if os.path.exists("app.db"):
 else:
     print("! app.db не найден")
 
-# Проверка наличия файлов
 print("\nСтатус файлов в public/media/videos/:")
 for slug, title, *_ in VIDEOS:
     p = os.path.join(VID_DIR, f"{slug}.mp4")
