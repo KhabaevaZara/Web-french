@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/css/main.css?v=1797893292">
 
   <style>
-/* ===================== ЕДИНАЯ ШАПКА ===================== */
+
 .header-inner { display:flex; justify-content:space-between; align-items:center; padding:14px 32px; gap:16px; max-width:1320px; margin:0 auto; }
 .logo { display:flex; align-items:center; font-family:var(--font-heading); font-size:24px; font-weight:700; gap:10px; color:var(--color-green-accent); flex-shrink:0; text-decoration:none; }
 .eiffel-icon { width:26px; height:32px; color:var(--color-green-accent); filter:drop-shadow(0 2px 4px rgba(132,162,130,.3)); flex-shrink:0; }
@@ -26,7 +26,6 @@
   .main-nav ul { flex-direction:column; padding:16px 32px; }
 }
 
-/* ===================== АВАТАР В ШАПКЕ (без лишней обводки) ===================== */
 .auth-avatar-link, .auth-avatar-link.btn, .auth-avatar-link.btn-outline,
 .header-buttons .auth-avatar-link, .header-buttons .auth-avatar-link.btn, .header-buttons .auth-avatar-link.btn-outline {
   padding:0 !important; margin:0 !important; border:none !important; outline:none !important;
@@ -41,7 +40,6 @@
   border:2px solid var(--color-pink-deep) !important; background:#fff; object-fit:cover; display:block;
 }
 
-/* ===================== ПРОФИЛЬ ===================== */
 .profile-page { max-width:1120px; margin:0 auto; }
 
 .profile-hero {
@@ -69,7 +67,6 @@
   border:3px solid var(--color-pink-deep); background:#fff; display:block;
   box-shadow:0 6px 18px rgba(132,162,130,.18);
 }
-/* Кнопка «Изменить» — статично под аватаром, без вылета и лишней обводки */
 .profile-hero__avatar .btn,
 .profile-edit-btn {
   position:static !important;
@@ -189,7 +186,8 @@
   .vocab-list { grid-template-columns:1fr; }
 }
 
-/* ===================== АВАТАР + КНОПКА «ИЗМЕНИТЬ» В ОДНОМ ЭЛЕМЕНТЕ ===================== */
+
+
 .profile-hero__avatar.profile-avatar-btn {
   position: relative !important;
   display: inline-flex !important;
@@ -220,7 +218,6 @@
   transform: none !important;
 }
 
-/* Аватар внутри кнопки */
 #profile-avatar {
   width: 76px !important;
   height: 76px !important;
@@ -234,7 +231,6 @@
   box-shadow: none !important;
 }
 
-/* Подпись + маленькая иконка камеры */
 .profile-avatar-btn__label {
   display: inline-flex;
   align-items: center;
@@ -261,8 +257,7 @@
     justify-self: center;
   }
 }
-  
-/* ===================== ЕДИНЫЙ ФУТЕР (как на главной) ===================== */
+
 footer {
   background: linear-gradient(to top, rgba(254, 250, 243, 0.98), rgba(246, 226, 233, 0.35));
   padding: 50px 0 28px;
@@ -308,13 +303,12 @@ footer .container {
 }
 
 
-/* ===================== ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ ===================== */
 .header-inner {
   gap: 8px !important;
   padding: 12px 18px !important;
 }
 .logo {
-  margin-left: -16px !important;   /* подвинуть логотип-башню влево */
+  margin-left: -16px !important;  
   margin-right: 4px !important;
   gap: 6px !important;
   font-size: 21px !important;

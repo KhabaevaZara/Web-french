@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="/css/main.css?v=1797893292">
 
   <style>
-/* ===================== ЕДИНАЯ ШАПКА ===================== */
+
+
 .header-inner { display:flex; justify-content:space-between; align-items:center; padding:14px 32px; gap:16px; max-width:1320px; margin:0 auto; }
 .logo { display:flex; align-items:center; font-family:var(--font-heading); font-size:24px; font-weight:700; gap:10px; color:var(--color-green-accent); flex-shrink:0; text-decoration:none; }
 .eiffel-icon { width:26px; height:32px; color:var(--color-green-accent); filter:drop-shadow(0 2px 4px rgba(132,162,130,.3)); flex-shrink:0; }
@@ -25,7 +26,6 @@
   .main-nav.open { max-height:520px; }
   .main-nav ul { flex-direction:column; padding:16px 32px; }
 }
-/* Аватар */
 .auth-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; display:inline-block; vertical-align:middle; border:2px solid var(--color-pink-deep); background:#fff; margin-right:6px; }
 .auth-avatar-link { display:inline-flex; align-items:center; justify-content:center; padding:0; border-radius:50%; text-decoration:none; background:transparent; }
 .auth-avatar-link.btn { padding:4px; border:1.5px solid var(--color-dark-green); background:rgba(255,255,255,.55); }
@@ -36,7 +36,7 @@
 .profile-hero__avatar .btn { position:static; margin-top:8px; }
 .profile-hero__avatar { display:flex; flex-direction:column; align-items:center; gap:8px; position:relative; }
 
-/* ===================== ВИКТОРИНЫ ===================== */
+
 .quizzes-section { max-width:1120px; margin:0 auto; }
 .category-tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:28px; }
 .category-tabs .tab-btn {
@@ -52,7 +52,7 @@
 
 .quizzes-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:22px; }
 
-/* Переопределяем старые .quiz-card из main.css */
+
 .quiz-card {
   position:relative;
   display:flex; flex-direction:column; align-items:stretch;
@@ -87,7 +87,7 @@
 
 .quiz-card__head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-top:4px; }
 
-/* Место под картинку: пустое, с пунктирной рамкой */
+
 .quiz-card__thumb {
   width:64px; height:64px;
   border-radius:16px;
@@ -127,7 +127,6 @@
 .quiz-card__btn .arrow { font-size:15px; transition:transform .2s; }
 .quiz-card:hover .quiz-card__btn .arrow { transform:translateX(3px); }
 
-/* Runner */
 .quiz-runner { max-width:760px; margin:0 auto; padding:28px 30px; background:rgba(255,255,255,.9); border-radius:28px; border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); }
 .quiz-runner__top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
 .runner-back { font-size:13px; font-weight:600; color:var(--color-green-accent); background:none; border:none; cursor:pointer; padding:6px 10px; border-radius:999px; transition:.2s; }
@@ -160,7 +159,8 @@
 .quiz-options button.is-wrong { background:rgba(209,73,91,.15); border-color:var(--error); color:var(--error); }
 .quiz-options button.is-wrong .opt-key { background:var(--error); color:#fff; }
 
-/* Result */
+
+
 .quiz-result { max-width:760px; margin:0 auto; padding:36px 32px; text-align:center; background:rgba(255,255,255,.92); border-radius:28px; border:1px solid var(--glass-border); box-shadow:var(--glass-shadow); display:block; }
 .quiz-result__label { font-size:12px; text-transform:uppercase; letter-spacing:1.5px; font-weight:700; color:var(--color-green-accent); margin-bottom:8px; }
 .quiz-result__score { font-family:var(--font-heading); font-size:56px; font-weight:700; color:var(--color-green-accent); line-height:1.1; margin:8px 0; }
@@ -191,7 +191,7 @@
   .quiz-result__score { font-size:44px; }
 }
   
-/* ===================== ЕДИНЫЙ ФУТЕР (как на главной) ===================== */
+
 footer {
   background: linear-gradient(to top, rgba(254, 250, 243, 0.98), rgba(246, 226, 233, 0.35));
   padding: 50px 0 28px;
@@ -237,13 +237,12 @@ footer .container {
 }
 
 
-/* ===================== ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ ===================== */
 .header-inner {
   gap: 8px !important;
   padding: 12px 18px !important;
 }
 .logo {
-  margin-left: -16px !important;   /* подвинуть логотип-башню влево */
+  margin-left: -16px !important;
   margin-right: 4px !important;
   gap: 6px !important;
   font-size: 21px !important;
