@@ -31,10 +31,8 @@ for dirpath, _, files in os.walk(ROOT):
 print(f"\nИтого: удалено {updated}, не найдено {skipped}")
 
 
-# 2. Патчим main.js — аватарка вместо имени
 MAIN_JS = os.path.join(ROOT, "js", "main.js")
 
-# Новая версия fillAuthBlock / fillHeaderButtons с аватаркой-кнопкой
 REPLACEMENT = r'''  function avatarUrl(me) {
     if (me.avatar && me.avatar !== '') {
       return me.avatar + (me.avatar.includes('?') ? '&' : '?') + 't=' + Date.now();
