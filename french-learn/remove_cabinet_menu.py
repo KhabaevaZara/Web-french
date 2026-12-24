@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
+
 import os, re
 
 ROOT = "public"
 
-# 1. Удаляем пункт меню <li>...Кабинет...</li> из <nav>
 pat_cabinet_li = re.compile(
     r'<li>\s*<a\b[^>]*>\s*Кабинет\s*</a>\s*</li>',
     re.IGNORECASE | re.S
@@ -116,14 +115,12 @@ if os.path.exists(MAIN_JS):
     with open(MAIN_JS, "r", encoding="utf-8") as f:
         js = f.read()
 
-    # Находим блок от "function fillAuthBlock" до "async function doLogout" и заменяем
     pat_js = re.compile(
         r'function fillAuthBlock\(container, me\)\s*\{.*?\n  async function doLogout\(',
         re.S
     )
     m = pat_js.search(js)
     if not m:
-        # Альтернативный паттерн: от fillAuthBlock до конца fillHeaderButtons (перед doLogout)
         pat_js = re.compile(
             r'function fillAuthBlock\(container, me\)\s*\{.*?function fillHeaderButtons\(container, me\)\s*\{.*?\n  \}\n',
             re.S
