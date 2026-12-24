@@ -58,7 +58,7 @@ FOOTER_HTML = """  <footer>
   </footer>"""
 
 FOOTER_CSS = """
-/* ===================== ЕДИНЫЙ ФУТЕР (как на главной) ===================== */
+
 footer {
   background: linear-gradient(to top, rgba(254, 250, 243, 0.98), rgba(246, 226, 233, 0.35));
   padding: 50px 0 28px;
@@ -124,7 +124,6 @@ for dirpath, _, files in os.walk(ROOT):
             content = f.read()
         orig = content
 
-        # 1) Замена футера
         if pat_footer.search(content):
             content = pat_footer.sub(FOOTER_HTML, content, count=1)
         else:
