@@ -33,13 +33,10 @@ func Init(path string) error {
 	if _, err := db.Exec(string(mig)); err != nil {
 		return fmt.Errorf("migrations: %w", err)
 	}
-
-	// Добавляем password_hash к уже существующей таблице users (idempotent)
 	if err := ensureColumn(db, "users", "password_hash", "TEXT"); err != nil {
 		return fmt.Errorf("ensure password_hash: %w", err)
 	}
 
-	// Seed только если БД пустая
 	var count int
 	if err := db.QueryRow("SELECT COUNT(*) FROM tests").Scan(&count); err != nil {
 		return err
@@ -54,7 +51,6 @@ func Init(path string) error {
 		}
 	}
 
-	// Доп. поля для карточек тестов
 	if err := ensureColumn(db, "tests", "description", "TEXT"); err != nil {
 		return fmt.Errorf("ensure tests.description: %w", err)
 	}
@@ -75,7 +71,6 @@ func Close() error {
 	return nil
 }
 
-// ensureColumn проверяет, есть ли колонка в таблице, и если нет — добавляет.
 func ensureColumn(db *sql.DB, table, column, definition string) error {
 	rows, err := db.Query(fmt.Sprintf("PRAGMA table_info(%s)", table))
 	if err != nil {
