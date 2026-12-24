@@ -10,7 +10,6 @@ VIDEOS = [
     ("cities",  "Les villes de France",      "Общество",    "4:15", "Города Франции"),
     ("people",  "Les gens et les émotions",  "Люди",        "4:15", "Люди и эмоции"),
     ("animals", "Les animaux de compagnie",  "Животные",    "3:45", "Домашние животные"),
-    ("food",    "La cuisine française",      "Еда",         "6:20", "Французская кухня"),
 ]
 
 readme = os.path.join(VID_DIR, "README.txt")
@@ -57,6 +56,8 @@ if os.path.exists("app.db"):
 
     conn.commit()
     conn.close()
+
+
     print("✓ БД: пути videos.src обновлены на /media/videos/<slug>.mp4")
 else:
     print("! app.db не найден")
