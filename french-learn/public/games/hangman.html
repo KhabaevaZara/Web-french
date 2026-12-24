@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/css/main.css?v=1797893292">
 
   <style>
-/* ===================== ЕДИНАЯ ШАПКА (как на главной) ===================== */
+
 .header-inner {
   display: flex;
   justify-content: space-between;
@@ -98,7 +98,7 @@
   .main-nav ul { flex-direction: column; padding: 16px 32px; }
 }
 
-/* ===================== ЛЕВЫЙ САЙДБАР ВЫБОРА ИГРЫ ===================== */
+
 .games-sidebar {
   position: sticky;
   top: 92px;
@@ -166,7 +166,7 @@
   box-shadow: 0 4px 12px rgba(132, 162, 130, .25);
 }
 
-/* Картинка внутри кнопки — строго 32×32 */
+
 .games-tabs--vertical .tab-btn img,
 .game-tab__img {
   width: 32px !important;
@@ -175,7 +175,7 @@
   max-height: 32px !important;
   min-width: 32px !important;
   min-height: 32px !important;
-  object-fit: cover;            /* квадратная обрезка — ровные иконки */
+  object-fit: cover;           
   border-radius: 8px;
   flex-shrink: 0;
   display: block;
@@ -204,7 +204,7 @@
 }
 .games-sidebar__back:hover { text-decoration: underline; }
 
-/* ===================== АВАТАР В ШАПКЕ ===================== */
+
 .auth-avatar {
   width: 28px;
   height: 28px;
@@ -230,7 +230,7 @@
   padding-left: 6px;
 }
 
-/* Аватар в профиле */
+
 .profile-hero__avatar img {
   width: 96px;
   height: 96px;
@@ -255,7 +255,7 @@
 }
 
 
-/* ===================== ЕДИНЫЙ ФУТЕР (как на главной) ===================== */
+
 footer {
   background: linear-gradient(to top, rgba(254, 250, 243, 0.98), rgba(246, 226, 233, 0.35));
   padding: 50px 0 28px;
@@ -301,13 +301,12 @@ footer .container {
 }
 
 
-/* ===================== ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ ===================== */
 .header-inner {
   gap: 8px !important;
   padding: 12px 18px !important;
 }
 .logo {
-  margin-left: -16px !important;   /* подвинуть логотип-башню влево */
+  margin-left: -16px !important;  
   margin-right: 4px !important;
   gap: 6px !important;
   font-size: 21px !important;
@@ -429,22 +428,20 @@ footer .container {
         <a href="/games.html" class="games-sidebar__back">← Все игры</a>
       </aside>
 
-      <!-- ОСНОВНАЯ ОБЛАСТЬ ИГРЫ -->
       <section class="hangman" id="hangman" data-endpoint="/api/games/hangman/word">
         <div class="hangman__layout">
-          <!-- SVG-виселица -->
+          
           <div class="hangman__draw" id="hangman-draw">
             <svg class="hangman-svg" viewBox="0 0 260 280" aria-label="Виселица">
-              <!-- Земля -->
+            
               <line x1="24" y1="256" x2="122" y2="256" class="gallows-base" />
-              <!-- Основание и перекладина -->
+              
               <line x1="48" y1="256" x2="48" y2="28" class="gallows-frame" />
               <line x1="48" y1="28" x2="176" y2="28" class="gallows-frame" />
               <line x1="48" y1="64" x2="84" y2="28" class="gallows-frame" />
-              <!-- Верёвка -->
+     
               <line x1="160" y1="28" x2="160" y2="52" class="hangman-rope" />
 
-              <!-- Человечек (части открываются по мере ошибок) -->
               <g class="hangman-part hangman-part--head" data-part="head">
                 <circle cx="160" cy="72" r="20" />
                 <circle cx="153" cy="69" r="2.2" fill="#2b3a2d" stroke="none" />
@@ -459,7 +456,7 @@ footer .container {
             </svg>
           </div>
 
-          <!-- Слово и подсказка -->
+          
           <div class="hangman__word">
             <div class="word-display" id="hangman-word"></div>
             <p class="word-hint" id="hangman-hint">Подсказка: <span></span></p>
@@ -472,7 +469,7 @@ footer .container {
           <span id="hangman-score">Счёт: 0</span>
         </div>
 
-        <!-- Компактная клавиатура -->
+        
         <div class="alphabet" id="hangman-alphabet"></div>
 
         <div class="hangman__actions">
@@ -480,7 +477,6 @@ footer .container {
           <button class="btn btn--ghost" id="btn-hangman-hint">Подсказка</button>
         </div>
 
-        <!-- Модалка выигрыш/проигрыш -->
         <div class="modal" id="hangman-modal" hidden>
           <div class="modal__content">
             <h2 id="hangman-modal-title"></h2>
