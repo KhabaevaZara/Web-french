@@ -13,7 +13,7 @@ ROOT_PUBLIC = "public"
 OUT_DIR = os.path.join(ROOT_PUBLIC, "media", "tests")
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# Удаляем старые SVG
+
 for fn in os.listdir(OUT_DIR):
     if fn.endswith(".svg"):
         try:

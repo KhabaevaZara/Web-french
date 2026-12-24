@@ -1,22 +1,21 @@
-#!/usr/bin/env python3
 import sqlite3, json, os
 
 conn = sqlite3.connect("app.db")
 cur = conn.cursor()
 
-# 1. Колонки
+
 cols = [r[1] for r in cur.execute("PRAGMA table_info(quizzes)").fetchall()]
 for col, ctype in [("description", "TEXT"), ("icon", "TEXT"), ("category", "TEXT")]:
     if col not in cols:
         cur.execute(f"ALTER TABLE quizzes ADD COLUMN {col} {ctype}")
         print("added column:", col)
 
-# 2. Папка под картинки (пустая, только README)
+
 MEDIA_DIR = "public/media/quizzes"
 os.makedirs(MEDIA_DIR, exist_ok=True)
 
 QUIZZES = [
-    # slug, title, category, time_per_question, description, questions
+    
     ("culture", "Культура Франции", "culture", 30,
      "Основные факты о стране, символах и культурных кодах Франции.",
      [
