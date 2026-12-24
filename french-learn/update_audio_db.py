@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 import sqlite3, json
 
 conn = sqlite3.connect("app.db")
 cur = conn.cursor()
 
-# 1. Добавить колонки, если их нет
 cols = [r[1] for r in cur.execute("PRAGMA table_info(audio_tracks)").fetchall()]
 for col, coltype in [
     ("description", "TEXT"),
@@ -15,7 +13,6 @@ for col, coltype in [
         cur.execute(f"ALTER TABLE audio_tracks ADD COLUMN {col} {coltype}")
         print("added column:", col)
 
-# 2. Заполнить данные по 3 трекам
 tracks = [
     (
         1,
