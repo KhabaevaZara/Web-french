@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import os, re
 
 ROOT = "public"
@@ -58,7 +57,6 @@ HEADER = '''<header class="site-header">
 </header>'''
 
 AVATAR_CSS = '''
-/* ===================== АВАТАР В ШАПКЕ ===================== */
 .auth-avatar {
   width: 28px;
   height: 28px;
@@ -136,11 +134,8 @@ AVATAR_CSS = '''
 }
 '''
 
-# ===== 1. Обновление шапки =====
 pat_header = re.compile(r'<header class="site-header">.*?</header>', re.S)
 
-# ===== 2. Добавление стилей аватара =====
-# Маркер обновился — используем то же имя, что и раньше, чтобы не добавлять повторно.
 MARKER = "АВАТАР В ШАПКЕ"
 style_close = re.compile(r'</style>', re.IGNORECASE)
 head_close = re.compile(r'</head>', re.IGNORECASE)
@@ -158,15 +153,13 @@ for dirpath, _, files in os.walk(ROOT):
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
         original = content
-
-        # 1) шапка
+        
         if '<header class="site-header">' in content:
             content = pat_header.sub(HEADER, content, count=1)
             if content != original:
                 updated_header += 1
                 print("header updated:", path)
 
-        # 2) стили аватара (если ещё не добавлены)
         if MARKER not in content:
             m = style_close.search(content)
             if m:
