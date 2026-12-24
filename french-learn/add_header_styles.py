@@ -9,6 +9,7 @@ MARKER = "/* HEADER-CSS-V1: ЕДИНАЯ ШАПКА (как на главной)
 
 CSS = MARKER + '''
 
+
 .header-inner {
   display: flex;
   justify-content: space-between;
@@ -18,6 +19,8 @@ CSS = MARKER + '''
   max-width: 1320px;
   margin: 0 auto;
 }
+
+
 .logo {
   display: flex;
   align-items: center;
