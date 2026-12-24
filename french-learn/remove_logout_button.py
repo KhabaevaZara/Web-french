@@ -2,12 +2,8 @@
 import os, re
 
 ROOT = "public"
-EXCLUDE = {"profile.html"}   # на этой странице «Выйти» оставляем
+EXCLUDE = {"profile.html"}   
 
-# Ищем кнопки/ссылки "Выйти" в шапке:
-#  <a ...>Выйти</a>, <button ...>Выйти</button>
-# (внутри header — но проще по всему файлу,
-#  т.к. "Выйти" встречается только в шапке)
 pat_a = re.compile(r'<a\b[^>]*>\s*Выйти\s*</a>', re.IGNORECASE | re.S)
 pat_btn = re.compile(r'<button\b[^>]*>\s*Выйти\s*</button>', re.IGNORECASE | re.S)
 
