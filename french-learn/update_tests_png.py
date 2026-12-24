@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import os, sqlite3, json, shutil, zlib, struct
 
 try:
@@ -21,7 +20,6 @@ for fn in os.listdir(OUT_DIR):
         except OSError:
             pass
 
-# Палитра приложения
 PINK       = (246, 226, 233)
 PINK_DEEP  = (234, 194, 207)
 CREAM      = (254, 250, 243)
@@ -37,7 +35,6 @@ def rr(d, box, r, fill, outline=None, width=1):
     d.rounded_rectangle(box, radius=r, fill=fill, outline=outline, width=width)
 
 def soft_bg(img_draw, c1, c2):
-    # диагональный градиент на 512x512
     W = 512
     for y in range(W):
         t = y / (W - 1)
@@ -50,13 +47,10 @@ def draw_base(c1, c2):
     im = Image.new("RGB", (512, 512), c1)
     d = ImageDraw.Draw(im)
     soft_bg(d, c1, c2)
-    # декоративные круги
     d.ellipse((330, -60, 570, 180), fill=WHITE)
     d.ellipse((-80, 360, 190, 620), fill=WHITE)
-    # лёгкая прозрачность через повторный круг
     d.ellipse((345, -45, 555, 165), fill=c2)
     d.ellipse((-65, 375, 175, 605), fill=c1)
-    # нижняя «подставка»
     d.ellipse((110, 420, 402, 486), fill=(132, 162, 130))
     return im, d
 
@@ -65,7 +59,7 @@ def finish(im, name):
     im.save(os.path.join(OUT_DIR, f"{name}.png"), "PNG")
     print("✓", name + ".png")
 
-# ---------- Иллюстрации тестов ----------
+
 def gen_test_icons():
     # 1. present
     im, d = draw_base(PINK, GREEN_L)
