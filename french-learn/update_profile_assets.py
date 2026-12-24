@@ -183,7 +183,7 @@ def draw_camera(d):
     d.ellipse((232, 256, 280, 304), fill=GREEN_A)
     d.rounded_rectangle((360, 196, 408, 228), radius=8, fill=GOLD, outline=GREEN_A, width=4)
 
-# ===================== ГЕНЕРАЦИЯ =====================
+
 
 if HAS_PIL:
     def gen(name, c1, c2, fn, *args):
@@ -191,13 +191,11 @@ if HAS_PIL:
         fn(d, *args)
         finish(im, name)
 
-    # Статистика
     gen("stat-tests", PINK, GREEN_L, draw_clipboard, True)
     gen("stat-words", PINK, GREEN_L, draw_cards)
     gen("stat-streak", PINK_DEEP, PINK, draw_flame)
     gen("stat-points", GREEN_L, CREAM, draw_star)
 
-    # Активность
     gen("act-test", GREEN_L, PINK, draw_clipboard, False)
     gen("act-quiz", PINK, PINK_DEEP, draw_quiz)
     gen("act-hangman", GREEN_L, CREAM, draw_hangman)
@@ -207,13 +205,11 @@ if HAS_PIL:
     gen("act-phrase-game", GREEN_L, PINK_DEEP, draw_phrase)
     gen("act-default", PINK, GREEN_L, draw_default_badge)
 
-    # Достижения
     gen("ach-test", PINK, GREEN_L, draw_medal, "check")
     gen("ach-words", PINK, GREEN_L, draw_medal, "words")
     gen("ach-streak", PINK_DEEP, PINK, draw_medal, "flame")
     gen("ach-default", GREEN_L, CREAM, draw_medal, "default")
 
-    # Кнопка редактирования / аватар
     gen("icon-edit", GREEN_L, CREAM, draw_camera)
     gen("edit-avatar", PINK, GREEN_L, draw_camera)
 else:
@@ -254,7 +250,7 @@ else:
             write_1x1_png(dst)
             print("✓ placeholder:", name + ".png")
 
-# ===================== БД: иконки достижений =====================
+
 
 if os.path.exists("app.db"):
     conn = sqlite3.connect("app.db")
