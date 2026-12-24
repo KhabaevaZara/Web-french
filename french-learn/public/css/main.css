@@ -1,7 +1,3 @@
-/* ==========================================================================
-   Français — main.css
-   Розово-зелёная палитра + стекломорфизм.
-   ========================================================================== */
 
 :root {
   --color-pink: #F6E2E9;
@@ -24,7 +20,6 @@
   --error: #d1495b;
   --warning: #e8a838;
 
-  /* Legacy-алиасы */
   --c-primary: var(--color-green-accent);
   --c-primary-hover: var(--color-dark-green);
   --c-primary-light: rgba(184, 207, 179, .35);
@@ -50,7 +45,7 @@
   --container-narrow: 760px;
 }
 
-/* ===================== RESET + BASE ===================== */
+
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
@@ -98,7 +93,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 }
 .page-subtitle { font-size: 15px; color: var(--light-text); margin-bottom: 32px; text-align: center; }
 
-/* ===================== HEADER ===================== */
+
 .site-header {
   position: sticky;
   top: 0;
@@ -199,7 +194,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 }
 .auth-link--logout:hover { background: rgba(209, 73, 91, .15); border-color: var(--error); color: var(--error); }
 
-/* ===================== FOOTER ===================== */
+
+
 .site-footer {
   text-align: center;
   padding: 30px 32px;
@@ -210,7 +206,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
   margin-top: 60px;
 }
 
-/* ===================== BUTTONS ===================== */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -266,7 +262,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-/* ===================== TABS ===================== */
+
+
 .category-tabs, .games-tabs, .speakers-filter {
   display: flex; flex-wrap: wrap; gap: 8px;
   justify-content: center; margin-bottom: 32px;
@@ -294,7 +291,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
   color: var(--primary-text);
 }
 
-/* ===================== PROGRESS BAR ===================== */
+
+
 .progress-bar {
   height: 10px;
   border-radius: var(--r-full);
@@ -309,7 +307,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
   transition: width .5s ease;
 }
 
-/* ===================== MODAL ===================== */
+
+
 .modal {
   position: fixed; inset: 0;
   background: rgba(43, 58, 45, .75);
@@ -333,7 +332,9 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .modal__content h2 { font-family: var(--font-heading); margin-bottom: 12px; }
 .modal__content p { color: var(--light-text); margin-bottom: 24px; }
 
-/* ===================== AUTH FORMS ===================== */
+
+
+
 .auth-form {
   max-width: 420px; margin: 0 auto;
   background: rgba(255, 255, 255, .85);
@@ -364,7 +365,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .auth-alt a { color: var(--color-green-accent); font-weight: 600; }
 .auth-alt a:hover { text-decoration: underline; }
 
-/* ===================== TESTS ===================== */
+
+
 .tests-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -432,7 +434,9 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .test-result__level { font-size: 14px; color: var(--light-text); margin-bottom: 24px; }
 .test-result__actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
 
-/* ===================== QUIZZES ===================== */
+
+
+
 .quiz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
 .quiz-card {
   background: rgba(255, 255, 255, .85);
@@ -491,7 +495,9 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .quiz-result__score { font-family: var(--font-heading); font-size: 52px; font-weight: 700; color: var(--color-green-accent); line-height: 1.1; }
 .quiz-result__rank { font-size: 18px; color: var(--warning); font-weight: 600; }
 
-/* ===================== GAME HUBS ===================== */
+
+
+
 .phrase-games-grid, .games-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -516,7 +522,9 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .game-card__title { font-family: var(--font-heading); font-size: 22px; color: var(--color-green-accent); margin-bottom: 6px; }
 .game-card__desc { font-size: 13px; color: var(--light-text); line-height: 1.5; }
 
-/* ===================== HANGMAN PAGE (NEW DESIGN) ===================== */
+
+
+
 .hangman-page {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -813,7 +821,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
   flex-wrap: wrap;
 }
 
-/* ===================== WORDLE ===================== */
+
+
 .wordle { max-width: 560px; margin: 0 auto; text-align: center; }
 .wordle__hint { color: var(--light-text); font-size: 14px; margin-bottom: 16px; }
 .wordle__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; max-width: 360px; margin-left: auto; margin-right: auto; }
@@ -847,7 +856,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 .wordle__message { min-height: 24px; color: var(--light-text); font-weight: 600; margin-bottom: 16px; font-size: 14px; }
 .wordle__actions { display: flex; justify-content: center; gap: 12px; }
 
-/* ===================== CROSSWORD ===================== */
+
+
 .crossword { max-width: 1080px; margin: 0 auto; }
 .crossword__layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; margin-bottom: 24px; }
 .crossword__grid {
@@ -902,7 +912,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
   font-size: 16px; font-weight: 600;
 }
 
-/* ===================== FLASHCARDS ===================== */
+
+
 .flashcards-panel {
   display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
   margin-bottom: 24px;
@@ -959,7 +970,8 @@ h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.25; font-weigh
 }
 .flashcards-result p { color: var(--light-text); margin: 16px 0; }
 
-/* ===================== PHRASE GAMES ===================== */
+
+
 .matching-stats { text-align: center; color: var(--light-text); font-weight: 600; margin-bottom: 16px; font-size: 14px; }
 .matching-board { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; max-width: 900px; margin-left: auto; margin-right: auto; }
 .matching-col { display: flex; flex-direction: column; gap: 10px; }
