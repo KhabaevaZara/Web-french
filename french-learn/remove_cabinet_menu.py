@@ -129,7 +129,6 @@ if os.path.exists(MAIN_JS):
 
     if m:
         old_block = m.group(0)
-        # сохраняем начало doLogout, если он есть в захваченном блоке
         if "async function doLogout(" in old_block:
             js = js.replace(
                 old_block,
