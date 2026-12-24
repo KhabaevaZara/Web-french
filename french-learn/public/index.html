@@ -686,7 +686,6 @@
   padding-left: 6px;
 }
 
-/* Аватар в профиле */
 .profile-hero__avatar img {
   width: 96px;
   height: 96px;
@@ -710,8 +709,6 @@
   position: relative;
 }
 
-
-/* ===================== ЕДИНЫЙ ФУТЕР (как на главной) ===================== */
 footer {
   background: linear-gradient(to top, rgba(254, 250, 243, 0.98), rgba(246, 226, 233, 0.35));
   padding: 50px 0 28px;
@@ -757,13 +754,12 @@ footer .container {
 }
 
 
-/* ===================== ФИКС ШАПКИ: БАШНЯ И ОДНА СТРОКА МЕНЮ ===================== */
 .header-inner {
   gap: 8px !important;
   padding: 12px 18px !important;
 }
 .logo {
-  margin-left: -16px !important;   /* подвинуть логотип-башню влево */
+  margin-left: -16px !important;   
   margin-right: 4px !important;
   gap: 6px !important;
   font-size: 21px !important;
@@ -807,7 +803,7 @@ footer .container {
 </head>
 <body data-page="home">
 
-  <!-- ШАПКА САЙТА -->
+
   <header class="site-header">
   <div class="container header-inner">
     <a href="/index.html" class="logo">
@@ -894,7 +890,7 @@ footer .container {
         </div>
       </section>
 
-      <!-- ВСЕ УЧЕБНЫЕ МОДУЛИ -->
+
       <section class="tools-section">
         <div class="section-header">
           <span class="info-subtitle">Инструменты обучения</span>
@@ -1093,7 +1089,8 @@ footer .container {
     </div>
   </main>
 
-  <!-- ПОДВАЛ -->
+
+
     <footer>
     <div class="container">
       <div class="footer-cta">
@@ -1212,7 +1209,6 @@ footer .container {
         const fov = 950;
         const scale = fov / (fov + rz + 260);
 
-        // Горизонтальный масштаб уже, вертикальный — заметно выше
         const scaleX = 2.0;
         const scaleY = 2.85;
 
@@ -1403,7 +1399,7 @@ footer .container {
 
       render();
     })();
-    
+
     const demoWords = [
       {
         fr: 'la liberté',
