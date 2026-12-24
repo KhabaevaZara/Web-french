@@ -132,7 +132,6 @@ for dirpath, _, files in os.walk(ROOT):
             else:
                 content = content + "\n" + FOOTER_HTML
 
-        # 2) Добавление CSS, если ещё нет
         if CSS_MARKER not in content:
             m = pat_style_close.search(content)
             if m:
