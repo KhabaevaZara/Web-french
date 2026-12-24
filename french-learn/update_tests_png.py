@@ -360,7 +360,6 @@ for title, slug in SLUGS.items():
         (f"/media/tests/{slug}.png", title),
     )
 
-# Удаляем устаревшие попытки, у которых total не совпадает с текущим числом вопросов
 cur.execute("""
     DELETE FROM test_attempts
     WHERE total != (

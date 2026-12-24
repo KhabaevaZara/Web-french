@@ -1,18 +1,14 @@
-#!/usr/bin/env python3
 import sqlite3
 
 conn = sqlite3.connect("app.db")
 cur = conn.cursor()
 
-# 1. Добавить колонки description и icon в tests, если их нет
 cols = [r[1] for r in cur.execute("PRAGMA table_info(tests)").fetchall()]
 for col, ctype in [("description", "TEXT"), ("icon", "TEXT")]:
     if col not in cols:
         cur.execute(f"ALTER TABLE tests ADD COLUMN {col} {ctype}")
         print("added column:", col)
 
-# 2. Данные: (title, category, level, icon, description, questions)
-# Вопросы: (text, options_json, correct_index)
 TESTS = [
     (
         "Présent de l'indicatif", "grammar", "A1", "📝",
@@ -138,7 +134,6 @@ for title, category, level, icon, description, questions in TESTS:
         )
         tid = cur.lastrowid
 
-    # Перезаписываем вопросы теста (id попыток привязаны к tests.id, не к вопросам)
     cur.execute("DELETE FROM test_questions WHERE test_id = ?", (tid,))
     for pos, (text, options, correct) in enumerate(questions, start=1):
         cur.execute(

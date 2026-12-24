@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 import sqlite3, json, os
 
 conn = sqlite3.connect("app.db")
 cur = conn.cursor()
 
-# 1. Колонки
 cols = [r[1] for r in cur.execute("PRAGMA table_info(tests)").fetchall()]
 for col, ctype in [("description", "TEXT"), ("icon", "TEXT")]:
     if col not in cols:
@@ -14,7 +12,6 @@ for col, ctype in [("description", "TEXT"), ("icon", "TEXT")]:
 MEDIA_DIR = "public/media/tests"
 os.makedirs(MEDIA_DIR, exist_ok=True)
 
-# SVG-генератор картинок в палитре приложения
 def make_svg(bg1, bg2, accent, symbol, subtext):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
@@ -58,8 +55,6 @@ for slug, params in IMAGES.items():
         f.write(make_svg(*params))
 print(f"✓ создано SVG-картинок: {len(IMAGES)} в {MEDIA_DIR}")
 
-# 2. Тесты: (slug, title, category, level, description, questions)
-# question: (text, options[], correct_index)
 TESTS = [
     ("present", "Présent de l'indicatif", "grammar", "A1",
      "Спряжение основных глаголов I и II групп в настоящем времени.",
