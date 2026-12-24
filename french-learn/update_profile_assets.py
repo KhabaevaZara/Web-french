@@ -12,7 +12,7 @@ except ImportError:
     print("⚠ Pillow не установлен — будут скопированы существующие PNG-заглушки.")
     print("  Для уникальных иконок в стиле тестов: pip install pillow && python3 update_profile_assets.py")
 
-# Палитра приложения (RGB)
+
 PINK       = (246, 226, 233)
 PINK_DEEP  = (234, 194, 207)
 CREAM      = (254, 250, 243)
@@ -25,7 +25,7 @@ RED        = (209, 73, 91)
 WHITE      = (255, 255, 255)
 GREY       = (138, 138, 138)
 
-# ===================== БАЗА В СТИЛЕ ТЕСТОВ =====================
+
 
 def soft_bg(d, c1, c2):
     W = 512
@@ -40,7 +40,7 @@ def draw_base(c1, c2):
     im = Image.new("RGB", (512, 512), c1)
     d = ImageDraw.Draw(im)
     soft_bg(d, c1, c2)
-    # Декоративные круги (как в тестах)
+    
     d.ellipse((330, -60, 570, 180), fill=WHITE)
     d.ellipse((-80, 360, 190, 620), fill=WHITE)
     d.ellipse((345, -45, 555, 165), fill=c2)
