@@ -1,7 +1,9 @@
 import asyncio
+from pathlib import Path
 import edge_tts
 
-DIALOGS = {
+
+DIALOGS: dict[str, str] = {
     "cafe.mp3": (
         "Bonjour, je voudrais un café, s'il vous plaît. "
         "Très bien, monsieur. Avec du sucre ? "
@@ -23,12 +25,31 @@ DIALOGS = {
     ),
 }
 
-VOICE = "fr-FR-DeniseNeural" 
+VOICE = "fr-FR-DeniseNeural"
 
-async def generate():
-    for filename, text in DIALOGS.items():
-        communicate = edge_tts.Communicate(text, VOICE)
-        await communicate.save(filename)
-        print(f"✓ {filename}")
 
-asyncio.run(generate())
+OUTPUT_DIR = Path("audio")
+
+
+async def generate_audio(filename: str, text: str) -> None:
+    output_path = OUTPUT_DIR / filename
+    communicate = edge_tts.Communicate(text, VOICE)
+    await communicate.save(str(output_path))
+    print(f"✓ {output_path}")
+
+
+async def generate_all() -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    tasks = [
+        generate_audio(filename, text)
+        for filename, text in DIALOGS.items()
+    ]
+    await asyncio.gather(*tasks)
+
+
+def main() -> None:
+    asyncio.run(generate_all())
+
+if __name__ == "__main__":
+    main()
